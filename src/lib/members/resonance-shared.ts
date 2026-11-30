@@ -1,0 +1,26 @@
+/**
+ * Resonanz: Werte und Typen, die Server UND Client brauchen.
+ * Keine Server-Imports hier (wird von Client-Komponenten gelesen).
+ */
+
+import type { ReactionKind } from '@/lib/supabase/types';
+
+export const REACTION_KINDS: readonly ReactionKind[] = ['kenn_ich', 'danke', 'regt_an'];
+export const COMMENT_MIN = 2;
+export const COMMENT_MAX = 500;
+
+export interface ResonanceComment {
+  id: string;
+  pseudonym: string;
+  body: string;
+  createdAt: string;
+  /** Eigener Kommentar, der noch auf Freigabe wartet (nur der Autor sieht ihn). */
+  pending: boolean;
+}
+
+export interface StoryResonance {
+  counts: Record<ReactionKind, number>;
+  total: number;
+  mine: ReactionKind | null;
+  comments: ResonanceComment[];
+}

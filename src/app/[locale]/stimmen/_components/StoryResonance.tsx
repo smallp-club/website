@@ -1,0 +1,268 @@
+'use client';
+
+import { useActionState, useEffect, useId, useRef, useState, useTransition } from 'react';
+import {
+  ChatCircleThin,
+  HandHeartThin,
+  HandshakeThin,
+  HeartFill,
+  HeartThin,
+  LightbulbThin,
+} from '@/components/icons/ResonanceIcons';
+import {
+  COMMENT_MAX,
+  REACTION_KINDS,
+  type ResonanceComment,
+  type StoryResonance as StoryResonanceData,
+} from '@/lib/members/resonance-shared';
+import type { ReactionKind } from '@/lib/supabase/types';
+import { submitCommentAction, toggleReactionAction } from '../resonance-actions';
+import { initialCommentFormState, type CommentFormState } from '../resonance-types';
+import styles from './StoryResonance.module.css';
+
+const REACTION_META: Record<ReactionKind, { label: string; Icon: typeof HandshakeThin }> = {
+  kenn_ich: { label: 'kenn ich', Icon: HandshakeThin },
+  danke: { label: 'danke dir', Icon: HandHeartThin },
+  regt_an: { label: 'regt an', Icon: LightbulbThin },
+};
+
+const DATE_SHORT = new Intl.DateTimeFormat('de-DE', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'Europe/Berlin',
+});
+
+const UNLOCK_FORMAT = new Intl.DateTimeFormat('de-DE', {
+  weekday: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Berlin',
+});
+
+interface StoryResonanceProps {
+  storyId: string;
+  initial: StoryResonanceData;
+  /** ISO-Zeitpunkt, ab dem das Mitglied mitmachen darf. null = jetzt schon. */
+  lockedUntil: string | null;
+}
+
+type Panel = 'none' | 'reactions' | 'comments';
+
+/**
+ * Resonanz-Leiste unter einem Bericht (nur für Mitglieder gerendert).
+ *
+ * Ruhezustand: Herz mit Gesamtzahl der Reaktionen + Kommentar-Knopf.
+ * Herz öffnet die drei Reaktionen, Sprechblase öffnet die Kommentare.
+ * Kommentare erscheinen erst nach Freigabe; den eigenen wartenden sieht
+ * nur der Autor, markiert als „wartet auf freigabe".
+ */
+export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonanceProps) {
+  const [panel, setPanel] = useState<Panel>('none');
+  const [counts, setCounts] = useState(initial.counts);
+  const [total, setTotal] = useState(initial.total);
+  const [mine, setMine] = useState<ReactionKind | null>(initial.mine);
+  const [comments, setComments] = useState<ResonanceComment[]>(initial.comments);
+  const [reactionError, setReactionError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const panelId = useId();
+  const locked = lockedUntil !== null;
+  const approvedCount = comments.filter((c) => !c.pending).length;
+
+  function toggle(next: Panel) {
+    setPanel((current) => (current === next ? 'none' : next));
+  }
+
+  function react(kind: ReactionKind) {
+    if (locked || isPending) return;
+    setReactionError(null);
+
+    // Optimistisch umschalten, Server-Antwort ist danach die Wahrheit.
+    const prev = { counts, total, mine };
+    const nextCounts = { ...counts };
+    if (mine) nextCounts[mine] -= 1;
+    const removing = mine === kind;
+    if (!removing) nextCounts[kind] += 1;
+    setCounts(nextCounts);
+    setTotal(prev.total + (removing ? -1 : mine ? 0 : 1));
+    setMine(removing ? null : kind);
+
+    startTransition(async () => {
+      const res = await toggleReactionAction(storyId, kind);
+      if (res.ok) {
+        setCounts(res.counts);
+        setTotal(res.total);
+        setMine(res.mine);
+      } else {
+        setCounts(prev.counts);
+        setTotal(prev.total);
+        setMine(prev.mine);
+        setReactionError(res.message);
+      }
+    });
+  }
+
+  const HeartIcon = mine ? HeartFill : HeartThin;
+  const lockNote = lockedUntil
+    ? `mitmachen kannst du ab ${UNLOCK_FORMAT.format(new Date(lockedUntil))} uhr. 24 stunden nach deiner anmeldung, damit hier keiner spammt.`
+    : null;
+
+  return (
+    <div className={styles.root}>
+      <div className={styles.bar}>
+        <button
+          type="button"
+          className={styles.barButton}
+          data-active={mine ? 'true' : undefined}
+          aria-expanded={panel === 'reactions'}
+          aria-controls={`${panelId}-reactions`}
+          onClick={() => toggle('reactions')}
+        >
+          <HeartIcon className={styles.barIcon} />
+          <span className={styles.count}>{total}</span>
+          <span className={styles.srOnly}>
+            {total === 1 ? 'reaktion' : 'reaktionen'}, reaktionen zeigen
+          </span>
+        </button>
+        <button
+          type="button"
+          className={styles.barButton}
+          aria-expanded={panel === 'comments'}
+          aria-controls={`${panelId}-comments`}
+          onClick={() => toggle('comments')}
+        >
+          <ChatCircleThin className={styles.barIcon} />
+          <span className={styles.count}>{approvedCount}</span>
+          <span className={styles.srOnly}>
+            {approvedCount === 1 ? 'kommentar' : 'kommentare'}, kommentare zeigen
+          </span>
+        </button>
+      </div>
+
+      {panel === 'reactions' && (
+        <div id={`${panelId}-reactions`} className={styles.panel}>
+          <ul className={styles.reactions} role="list" aria-label="reaktionen">
+            {REACTION_KINDS.map((kind) => {
+              const { label, Icon } = REACTION_META[kind];
+              return (
+                <li key={kind}>
+                  <button
+                    type="button"
+                    className={styles.reaction}
+                    aria-pressed={mine === kind}
+                    disabled={locked}
+                    onClick={() => react(kind)}
+                  >
+                    <Icon className={styles.reactionIcon} />
+                    <span className={styles.reactionLabel}>{label}</span>
+                    <span className={styles.reactionCount}>{counts[kind]}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {lockNote && <p className={styles.note}>{lockNote}</p>}
+          {reactionError && (
+            <p className={styles.error} role="alert">
+              {reactionError}
+            </p>
+          )}
+        </div>
+      )}
+
+      {panel === 'comments' && (
+        <div id={`${panelId}-comments`} className={styles.panel}>
+          {comments.length === 0 ? (
+            <p className={styles.note}>noch kein kommentar.</p>
+          ) : (
+            <ul className={styles.comments} role="list" aria-label="kommentare">
+              {comments.map((c) => (
+                <li key={c.id} className={styles.comment} data-pending={c.pending || undefined}>
+                  <p className={styles.commentBody}>{c.body}</p>
+                  <p className={styles.commentMeta}>
+                    <span className={styles.commentAuthor}>{c.pseudonym}</span>
+                    {c.pending ? (
+                      <span> · wartet auf freigabe, nur du siehst ihn</span>
+                    ) : (
+                      <span> · {DATE_SHORT.format(new Date(c.createdAt))}</span>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {lockNote ? (
+            <p className={styles.note}>{lockNote}</p>
+          ) : (
+            <CommentForm
+              storyId={storyId}
+              onPosted={(c) => setComments((list) => [...list, c])}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CommentForm({
+  storyId,
+  onPosted,
+}: {
+  storyId: string;
+  onPosted: (comment: ResonanceComment) => void;
+}) {
+  const [state, formAction, pending] = useActionState<CommentFormState, FormData>(
+    submitCommentAction,
+    initialCommentFormState
+  );
+  const [length, setLength] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  const handled = useRef<CommentFormState | null>(null);
+  const fieldId = useId();
+
+  useEffect(() => {
+    if (state.status === 'success' && handled.current !== state) {
+      handled.current = state;
+      onPosted(state.comment);
+      formRef.current?.reset();
+      setLength(0);
+    }
+  }, [state, onPosted]);
+
+  return (
+    <form ref={formRef} action={formAction} className={styles.form}>
+      <input type="hidden" name="story_id" value={storyId} />
+      <label htmlFor={fieldId} className={styles.label}>
+        dein kommentar
+      </label>
+      <textarea
+        id={fieldId}
+        name="body"
+        rows={3}
+        maxLength={COMMENT_MAX}
+        required
+        className={styles.textarea}
+        onChange={(e) => setLength(e.target.value.length)}
+        aria-describedby={`${fieldId}-hint`}
+      />
+      <p id={`${fieldId}-hint`} className={styles.hint}>
+        {length}/{COMMENT_MAX} zeichen. kethe liest jeden kommentar, bevor er hier steht.
+      </p>
+      {state.status === 'error' && (
+        <p className={styles.error} role="alert">
+          {state.message}
+        </p>
+      )}
+      {state.status === 'success' && (
+        <p className={styles.confirm} role="status">
+          danke. sobald kethe ihn gelesen hat, steht er hier.
+        </p>
+      )}
+      <button type="submit" className={styles.submit} disabled={pending}>
+        {pending ? 'schicke …' : 'abschicken'}
+      </button>
+    </form>
+  );
+}

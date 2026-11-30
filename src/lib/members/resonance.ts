@@ -1,0 +1,104 @@
+/**
+ * Resonanz unter Erfahrungsberichten: Reaktionen + Kommentare.
+ *
+ * Doktrin (Kethe, 2026-11-14): nur für eingeloggte Mitglieder sichtbar,
+ * nutzbar erst 24 h nach Kontoanlage. Kommentare erscheinen erst nach
+ * Kethes Freigabe. Alle Lese- und Schreibzugriffe laufen über die
+ * Service-Role, weil anon/authenticated auf beide Tabellen keine Rechte
+ * haben (Migration 0011). Darum ist DIESE Datei die Zugriffskontrolle:
+ * Daten verlassen den Server nur für eine gültige Member-Session.
+ */
+
+import 'server-only';
+import type { MemberSession } from '@/lib/members/auth';
+import { createSupabaseServiceClient } from '@/lib/supabase/service';
+import type { ReactionKind } from '@/lib/supabase/types';
+import { REACTION_KINDS, type StoryResonance } from './resonance-shared';
+
+const ENGAGE_DELAY_MS = 24 * 60 * 60 * 1000;
+
+/** Zeitpunkt, ab dem das Mitglied reagieren und kommentieren darf. */
+export function engageAllowedAt(session: MemberSession): Date {
+  return new Date(new Date(session.profile.created_at).getTime() + ENGAGE_DELAY_MS);
+}
+
+export function canEngage(session: MemberSession): boolean {
+  // Onboarding (Pseudonym-Wahl) muss abgeschlossen sein, sonst trägt der
+  // Kommentar keinen endgültigen Namen.
+  if (!session.profile.onboarding_completed_at) return false;
+  return Date.now() >= engageAllowedAt(session).getTime();
+}
+
+function emptyResonance(): StoryResonance {
+  return { counts: { kenn_ich: 0, danke: 0, regt_an: 0 }, total: 0, mine: null, comments: [] };
+}
+
+/**
+ * Lädt Reaktionen und sichtbare Kommentare für eine Liste von Berichten.
+ * Sichtbar = freigegeben, plus eigene, noch wartende Kommentare.
+ * Gibt nie user_ids anderer Mitglieder heraus.
+ */
+export async function loadResonance(
+  session: MemberSession,
+  storyIds: string[]
+): Promise<Record<string, StoryResonance>> {
+  const result: Record<string, StoryResonance> = {};
+  for (const id of storyIds) result[id] = emptyResonance();
+  if (storyIds.length === 0) return result;
+
+  const service = createSupabaseServiceClient();
+  const userId = session.user.id;
+  // userId landet im PostgREST-Filterstring unten: nur echte UUIDs zulassen.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) return result;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const reactionsTable = service.from('story_reactions') as any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const commentsTable = service.from('story_comments') as any;
+
+  const [reactionsRes, commentsRes] = await Promise.all([
+    reactionsTable.select('story_id, user_id, kind').in('story_id', storyIds),
+    commentsTable
+      .select('id, story_id, user_id, pseudonym, body, status, created_at')
+      .in('story_id', storyIds)
+      .or(`status.eq.approved,and(status.eq.pending,user_id.eq.${userId})`)
+      .order('created_at', { ascending: true }),
+  ]);
+
+  if (reactionsRes.error) console.error('[resonance-reactions]', reactionsRes.error);
+  if (commentsRes.error) console.error('[resonance-comments]', commentsRes.error);
+
+  for (const r of (reactionsRes.data ?? []) as Array<{
+    story_id: string;
+    user_id: string;
+    kind: ReactionKind;
+  }>) {
+    const entry = result[r.story_id];
+    if (!entry || !REACTION_KINDS.includes(r.kind)) continue;
+    entry.counts[r.kind] += 1;
+    entry.total += 1;
+    if (r.user_id === userId) entry.mine = r.kind;
+  }
+
+  for (const c of (commentsRes.data ?? []) as Array<{
+    id: string;
+    story_id: string;
+    user_id: string;
+    pseudonym: string;
+    body: string;
+    status: string;
+    created_at: string;
+  }>) {
+    const entry = result[c.story_id];
+    if (!entry) continue;
+    entry.comments.push({
+      id: c.id,
+      pseudonym: c.pseudonym,
+      body: c.body,
+      createdAt: c.created_at,
+      pending: c.status === 'pending',
+    });
+  }
+
+  return result;
+}

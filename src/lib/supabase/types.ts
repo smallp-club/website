@@ -33,7 +33,7 @@ export type AdminAction =
   | 'mfa_unenroll'
   | 'mfa_backup_regen'
   | 'mfa_verify';
-export type AdminTargetType = 'story' | 'user' | 'blocklist' | 'mfa';
+export type AdminTargetType = 'story' | 'user' | 'blocklist' | 'mfa' | 'comment';
 
 export interface ProfileRow {
   user_id: string;
@@ -73,6 +73,29 @@ export interface StoryRow {
   status: StoryStatus;
   flags: string[];
   reports_count: number;
+  created_at: string;
+  approved_at: string | null;
+  approved_by: string | null;
+}
+
+export type ReactionKind = 'kenn_ich' | 'danke' | 'regt_an';
+export type CommentStatus = 'pending' | 'approved' | 'rejected';
+
+export interface StoryReactionRow {
+  story_id: string;
+  user_id: string;
+  kind: ReactionKind;
+  created_at: string;
+}
+
+export interface StoryCommentRow {
+  id: string;
+  story_id: string;
+  user_id: string;
+  pseudonym: string;
+  body: string;
+  status: CommentStatus;
+  flags: string[];
   created_at: string;
   approved_at: string | null;
   approved_by: string | null;

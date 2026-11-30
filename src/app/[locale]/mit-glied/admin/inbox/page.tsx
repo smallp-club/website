@@ -2,12 +2,15 @@
  * /mit-glied/admin/inbox — Kuratierungs-Inbox (V2, Plakat-Sprache).
  *
  * FLAG-HIGH zuerst, sonst Datum desc. Klick öffnet `/admin/inbox/[uuid]`.
+ * Darüber: wartende Kommentare (vormoderiert), direkt freigeben oder ablehnen.
  */
 
 import Link from 'next/link';
 import { requireAdminWithMfa } from '@/lib/members/auth';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
-import type { StoryRow } from '@/lib/supabase/types';
+import type { StoryCommentRow, StoryRow } from '@/lib/supabase/types';
+import { SubmitButton } from '@/components/primitives/SubmitButton';
+import { approveCommentAction, rejectCommentAction } from './actions';
 import { PROMPT_OPTIONS } from '../../erfahrungen/neu/story-types';
 import { PageHead, Wide } from '@/components/v2/Page';
 import { ShellWrap } from '../../_components/MemberShell';
@@ -58,6 +61,21 @@ export default async function AdminInboxPage() {
     return aHigh - bHigh;
   });
 
+  // Wartende Kommentare, älteste zuerst (wer zuerst schreibt, wird zuerst gelesen).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const commentsTable = service.from('story_comments') as any;
+  const { data: commentData, error: commentError } = await commentsTable
+    .select('id, story_id, pseudonym, body, flags, created_at, stories(body)')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: true })
+    .limit(100);
+  if (commentError) console.error('[admin-inbox-comments]', commentError);
+  const pendingComments = ((commentData ?? []) as Array<
+    Pick<StoryCommentRow, 'id' | 'story_id' | 'pseudonym' | 'body' | 'flags' | 'created_at'> & {
+      stories: { body: string } | null;
+    }
+  >);
+
   const counts = {
     pending: rows.filter((r) => r.status === 'pending').length,
     flagHigh: rows.filter((r) => r.flags.some((f) => f.startsWith('flag_high:'))).length,
@@ -70,10 +88,69 @@ export default async function AdminInboxPage() {
       <PageHead
         eyebrow="inbox"
         title="kuratieren."
-        lead={`${counts.pending} in prüfung, ${counts.flagHigh} flag-high, ${counts.total} insgesamt sichtbar. flag-high steht oben, sonst nach datum.`}
+        lead={`${counts.pending} berichte in prüfung, ${pendingComments.length} kommentare warten, ${counts.flagHigh} flag-high. flag-high steht oben, sonst nach datum.`}
         size="compact"
         wall="night"
       />
+
+      <Wide label="kommentare">
+        <div>
+          <h2 className={ui.blockTitle}>kommentare</h2>
+          {pendingComments.length === 0 ? (
+            <p className={ui.empty}>kein kommentar wartet.</p>
+          ) : (
+            <ul className={ui.rows} role="list">
+              {pendingComments.map((c) => {
+                const hasHigh = c.flags.some((f) => f.startsWith('flag_high:'));
+                const storyBody = c.stories?.body ?? '';
+                return (
+                  <li key={c.id} className={ui.row} data-flag={hasHigh ? 'high' : undefined}>
+                    <div className={ui.rowStatic}>
+                      <span className={ui.rowHead}>
+                        <span className={ui.rowTitle}>{c.pseudonym}</span>
+                        <span className={ui.time}>{DATE_TIME.format(new Date(c.created_at))}</span>
+                      </span>
+                      <span className={ui.rowMeta}>
+                        <Link href={`/mit-glied/admin/inbox/${c.story_id}`}>
+                          zu: „{storyBody.length > 80 ? storyBody.slice(0, 80) + '…' : storyBody}“
+                        </Link>
+                      </span>
+                      {c.flags.length > 0 && (
+                        <span className={ui.flags}>
+                          {c.flags.map((f) => (
+                            <span
+                              key={f}
+                              className={ui.flag}
+                              data-level={f.startsWith('flag_high:') ? 'high' : 'low'}
+                            >
+                              {f.replace('flag_high:', '').replace('flag_low:', '')}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                      <p className={ui.preview}>{c.body}</p>
+                      <div className={ui.decide}>
+                        <form action={approveCommentAction}>
+                          <input type="hidden" name="comment_id" value={c.id} />
+                          <SubmitButton variant="accent" loadingLabel="lasse durch …">
+                            durchlassen
+                          </SubmitButton>
+                        </form>
+                        <form action={rejectCommentAction}>
+                          <input type="hidden" name="comment_id" value={c.id} />
+                          <SubmitButton variant="destructive" loadingLabel="lehne ab …">
+                            nicht durch
+                          </SubmitButton>
+                        </form>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </Wide>
 
       <Wide label="berichte">
         <div>

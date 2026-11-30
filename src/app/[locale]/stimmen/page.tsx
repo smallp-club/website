@@ -8,13 +8,22 @@
  * Sub-Bau-Stand: kein Pagination, hartes Limit 100. Filter nach Prompt-Key
  * kommt bei Wachstum (50+ Berichte).
  *
- * Brand-Doktrin: editorial, kein Engagement-Feed, kein Like-Button, kein
- * Reply-Pattern. Report-Knopf unter jedem Bericht (dezenter Trigger).
+ * Brand-Doktrin: editorial, kein Engagement-Feed. Report-Knopf unter jedem
+ * Bericht (dezenter Trigger).
+ *
+ * Resonanz (seit 2026-11-14, Entscheidung Kethe): eingeloggte Mitglieder sehen
+ * unter jedem Bericht Herz (Reaktionen) + Sprechblase (Kommentare). Nutzbar
+ * erst 24 h nach Kontoanlage, Kommentare erst nach Kethes Freigabe.
+ * Besucher ohne Konto sehen davon nichts.
  */
 
 import { Chapter, EndLink, Page, PageHead, Wide } from '@/components/v2/Page';
 import { Snapshot } from '@/components/v2/Snapshot';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getCurrentMember } from '@/lib/members/auth';
+import { canEngage, engageAllowedAt, loadResonance } from '@/lib/members/resonance';
+import type { StoryResonance as StoryResonanceData } from '@/lib/members/resonance-shared';
+import { StoryResonance } from './_components/StoryResonance';
 import type { StoryRow } from '@/lib/supabase/types';
 import { PROMPT_OPTIONS } from '../mit-glied/erfahrungen/neu/story-types';
 import { ReportForm } from './_components/ReportForm';
@@ -25,7 +34,7 @@ export const metadata = pageMetadata({
   path: '/stimmen',
   title: 'stimmen.',
   description:
-    'was männer über penisgröße, umkleide und scham aufgeschrieben haben. unter ausgedachtem namen, von hand gelesen, ohne kommentare und likes.',
+    'was männer über penisgröße, umkleide und scham aufgeschrieben haben. unter ausgedachtem namen, von hand gelesen.',
   indexable: false, // dünn, bis mehr berichte da sind
 });
 
@@ -66,6 +75,20 @@ export default async function StimmenPage() {
     console.error('[stimmen-list] supabase unavailable:', err);
   }
 
+  // Resonanz nur für eingeloggte Mitglieder laden. Ohne Session verlassen
+  // weder Zahlen noch Kommentare den Server.
+  const member = await getCurrentMember();
+  let resonance: Record<string, StoryResonanceData> = {};
+  let lockedUntil: string | null = null;
+  if (member && rows.length > 0) {
+    try {
+      resonance = await loadResonance(member, rows.map((r) => r.id));
+    } catch (err) {
+      console.error('[stimmen-resonance]', err);
+    }
+    lockedUntil = canEngage(member) ? null : engageAllowedAt(member).toISOString();
+  }
+
   return (
     <Page>
       <PageHead
@@ -82,7 +105,9 @@ export default async function StimmenPage() {
             <li key={p.key}>{p.label}</li>
           ))}
         </ul>
-        <p className={styles.headNote}>kein feed, keine likes, keine kommentare. du liest einfach.</p>
+        <p className={styles.headNote}>
+          kein feed, kein ranking. mit-glieder können reagieren und kommentieren, kethe liest jeden kommentar vorher.
+        </p>
       </PageHead>
 
       {rows.length === 0 ? (
@@ -113,6 +138,13 @@ export default async function StimmenPage() {
                     turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
                   />
                 </footer>
+                {member && resonance[row.id] && (
+                  <StoryResonance
+                    storyId={row.id}
+                    initial={resonance[row.id]!}
+                    lockedUntil={lockedUntil}
+                  />
+                )}
               </li>
             ))}
           </ul>

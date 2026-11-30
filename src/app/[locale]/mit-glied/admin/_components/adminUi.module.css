@@ -339,3 +339,11 @@
   outline: 2px solid var(--spc-turquoise-deep);
   outline-offset: 2px;
 }
+
+/* Freigeben/Ablehnen direkt in der Zeile (Kommentare) */
+.decide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}

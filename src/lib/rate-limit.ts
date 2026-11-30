@@ -48,6 +48,8 @@ export type RateLimitName =
   | 'magic_link_per_email'
   | 'report_per_ip'
   | 'story_submit_per_user'
+  | 'reaction_per_user'
+  | 'comment_per_user'
   | 'pseudonym_roll_per_user'
   | 'mfa_verify_per_user';
 
@@ -72,6 +74,10 @@ const LIMITS: Record<RateLimitName, LimitConfig> = {
   // Story-Submit gegen Inbox-/Shingle-Flooding. Der 24h-Cooldown gated nur
   // die allererste Einreichung; danach begrenzt dieses Limit die Frequenz.
   story_submit_per_user: { prefix: 'spc:st:u', limit: 5, window: '24 h' },
+  // Reaktionen: großzügig für echtes Lesen, gedeckelt gegen Skript-Klicks.
+  reaction_per_user: { prefix: 'spc:re:u', limit: 60, window: '1 h' },
+  // Kommentare landen in Kethes Inbox, Limit gegen Inbox-Flooding.
+  comment_per_user: { prefix: 'spc:co:u', limit: 10, window: '24 h' },
   // Pseudonym-Würfeln gegen DB-Query-Flood auf profiles (Service-Role).
   pseudonym_roll_per_user: { prefix: 'spc:ps:u', limit: 40, window: '1 h' },
   // MFA-Verify (TOTP + Backup-Code) gegen Brute-Force des zweiten Faktors.
