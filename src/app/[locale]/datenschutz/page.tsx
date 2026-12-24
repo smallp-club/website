@@ -23,6 +23,7 @@ wir tracken euch nicht.
 wir verkaufen eure daten nicht.
 
 kein google. nicht analytics, nicht ads, nicht fonts zur laufzeit.
+google sagt uns über die search console, wie oft wir in suchergebnissen auftauchen. als summe. über dich erfährt google von uns nichts.
 kein meta. nicht ads, nicht pixel, nicht insights.
 kein tiktok, kein linkedin, kein youtube-embed, kein vimeo-embed.
 keine cookies, außer die nötig sind damit die seite läuft.`}

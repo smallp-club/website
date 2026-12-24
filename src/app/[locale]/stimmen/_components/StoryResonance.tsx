@@ -7,6 +7,7 @@ import {
   HandshakeThin,
   HeartFill,
   HeartThin,
+  HourglassSimpleThin,
   LightbulbThin,
 } from '@/components/icons/ResonanceIcons';
 import {
@@ -68,6 +69,10 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
   const panelId = useId();
   const locked = lockedUntil !== null;
   const approvedCount = comments.filter((c) => !c.pending).length;
+  // Ein wartender Kommentar pro Bericht: solange er wartet, kein Formular.
+  // Der Server erzwingt dasselbe (Action + Unique-Index, Migration 0012).
+  const hasPending = comments.some((c) => c.pending);
+  const [justPosted, setJustPosted] = useState(false);
 
   function toggle(next: Panel) {
     setPanel((current) => (current === next ? 'none' : next));
@@ -194,14 +199,42 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
 
           {lockNote ? (
             <p className={styles.note}>{lockNote}</p>
+          ) : hasPending ? (
+            <WaitingNotice focusOnMount={justPosted} />
           ) : (
             <CommentForm
               storyId={storyId}
-              onPosted={(c) => setComments((list) => [...list, c])}
+              onPosted={(c) => {
+                setJustPosted(true);
+                setComments((list) => [...list, c]);
+              }}
             />
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Ersetzt das Formular, solange der eigene Kommentar auf Freigabe wartet.
+ * Direkt nach dem Abschicken bekommt der Kasten den Fokus, damit
+ * Screenreader ihn vorlesen und er nicht unter dem Formular untergeht.
+ */
+function WaitingNotice({ focusOnMount }: { focusOnMount: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (focusOnMount) ref.current?.focus();
+  }, [focusOnMount]);
+
+  return (
+    <div ref={ref} className={styles.waiting} role="status" tabIndex={-1}>
+      <HourglassSimpleThin className={styles.waitingIcon} />
+      <p className={styles.waitingText}>
+        <strong className={styles.waitingTitle}>danke. wir lesen ihn, dann steht er hier.</strong>
+        <span>bis dahin geht unter diesem bericht kein zweiter.</span>
+      </p>
     </div>
   );
 }
@@ -248,16 +281,11 @@ function CommentForm({
         aria-describedby={`${fieldId}-hint`}
       />
       <p id={`${fieldId}-hint`} className={styles.hint}>
-        {length}/{COMMENT_MAX} zeichen. kethe liest jeden kommentar, bevor er hier steht.
+        {length}/{COMMENT_MAX} zeichen. wir lesen jeden kommentar, bevor er hier steht.
       </p>
       {state.status === 'error' && (
         <p className={styles.error} role="alert">
           {state.message}
-        </p>
-      )}
-      {state.status === 'success' && (
-        <p className={styles.confirm} role="status">
-          danke. sobald kethe ihn gelesen hat, steht er hier.
         </p>
       )}
       <button type="submit" className={styles.submit} disabled={pending}>

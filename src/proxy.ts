@@ -33,7 +33,8 @@ function buildCsp(nonce: string): string {
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "upgrade-insecure-requests",
+    // Dev: kein Upgrade, sonst lädt das Handy im WLAN (http://192.168…) kein JS.
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join('; ');
 }
 
@@ -44,7 +45,7 @@ export default async function proxy(request: NextRequest) {
   // notFound() auf Layout-Ebene in Production nicht greift.
   if (process.env.NODE_ENV === 'production') {
     const p = request.nextUrl.pathname;
-    if (/^\/(?:de\/|en\/)?(?:preview|components-library)(?:\/|$)/.test(p)) {
+    if (/^\/(?:de\/|en\/)?(?:preview|components-library|social)(?:\/|$)/.test(p)) {
       return new NextResponse('Not Found', { status: 404 });
     }
   }
@@ -70,7 +71,7 @@ export default async function proxy(request: NextRequest) {
   // Greift auch nach Launch wenn robots.txt selektiv geöffnet wird.
   const path = request.nextUrl.pathname;
   if (
-    /^\/(?:de|en)?\/?(?:preview|components-library|mit-glied|auth)/.test(path)
+    /^\/(?:de|en)?\/?(?:preview|components-library|social|mit-glied|auth)/.test(path)
   ) {
     res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }

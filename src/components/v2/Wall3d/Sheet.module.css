@@ -1,0 +1,97 @@
+.sheet {
+  width: 100%;
+  height: 100%;
+}
+
+.inner {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.nr {
+  font-family: var(--font-plakat-number), sans-serif;
+  font-size: clamp(2.5rem, 1.6rem + 3vw, 5rem);
+  line-height: 1;
+  color: var(--v2-deep);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--v2-eyebrow);
+  color: var(--v2-deep);
+}
+
+.title {
+  margin: 0.75rem 0 0;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 4.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.text {
+  margin-top: clamp(1rem, 2.4vw, 1.75rem);
+  max-width: 34rem;
+  font-family: var(--font-body);
+  font-size: var(--v2-body);
+  line-height: 1.5;
+}
+
+.text p {
+  margin: 0;
+}
+
+.text p + p {
+  margin-top: 0.75rem;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin-top: 1.25rem;
+  border: 0.5rem solid var(--v2-note-white);
+  rotate: 1.4deg;
+  box-shadow: 0 14px 24px -14px rgb(0 0 0 / 0.55);
+}
+
+.cover {
+  object-fit: cover;
+}
+
+@media (min-width: 60rem) {
+  .inner[data-img] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    column-gap: 3rem;
+  }
+
+  .inner[data-img] > :not(.photo) {
+    grid-column: 1;
+  }
+
+  .photo {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    margin: 0;
+  }
+}
+
+/* Handy: der Text hat Vorrang, das Foto wird flach. */
+@media (max-width: 59.99rem) {
+  .photo {
+    aspect-ratio: 5 / 2;
+  }
+}

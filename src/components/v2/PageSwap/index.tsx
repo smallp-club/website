@@ -10,6 +10,8 @@ import { usePathname, useRouter } from 'next/navigation';
  * Seite als Standbild ein, die neue Seite wird darüber gestrichen (Bewegung
  * in globals.css). Ohne View Transitions, bei reduzierter Bewegung, bei
  * Anker-Links, neuen Tabs oder Zurück/Vor navigiert Next.js wie gewohnt.
+ * Links mit data-page-swap="off" bringen ihren eigenen Übergang mit (Mythen-
+ * Overlay) und werden nicht angefasst.
  */
 export function PageSwap() {
   const router = useRouter();
@@ -35,6 +37,7 @@ export function PageSwap() {
 
       const link = (event.target as Element | null)?.closest('a');
       if (!link || link.target || link.hasAttribute('download')) return;
+      if (link.dataset.pageSwap === 'off') return;
 
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin) return;

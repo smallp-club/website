@@ -18,7 +18,9 @@ import type { CommentFormState, ReactionResult } from './resonance-types';
  * user_id und pseudonym kommen ausschließlich aus der Session.
  */
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PENDING_MESSAGE = 'dein letzter kommentar wartet noch. danach geht der nächste.';
+
+const UUID_RE =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function isApprovedStory(service: any, storyId: string): Promise<boolean> {
@@ -128,6 +130,19 @@ export async function submitCommentAction(
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const comments = service.from('story_comments') as any;
+
+  // Ein wartender Kommentar pro Mitglied und Bericht. Der Unique-Index aus
+  // Migration 0012 fängt zusätzlich gleichzeitige Anfragen ab (23505 unten).
+  const { data: waiting } = await comments
+    .select('id')
+    .eq('story_id', storyId)
+    .eq('user_id', session.user.id)
+    .eq('status', 'pending')
+    .limit(1);
+  if (waiting && waiting.length > 0) {
+    return { status: 'error', message: PENDING_MESSAGE };
+  }
+
   const { data: inserted, error } = await comments
     .insert({
       story_id: storyId,
@@ -140,6 +155,9 @@ export async function submitCommentAction(
     .select('id, pseudonym, body, created_at')
     .single();
 
+  if (error?.code === '23505') {
+    return { status: 'error', message: PENDING_MESSAGE };
+  }
   if (error || !inserted) {
     console.error('[comment-submit]', error);
     return { status: 'error', message: 'klappt gerade nicht. probier es später nochmal.' };

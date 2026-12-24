@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Texturen der 3D-Wand: einen Monat behalten, der zweite Besuch lädt sie nicht neu.
+        source: '/3d/(.*)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
+      },
+      {
         // Security-Audit L6: API-Routen sind vom Proxy-Matcher excludiert
         // (siehe src/proxy.ts), bekommen also kein X-Robots-Tag via Edge.
         // Hier statisch noindex erzwingen — egal welche /api/* je dazukommt.

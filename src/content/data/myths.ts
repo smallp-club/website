@@ -22,6 +22,18 @@ export interface SourceData {
   doi?: string;
 }
 
+/** Eine Schlagzeile aus der Presse, wörtlich und im Original geprüft
+ *  (docs/content/MEDIENBILD.md, Verifikationspflicht). */
+export interface MediaClip {
+  medium: string;
+  /** ISO-Datum der Veröffentlichung, wie auf der Seite angegeben. */
+  date: string;
+  /** Schlagzeile wörtlich, inkl. Original-Schreibweise. */
+  headline: string;
+  /** Nur setzen, wenn die Seite keine Affiliate- oder Produktwerbung trägt. */
+  url?: string;
+}
+
 export interface MythIndexItem {
   /** brand-neutraler Slug, dient als id + URL-Segment */
   slug: string;
@@ -46,6 +58,17 @@ export interface MythDetail extends MythIndexItem {
   sources: SourceData[];
   /** 2–3 verwandte Slugs für den CardFan unten */
   related: string[];
+  /** Suchtitel für <title> (thematisch, Suchsprache, max. ~60 Zeichen). Fehlt er, gilt der Mythos. */
+  seoTitle?: string;
+  /** Meta-Description, 140–155 Zeichen: die Antwort in einem Satz plus Haltung. */
+  seoDescription?: string;
+  /** Themenspezifische Überschrift für Kapitel 01 (statt Template „was die zahl bedeutet.“). */
+  einordnungTitel?: string;
+  /** Kapitel „was das im alltag heißt.“: Situationen in Peer-Stimme, kein Rat. 1–3 Absätze. */
+  alltag?: string[];
+  /** Kapitel „was in der zeitung stand.“: echte Schlagzeilen plus Einordnung.
+   *  Korrigiert wird die Zahl, nie der Leser. */
+  medien?: { clips: MediaClip[]; einordnung: string[] };
 }
 
 /** Veröffentlicht (erste Fassung der Detailseiten) und zuletzt inhaltlich geprüft.
@@ -262,7 +285,54 @@ export const MYTHS: readonly MythDetail[] = [
     ],
     related: ['was-der-andere-sagt', 'was-die-kamera-zeigt'],
   },
+  {
+    // Kethe-Freigabe 2026-11-14 (Medienbild, docs/content/MEDIENBILD.md).
+    // „alle im normalbereich“ bewusst NICHT: Mikropenis war Ausschlusskriterium.
+    slug: 'was-das-versprechen-haelt',
+    category: 'vergrößerung',
+    myth: 'vergrößern geht, man muss nur das richtige finden.',
+    teaser:
+      '21 von 57 männern mit sorge um ihre größe haben versucht, ihren penis zu vergrößern. den erfolg nannten sie selbst gering.',
+    fact: 'in einer studie mit 90 männern hatten 21 versucht, ihren penis zu vergrößern. bei allen methoden berichteten sie von wenig erfolg.',
+    sourceShort: 'Veale et al., Sexual Medicine, 2015, n=90',
+    seoTitle: 'penisvergrößerung: was eine studie zeigt',
+    seoDescription:
+      'in einer studie hatten 21 von 57 männern mit sorge um ihre größe versucht, ihren penis zu vergrößern. bei allen methoden berichteten sie von wenig erfolg.',
+    einordnungTitel: 'was männer probiert haben.',
+    einordnung: [
+      'eine studie (veale et al., 2015) hat 90 männer befragt. 26 hatten die diagnose körperdysmorphe störung, bezogen auf ihren penis. 31 hatten angst, zu klein zu sein. 33 hatten diese sorge nicht. 21 von ihnen hatten versucht, ihren penis zu vergrößern. aus der gruppe ohne sorge hatte es keiner versucht.',
+      'probiert hatten sie verschiedene methoden, darunter eine dehn- und massagetechnik mit der hand. die studie fasst zusammen, was die männer selbst berichteten: bei allen methoden war der erfolg gering.',
+      'das ist eine kleine studie mit selbstauskunft, kein test einzelner produkte. sie zeigt eine richtung, keinen beweis. die „4,9 zentimeter“ aus einem vergrößerungs-„test“ in einem männermagazin stehen in einer anzeige, nicht in einer unabhängigen studie.',
+    ],
+    // Im Original geprüft 2026-11-14. Beide ohne Link: Anzeige bzw. Produktnennung.
+    medien: {
+      clips: [
+        { medium: "Men's Health", date: '2025-12-08', headline: 'PHALLOSAN forte im Test' },
+        { medium: 'oe24', date: '2023-08-29', headline: 'Diese Tricks lassen den Penis des Mannes größer werden' },
+      ],
+      einordnung: [],
+    },
+    zweiteLesart:
+      'vergrößerung ist ein markt. ratgeberseiten verlinken pumpen und geräte, und manche „tests“ sind anzeigen. wer dort nach antworten sucht, liest werbung mit. die sorge ist echt, und genau davon lebt das geschäft.',
+    sources: [
+      {
+        author: 'Veale et al.',
+        title:
+          'Sexual Functioning and Behavior of Men with Body Dysmorphic Disorder Concerning Penis Size Compared with Men Anxious about Penis Size and with Controls: A Cohort Study',
+        publication: 'Sexual Medicine',
+        year: 2015,
+        n: 90,
+        doi: '10.1002/sm2.63',
+      },
+    ],
+    related: ['was-die-kamera-zeigt', 'was-der-andere-sagt'],
+  },
 ] as const;
+
+const COUNT_WORDS = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+
+/** Anzahl der Mythen als Wort („sieben“), für Titel und Links, die mitwachsen. */
+export const MYTH_COUNT_WORD = COUNT_WORDS[MYTHS.length] ?? String(MYTHS.length);
 
 /** Liefert einen Mythos by Slug, oder undefined wenn unbekannt. */
 export function getMythBySlug(slug: string): MythDetail | undefined {

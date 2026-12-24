@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { MYTH_COUNT_WORD } from '@/content/data/myths';
 import { Poster } from './Poster';
 import styles from './Plakat.module.css';
 
@@ -127,7 +128,7 @@ function MythFoot({ source, href, onWall }: { source: string; href: string; onWa
     <div className={onWall ? styles.mythFootWall : styles.mythFoot}>
       <p className={styles.sourceLine}>quelle: {source}</p>
       <Link href={href} className={styles.inlineLink}>
-        alle sechs mythen <span aria-hidden="true">→</span>
+        alle {MYTH_COUNT_WORD} mythen <span aria-hidden="true">→</span>
       </Link>
     </div>
   );

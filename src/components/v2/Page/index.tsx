@@ -16,7 +16,9 @@ import { PaperSkin } from '../PaperSkin';
 
 /* ─── Seite ──────────────────────────────────────────────────────── */
 
-export function Page({ children }: { children: ReactNode }) {
+/** `as="div"`: Papiergrund ohne eigenes <main>, z. B. im Overlay über einer Seite. */
+export function Page({ children, as = 'main' }: { children: ReactNode; as?: 'main' | 'div' }) {
+  if (as === 'div') return <div className={styles.page}>{children}</div>;
   return (
     <main id="main-content" className={styles.page}>
       {children}

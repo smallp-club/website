@@ -1,0 +1,49 @@
+/* MythArticle — Inhalt der Mythos-Seite (Einzelseite + Overlay). */
+
+.caption {
+  font-size: var(--v2-caption);
+  color: var(--v2-muted-on-paper);
+}
+
+.sources {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* Kapitel „was in der zeitung stand.“: Schlagzeilen als Zitat, Medium + Datum darunter.
+   Lokal, bis eine zweite Verwendung (Magazin-Text Medienbild) die Promotion rechtfertigt. */
+.clips {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.clip {
+  margin: 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--v2-muted-on-paper);
+}
+
+.headline {
+  margin: 0 0 0.35rem;
+  font-size: var(--v2-body);
+  font-style: normal;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.headline a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.headline a:focus-visible {
+  outline: 2px solid var(--spc-turquoise-deep);
+  outline-offset: 3px;
+  border-radius: 3px;
+}

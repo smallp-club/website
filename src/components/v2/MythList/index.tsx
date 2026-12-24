@@ -1,17 +1,20 @@
-'use client';
+"use client";
 
-import Image from 'next/image';
-import { useId, useState } from 'react';
-import { Source } from '@/components/primitives/Source';
-import { Link } from '@/i18n/navigation';
-import type { MythDetail } from '@/content/data/myths';
-import { anton } from '../Plakat/fonts';
-import styles from './MythList.module.css';
-import { PaperSkin } from '../PaperSkin';
+import Image from "next/image";
+import { useId, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import type { MythDetail } from "@/content/data/myths";
+import { anton } from "../Plakat/fonts";
+import styles from "./MythList.module.css";
+import { PaperSkin } from "../PaperSkin";
 
 export type MythListItem = Pick<
   MythDetail,
-  'slug' | 'category' | 'myth' | 'fact' | 'sourceShort' | 'einordnung' | 'zweiteLesart' | 'sources'
+  | "slug"
+  | "category"
+  | "myth"
+  | "fact"
+  | "sourceShort"
 >;
 
 /** Schräglagen pro Plakat, wiederholt sich. Gibt der Wand ihren Rhythmus. */
@@ -27,9 +30,10 @@ const TILTS = [-1.6, 1.1, -0.6, 1.8, -1.2, 0.7];
  * (COLOR_CONCEPT, Geltungsbereich der Doktrin: interaktiv darf cinematisch
  * sein, liest aber nie als Korrektur). Noch ein Tipp, und es löst sich wieder.
  *
- * Die Quelle steht auf dem Fakt-Plakat. „mehr dazu“ klappt einen Zettel mit
- * Einordnung, zweiter Lesart, Studien und Link zur Einzelseite auf. Kein
- * Seitenwechsel nötig, und beim Überkleben verschiebt sich nichts.
+ * Die Quelle steht auf dem Fakt-Plakat. „mehr dazu“ verlinkt die Einzelseite.
+ * Auf /mythen fängt die Route das ab und öffnet die Seite als Overlay über
+ * der Wand (mythen/(liste)/@modal). Jeder Text steht so nur einmal auf der
+ * Website (Audit CQ-H3). Knopf-Text sagt, was passiert (Kethe, 2026-11-14).
  *
  * Screenreader: Button mit aria-expanded, der Fakt kommt als eigene Region.
  * Reduced Motion: kein Ankleben, kein Kleistern, Endzustand sofort (per CSS).
@@ -37,11 +41,14 @@ const TILTS = [-1.6, 1.1, -0.6, 1.8, -1.2, 0.7];
 export function MythList({
   items,
   start = 1,
-  label = 'alle mythen',
+  label = "alle mythen",
+  teaser = false,
 }: {
   items: readonly MythListItem[];
   start?: number;
   label?: string;
+  /** Verwandte Mythen auf Einzelseiten: Link „diesen mythos lesen“, normaler Seitenwechsel. */
+  teaser?: boolean;
 }) {
   return (
     <section className={`${styles.wall} ${anton.variable}`} aria-label={label}>
@@ -57,31 +64,52 @@ export function MythList({
       <div className={styles.wallShade} aria-hidden="true" />
       <ol className={styles.list} role="list">
         {items.map((m, i) => (
-          <MythPoster key={m.slug} item={m} nr={start + i} tilt={TILTS[i % TILTS.length] ?? 0} />
+          <MythPoster
+            key={m.slug}
+            item={m}
+            nr={start + i}
+            tilt={TILTS[i % TILTS.length] ?? 0}
+            teaser={teaser}
+          />
         ))}
       </ol>
     </section>
   );
 }
 
-function MythPoster({ item: m, nr, tilt }: { item: MythListItem; nr: number; tilt: number }) {
+function MythPoster({
+  item: m,
+  nr,
+  tilt,
+  teaser,
+}: {
+  item: MythListItem;
+  nr: number;
+  tilt: number;
+  teaser: boolean;
+}) {
   const [open, setOpen] = useState(false);
-  const [more, setMore] = useState(false);
   const id = useId();
   const factId = `${id}-fakt`;
-  const moreId = `${id}-mehr`;
   const number = String(nr).padStart(2, "0");
 
   function toggle() {
     setOpen((v) => !v);
-    setMore(false);
   }
 
+  const href = `/mythen/${m.slug}`;
+
   return (
-    <li className={styles.item} style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}>
+    <li
+      className={styles.item}
+      style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}
+    >
       {/* Mythos und Fakt liegen immer beide im Raster. Das Feld ist von Anfang
           an so hoch wie das größere Plakat, beim Aufdecken springt nichts. */}
-      <div className={styles.stack} data-open={open || undefined}>
+      <div
+        className={styles.stack}
+        data-open={open || undefined}
+      >
         <button
           type="button"
           className={styles.mythPoster}
@@ -124,47 +152,29 @@ function MythPoster({ item: m, nr, tilt }: { item: MythListItem; nr: number; til
             den Mythos-Knopf durch, „mehr dazu“ ist ein eigener Knopf. */}
         <div className={styles.bar}>
           <span className={styles.hint} aria-hidden="true">
-            <span className={styles.hintClosed}>überkleben</span>
-            <span className={styles.hintOpen}>ablösen</span>
+            <span className={styles.hintClosed}>fakt drüberkleben</span>
+            <span className={styles.hintOpen}>fakt ablösen</span>
             <span className={styles.mark} />
           </span>
-          {open && (
-            <button
-              type="button"
+          {/* Immer im HTML, damit Suchmaschinen die Einzelseiten finden. Zu
+              sehen und per Tastatur erreichbar erst, wenn der Fakt klebt. */}
+          {teaser ? (
+            <Link href={href} className={styles.moreToggle}>
+              diesen mythos lesen
+            </Link>
+          ) : (
+            <Link
+              href={href}
+              scroll={false}
+              data-page-swap="off"
               className={styles.moreToggle}
-              aria-expanded={more}
-              aria-controls={moreId}
-              onClick={() => setMore((v) => !v)}
             >
-              {more ? "weniger" : "mehr dazu"}
-              <span className={styles.mark} data-open={more || undefined} aria-hidden="true" />
-            </button>
+              mehr dazu
+            </Link>
           )}
         </div>
       </div>
 
-      <div id={moreId} className={styles.note} hidden={!(open && more)}>
-        <span className={styles.tape} aria-hidden="true" />
-        <div className={styles.moreBody}>
-          {m.einordnung.map((absatz, k) => (
-            <p key={k}>{absatz}</p>
-          ))}
-          <p className={styles.subLabel}>die zweite lesart</p>
-          <p>{m.zweiteLesart}</p>
-          <p className={styles.subLabel}>studien</p>
-          <div className={styles.sources}>
-            {m.sources.map((s, k) => (
-              <Source key={k} {...s} locale="de" />
-            ))}
-          </div>
-          <p className={styles.permalink}>
-            <Link href={`/mythen/${m.slug}`} className={styles.permalinkLink}>
-              diesen mythos als eigene seite öffnen
-            </Link>
-          </p>
-        </div>
-        <PaperSkin sheen={false} />
-      </div>
     </li>
   );
 }

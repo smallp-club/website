@@ -213,10 +213,49 @@
   color: var(--v2-error);
 }
 
-.confirm {
+/* Ersetzt das Formular, solange der eigene Kommentar wartet. Eigene Fläche,
+   damit die Bestätigung nicht im Kleingedruckten untergeht. */
+.waiting {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.875rem 1rem;
+  border: 1px solid rgba(29, 85, 86, 0.35);
+  border-radius: 0.5rem;
+  background: rgba(29, 85, 86, 0.07);
+  color: var(--v2-deep);
+}
+
+.waiting:focus-visible {
+  outline: 2px solid var(--v2-deep);
+  outline-offset: 2px;
+}
+
+.waiting:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.waitingIcon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.125rem;
+}
+
+.waitingText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
   margin: 0;
   font-size: var(--v2-caption);
-  color: var(--v2-deep);
+  line-height: 1.45;
+}
+
+.waitingTitle {
+  font-family: var(--font-display);
+  font-size: var(--v2-body);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .submit {

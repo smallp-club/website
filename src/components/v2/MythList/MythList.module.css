@@ -305,39 +305,6 @@
   color: var(--spc-black);
 }
 
-/* ─── Zettel „mehr dazu“ ──────────────────────────────────────── */
-
-.note {
-  position: relative;
-  margin: 1.5rem 0 0 clamp(0rem, 3vw, 2rem);
-  max-width: 36rem;
-  padding: 1.75rem clamp(1.25rem, 3vw, 1.75rem) 1rem;
-  background-color: var(--v2-note-white);
-  background-image: var(--v2-paper-noise-soft);
-  background-size: 240px;
-  background-blend-mode: multiply;
-  color: var(--spc-black);
-  transform: rotate(calc(var(--tilt, 0deg) * -0.6));
-  box-shadow: 0 14px 26px -16px rgba(0, 0, 0, 0.7);
-  animation: drop 0.45s var(--v2-ease) 0.35s both;
-}
-
-@keyframes drop {
-  from { transform: rotate(calc(var(--tilt, 0deg) * -0.6)) translateY(-0.75rem); }
-  to { transform: rotate(calc(var(--tilt, 0deg) * -0.6)) translateY(0); }
-}
-
-.tape {
-  position: absolute;
-  top: -0.7rem;
-  left: 50%;
-  width: 5.5rem;
-  height: 1.5rem;
-  background: rgba(240, 232, 210, 0.78);
-  transform: translateX(-50%) rotate(-3deg);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-
 .source {
   margin: 0;
   font-family: var(--font-body);
@@ -376,53 +343,10 @@
   color: var(--v2-act);
 }
 
-.moreToggle .mark[data-open]::after {
-  transform: translate(-50%, -50%) rotate(0deg);
-}
-
-.moreToggle:focus-visible,
-.permalinkLink:focus-visible {
+.moreToggle:focus-visible {
   outline: 2px solid var(--spc-turquoise-deep);
   outline-offset: 4px;
   border-radius: 6px;
-}
-
-.moreBody {
-  padding: 0.5rem 0 0.75rem;
-  font-family: var(--font-body);
-  font-size: var(--v2-body);
-  line-height: 1.6;
-}
-
-.moreBody > p {
-  margin: 0 0 1rem;
-}
-
-.moreBody > .subLabel {
-  margin: 1.5rem 0 0.5rem;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: var(--v2-eyebrow);
-  color: var(--spc-turquoise-deep);
-}
-
-.sources {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.moreBody > .permalink {
-  margin: 1.5rem 0 0;
-  font-size: var(--v2-small);
-}
-
-.permalinkLink {
-  color: var(--spc-turquoise-deep);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.2em;
 }
 
 /* ─── Ankleben beim Hereinscrollen ────────────────────────────── */
@@ -466,8 +390,7 @@
 @media (prefers-reduced-motion: reduce) {
   .item,
   .factPoster,
-  .wet,
-  .note {
+  .wet {
     animation: none !important;
   }
 
@@ -488,7 +411,6 @@
 }
 
 /* ---------- Papier-Material (PaperSkin) ---------- */
-.note { isolation: isolate; --skin-wear: 0.2; --skin-crease: 0.5; }
 .factPoster { --skin-x: 70%; --skin-y: 20%; }
 
 /* Material kommt nur noch aus PaperSkin: keine zweite Falten- und Glanzebene */
@@ -496,3 +418,6 @@
 .factPoster::before,
 .mythPoster::after,
 .factPoster::after { display: none; }
+
+/* „mehr dazu“ erst, wenn der Fakt klebt. */
+.stack:not([data-open]) .moreToggle { display: none; }

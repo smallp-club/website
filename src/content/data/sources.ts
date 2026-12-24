@@ -5,6 +5,10 @@
  * Grundlage: docs/content/RESEARCH.md und die Quellen in myths.ts.
  * Nur Angaben, die dort belegt sind. Keine Zahl ohne Primärquelle
  * (die 91-%-Zahl fehlt deshalb bewusst).
+ *
+ * 2026-12-23 gegen PubMed und RESEARCH.md korrigiert. Bewusst entfernt, weil
+ * die Primärquelle fehlt: 5. Männergesundheitsbericht (n=3.000) und die 46 %
+ * aus Uro-News 2022 (Fachpresse-Meldung, keine eigene Studie).
  */
 
 export interface KellerSource {
@@ -102,8 +106,8 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2020,
         n: 858,
         shows:
-          'wer sich beim sex selbst beobachtet und bewertet („spectatoring“), verliert erregung. die scham erzeugt genau das, wovor man sich schämt.',
-        limit: 'zeigt einen zusammenhang, kein experiment.',
+          'männer, die sich um das aussehen ihres penis sorgen, beobachten sich beim sex öfter selbst („spectatoring“). das wiederum hängt mit problemen bei erektion und orgasmus zusammen.',
+        limit: 'zeigt einen zusammenhang, keine ursache. kein experiment.',
       },
       {
         author: 'Veale et al.',
@@ -111,8 +115,8 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2015,
         n: 90,
         shows:
-          'männer mit körperdysmorpher störung haben klinisch normale maße und erleben sich trotzdem als zu klein. 42 % von ihnen haben versucht, etwas zu verändern, ohne gutes ergebnis.',
-        limit: 'kleine klinische gruppe, gilt nicht für alle männer.',
+          '21 von 57 männern mit sorge um ihre größe hatten versucht, ihren penis zu vergrößern. von viel erfolg berichteten sie bei keiner methode.',
+        limit: 'kleine stichprobe mit selbstauskunft, kein test einzelner methoden.',
       },
       {
         author: 'Sonbahar',
@@ -126,8 +130,10 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         author: 'Lamarche et al.',
         publication: "American Journal of Men's Health",
         year: 2017,
-        shows: 'abwertende blicke auf den körper lösen bei männern eine messbare stressreaktion (cortisol) aus, auch wenn sie nicht darüber reden.',
-        limit: 'laborsituation, es geht um körperbild allgemein, nicht nur um penisgröße.',
+        n: 66,
+        doi: '10.1177/1557988317723406',
+        shows: 'wurde der körper von männern vor anderen bewertet, waren körperscham und das stresshormon cortisol danach höher als in der vergleichsgruppe.',
+        limit: 'laborsituation, nur studenten. es geht um den körper allgemein, nicht um penisgröße.',
       },
       {
         author: 'Martin et al.',
@@ -135,7 +141,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2003,
         doi: '10.1016/S0092-6566(02)00534-2',
         shows:
-          'humor auf eigene kosten („self-defeating humor“) hängt mit niedrigerem selbstwert und mehr sozialer angst zusammen. der witz zuerst kann ein schutzschild sein.',
+          'humor auf eigene kosten („self-defeating humor“) hängt mit niedrigerem selbstwert, mehr depression und mehr angst zusammen. der witz zuerst kann ein schutzschild sein.',
         limit: 'ein fragebogen zu humorstilen allgemein, nicht speziell zum körper.',
       },
     ],
@@ -174,9 +180,11 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         author: 'Sharp & Oates',
         publication: 'Aesthetic Surgery Journal',
         year: 2019,
+        n: 6,
+        doi: '10.1093/asj/sjz154',
         shows:
-          'keiner der befragten männer hatte je einen direkten negativen kommentar zu seiner größe bekommen. die angst richtet sich gegen eine erwartete bedrohung, nicht gegen eine erlebte.',
-        limit: 'qualitative interviews, wenige teilnehmer.',
+          'keiner der sechs befragten männer hatte je einen direkten negativen kommentar zu seiner größe bekommen. dass darüber gespottet wird, kannten sie aus witzen in den medien.',
+        limit: 'sechs interviews, alle mit männern, die schon eine vergrößerung hatten.',
       },
     ],
   },
@@ -185,29 +193,13 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
     label: 'deutschsprachiger raum',
     sources: [
       {
-        author: 'Stiftung Männergesundheit',
-        publication: '5. Männergesundheitsbericht',
-        year: 2022,
-        n: 3000,
-        shows:
-          'die hälfte der jungen männer (16 bis 28) hält am bild vom starken, unverwundbaren mann fest, die andere hälfte nicht.',
-        limit: 'es geht um männlichkeitsbilder allgemein, nicht um körpermaße.',
-      },
-      {
         author: 'forsa / hkk Krankenkasse',
         publication: 'Befragung zur psychischen Gesundheit von Männern',
         year: 2025,
+        n: 1003,
         shows:
-          '53 % wünschen sich weniger druck, stark zu sein. 44 % fällt es schwer, über gefühle zu reden, nur 16 % suchen je professionelle hilfe.',
-        limit: 'auftragsbefragung einer krankenkasse, gut 1.000 männer.',
-      },
-      {
-        author: 'Uro-News / Springer Medizin',
-        publication: 'Uro-News',
-        year: 2022,
-        doi: '10.1007/s00092-022-5572-z',
-        shows: '46 % der männer, die sich selbst als durchschnittlich einschätzen, wünschen sich trotzdem mehr.',
-        limit: 'fachbeitrag für ärzt:innen, der auf vorhandene daten zurückgreift.',
+          '44 % der männer fällt es schwer, über probleme und gefühle zu sprechen. 53 % sagen, weniger druck, stark sein zu müssen, würde männern helfen, sich zu öffnen.',
+        limit: 'auftragsbefragung einer krankenkasse, keine fachstudie. es geht um psychische gesundheit, nicht um körpermaße.',
       },
     ],
   },
