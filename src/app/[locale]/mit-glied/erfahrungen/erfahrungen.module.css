@@ -16,7 +16,7 @@
 }
 
 .prompt {
-  position: relative;
+  composes: paper from '@/components/v2/PaperSkin/PaperSkin.module.css';
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -24,16 +24,16 @@
   min-height: 9rem;
   padding: 1.6rem 1.4rem 1.2rem;
   background-color: var(--v2-note-white);
-  background-image: var(--v2-paper-noise-soft);
-  background-size: 240px;
   color: var(--v2-note-ink);
   text-decoration: none;
-  box-shadow: 0 14px 24px -18px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--v2-shadow-taped);
   transform: rotate(-1.2deg);
   transition:
     transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
     background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --skin-wear: 0.3;
+  --skin-crease: 0.7;
 }
 
 .prompts > li:nth-child(even) .prompt {
@@ -45,7 +45,7 @@
   transform: rotate(0deg) translateY(-3px);
   background-color: var(--v2-act);
   color: var(--v2-on-act);
-  box-shadow: 0 20px 30px -18px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--v2-shadow-lifted);
 }
 
 .prompt:focus-visible {
@@ -53,17 +53,6 @@
   box-shadow:
     0 0 0 3px var(--v2-poster-paper),
     0 0 0 5px var(--v2-deep);
-}
-
-.tape {
-  position: absolute;
-  top: -0.7rem;
-  left: 50%;
-  width: 4.5rem;
-  height: 1.4rem;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(240, 232, 210, 0.82);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .promptText {

@@ -49,7 +49,7 @@ export default async function AdminGeraetePage({ searchParams }: PageProps) {
       <MemberPage>
         <PageHead
           eyebrow="admin · 2fa"
-          size="compact"
+          size="klein"
           title="deine geräte."
           lead="jedes gerät hier kann den sechsstelligen code liefern. neues handy? erst hinzufügen, dann das alte entfernen."
         />

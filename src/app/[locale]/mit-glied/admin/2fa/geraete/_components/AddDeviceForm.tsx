@@ -72,7 +72,7 @@ export function AddDeviceForm({ qrCodeSvg, secret }: AddDeviceFormProps) {
               spellCheck={false}
             />
           </FormField>
-          <SubmitButton variant="accent" loadingLabel="prüfe …">
+          <SubmitButton variant="accent" loadingLabel="einen moment">
             gerät hinzufügen.
           </SubmitButton>
         </form>

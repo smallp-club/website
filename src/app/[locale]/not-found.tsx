@@ -1,5 +1,5 @@
-import { MassbandZug } from '@/components/sections/MassbandZug';
+import { Massband } from '@/components/v2/Massband';
 
 export default function NotFound() {
-  return <MassbandZug />;
+  return <Massband />;
 }

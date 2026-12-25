@@ -58,7 +58,7 @@ export async function deleteAccountAction() {
   // Schritt 1: pending + rejected hart löschen — waren nie public
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const storiesTable = service.from('stories') as any;
-  await storiesTable
+  const { error: removeError } = await storiesTable
     .delete()
     .eq('user_id', session.user.id)
     .neq('status', 'approved');
@@ -67,10 +67,17 @@ export async function deleteAccountAction() {
   // Der user_id-NULL-Setter passiert automatisch durch FK SET NULL bei
   // Schritt 3 — wir machen ihn hier nicht selbst, damit das Update als
   // einzelne atomare Operation läuft.
-  await storiesTable
+  const { error: renameError } = await storiesTable
     .update({ pseudonym: exPseudonym })
     .eq('user_id', session.user.id)
     .eq('status', 'approved');
+
+  // Danach lässt sich ein Bericht keinem Konto mehr zuordnen. Scheitert das
+  // Umbenennen, bliebe der alte Name für immer stehen: also vorher abbrechen.
+  if (removeError || renameError) {
+    console.error('[delete-account] stories', removeError ?? renameError);
+    redirect('/mit-glied/loeschen?error=delete_failed');
+  }
 
   // Schritt 3: auth.users hart löschen — CASCADE löscht profile,
   // SET NULL setzt stories.user_id auf NULL

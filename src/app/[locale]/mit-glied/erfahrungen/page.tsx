@@ -6,6 +6,8 @@ import { Chapter, PageHead, pageStyles } from '@/components/v2/Page';
 import { ShellWrap } from '../_components/MemberShell';
 import { MemberPage } from '../_components/MemberPage';
 import { PROMPT_OPTIONS, STORY_BODY_MIN, STORY_BODY_MAX } from './neu/story-types';
+import { PaperSkin } from '@/components/v2/PaperSkin';
+import { Tape } from '@/components/v2/Tape';
 import styles from './erfahrungen.module.css';
 
 export const metadata = {
@@ -54,26 +56,27 @@ export default async function ErfahrungenListePage() {
   const session = await requireMember();
   const { user, profile } = session;
   const stories = await loadOwnStories(user.id);
-  const promptLabel = new Map(PROMPT_OPTIONS.map((p) => [p.key as string, p.label]));
+  const promptLabel = new Map(PROMPT_OPTIONS.map((p, i) => [p.key as string, p.label]));
 
   return (
     <ShellWrap session={session} pageLabel="berichte">
       <MemberPage>
         <PageHead
           eyebrow="berichte"
-          size="compact"
+          size="klein"
           title="schreib's auf. einer liest mit."
-          lead="ein satzanfang, dein text, dein ausgedachter name. kethe liest jeden bericht, bevor er auf /stimmen erscheint. deine mail-adresse steht nirgends."
+          lead="ein satzanfang, dein text, dein clubname. kethe liest jeden bericht, bevor er auf /stimmen erscheint. deine mail-adresse steht nirgends."
         />
 
         <Chapter eyebrow="fang hier an" title="such dir einen satzanfang aus.">
           <ul className={styles.prompts}>
-            {PROMPT_OPTIONS.map((p) => (
+            {PROMPT_OPTIONS.map((p, i) => (
               <li key={p.key}>
                 <Link href={`/mit-glied/erfahrungen/neu?prompt=${p.key}`} className={styles.prompt}>
-                  <span className={styles.tape} aria-hidden="true" />
-                  <span className={styles.promptText}>{`${p.label.replace(/\.$/, '')}\u00a0…`}</span>
+                  <Tape seed={i} />
+                  <span className={styles.promptText}>{p.label}</span>
                   <span className={styles.promptGo}>weiterschreiben →</span>
+                  <PaperSkin seed={151 + i} sheen={false} />
                 </Link>
               </li>
             ))}

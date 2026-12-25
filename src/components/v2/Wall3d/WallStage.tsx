@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { anton } from '../Plakat/fonts';
 import { Sheet } from './Sheet';
 import type { Look } from './look';
+import { middle, posterAt } from './plan';
 import type { SceneFactory } from './stage';
 import type { PosterChapter } from './types';
 import styles from './WallStage.module.css';
@@ -15,9 +16,37 @@ type Tilt = 'none' | 'ask' | 'on' | 'blocked';
 /** Dem Browser zwischen schweren Schritten Zeit für Scrollen und Zeichnen geben. */
 const breathe = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
+/** Läuft einem Ziel nach wie ein Mensch: fährt weich an, bremst weich ab, nie schneller als `max` je Sekunde. */
+function follower(at: number) {
+  let speed = 0;
+  let pos = at;
+  return {
+    get at() { return pos; },
+    jump(to: number) { pos = to; speed = 0; },
+    step(goal: number, dt: number, max: number, time = 0.24) {
+      const w = 2 / time;
+      const x = w * dt;
+      const fade = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const way = Math.min(max * time, Math.max(-max * time, pos - goal));
+      const push = (speed + w * way) * dt;
+      speed = (speed - w * push) * fade;
+      pos = Math.min(1, Math.max(0, pos - way + (way + push) * fade));
+      return pos;
+    },
+  };
+}
+
+/** So lange liegt das 3D-Plakat deckungsgleich auf dem flachen, bevor das Licht angeht, in Millisekunden. */
+const HOLD = 420;
+/** So lange dauert das Licht. Erst dann läuft die Kamera los. */
+const DAWN = 520;
+
 /**
- * Bühne für die 3D-Wand. Three.js lädt erst hier und nur im Browser.
- * Bis es steht, hängt das erste Kapitel als normales Plakat. Alle Texte
+ * Bühne für die 3D-Wand. Three.js lädt erst hier und nur im Browser, und zwar
+ * gleich nach der Seite, damit alles steht, bevor jemand hinscrollt. Wer
+ * schneller ist, liest flache Plakate. Steht 3D dann, geht genau an dem Plakat
+ * das Licht an, das er gerade liest. Nie springt mitten im Scrollen das Bild um.
+ * Alle Texte
  * stehen immer als HTML in der Seite, die 3D-Fassung ist für Screenreader
  * unsichtbar. Handy quer oder kein WebGL: normale Liste. Reduced Motion oder
  * Datensparen: Liste mit Knopf, wer die Bewegung will, schaltet sie selbst ein.
@@ -55,6 +84,21 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
     let run = 0;
     let lite = false; // zweiter Anlauf mit einfacheren Einstellungen
     let paused = false;
+    // Bis 3D steht, blättern die flachen Plakate beim Scrollen mit. Sonst zieht auf einem
+    // langsamen Gerät die ganze Strecke am ersten Plakat vorbei.
+    let leaf = 0;
+    const leafThrough = () => {
+      const b = el.getBoundingClientRect();
+      const at = Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - window.innerHeight)));
+      const now = free ? posterAt(at, chapters) : Math.round(at * (box.children.length - 1));
+      [...box.children].forEach((c, i) => c.toggleAttribute('data-now', i === now));
+      leaf = requestAnimationFrame(leafThrough);
+    };
+    const settle = (m: Mode) => {
+      cancelAnimationFrame(leaf);
+      if (m === 'load') leafThrough();
+      setMode(m);
+    };
     const back = () => {
       if (document.hidden || !paused) return;
       paused = false;
@@ -66,7 +110,7 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
       // Im Hintergrund nimmt Android der Seite die Grafik weg. Kein Fehler: beim
       // Zurückkommen neu aufbauen.
       if (document.hidden) {
-        setMode('load');
+        settle('load');
         paused = true;
         return;
       }
@@ -74,7 +118,7 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
         // Mitten in der Strecke ausgefallen: beim selben Kapitel weiterlesen.
         const b = el.getBoundingClientRect();
         const at = -b.top / Math.max(1, b.height - window.innerHeight);
-        setMode('list');
+        settle('list');
         if (at > 0 && at < 1) requestAnimationFrame(() => box.children[Math.round(at * (box.children.length - 1))]?.scrollIntoView({ block: 'start' }));
         return;
       }
@@ -91,9 +135,9 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
       setOffer(spare && !flatWindow.matches);
       if (spare || flatWindow.matches) {
         el.dataset.why = flatWindow.matches ? 'niedrig' : 'ruhig';
-        return setMode('list');
+        return settle('list');
       }
-      setMode('load');
+      settle('load');
       try {
         const [{ createStage, vec2 }, scene, { createLook, canTilt, tiltPermission }] = await Promise.all([import('./stage'), load(), import('./look')]);
         if (dead || id !== run) return;
@@ -109,11 +153,11 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
           phone: s.width < 760,
         };
         await breathe();
-        const { stage, dispose } = await createStage(host, layout, chapters, {
-          display: css.getPropertyValue('--font-display') || 'sans-serif',
-          body: css.getPropertyValue('--font-body') || 'sans-serif',
-          number: css.getPropertyValue('--font-plakat-number') || 'sans-serif',
-        }, lite);
+        // Die Bögen, wie sie im HTML stehen. Beim Abdruck darf keiner verschoben sein.
+        const sheets = [...box.querySelectorAll<HTMLElement>('[data-poster]')];
+        box.dataset.mass = '';
+        const made = createStage(host, layout, sheets, css.getPropertyValue('--font-display') || 'sans-serif', lite);
+        const { stage, dispose } = await made.finally(() => delete box.dataset.mass);
         if (dead || id !== run) return dispose();
         await breathe();
         if (dead || id !== run) return dispose();
@@ -124,7 +168,10 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
           const b = el.getBoundingClientRect();
           return Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - window.innerHeight)));
         };
-        let p = target();
+        const body = follower(target());
+        // Welches flache Plakat gerade hängt. Die Übergabe an 3D beginnt genau dort.
+        let hold: number | undefined;
+        let release = 0;
         let seen = true;
         let frame = 0;
         let last = performance.now();
@@ -162,14 +209,16 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
           const dt = Math.min(0.05, (now - last) / 1000);
           last = now;
           if (!seen) return;
-          // Masse: Die Hand folgt dem Scrollen, sie springt nicht.
-          const was = p;
-          p += (target() - p) * (1 - Math.exp(-dt * 7));
+          if (hold !== undefined && now > release) hold = undefined;
+          const was = body.at;
+          const goal = target();
+          // Wer die Strecke verlässt, zieht die Kamera schnell mit.
+          const p = now > release + DAWN ? body.step(goal, dt, goal === 1 || goal === 0 ? 1.6 : 0.42) : was;
           const turned = eyes?.step(dt, Math.abs(p - was) / Math.max(dt, 0.001) / 10) ?? false;
           const lag = eased.distanceToSquared(mouse);
           eased.lerp(mouse, 1 - Math.exp(-dt * 4));
           stage.time.value += dt;
-          const moving = Math.abs(p - was) > 1e-6 || turned || lag > 1e-6;
+          const moving = Math.abs(p - was) > 1e-6 || turned || lag > 1e-6 || now < release + DAWN;
           if (moving) wake = now + 250;
           const idle = now > wake && rest !== 'busy';
           if (idle && (rest === 'frozen' || now - drawn < 30) && stage.renderer.getPixelRatio() === full) return;
@@ -177,7 +226,7 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
           drawn = now;
           const ratio = idle ? full : sharp;
           if (stage.renderer.getPixelRatio() !== ratio) stage.renderer.setPixelRatio(ratio);
-          const state = api.update(p, stage.time.value, eased, eyes?.out ?? still);
+          const state = api.update(p, stage.time.value, eased, eyes?.out ?? still, hold);
           rest = state.rest;
           const open = state.open;
           if (open !== (el.dataset.look === 'open')) el.dataset.look = open ? 'open' : '';
@@ -238,8 +287,21 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
           if (dead || id !== run) return;
         }
         stage.renderer.setPixelRatio(full);
+        if (free) {
+          const now = [...box.children].findIndex((c) => c.hasAttribute('data-now'));
+          hold = Math.max(0, now);
+          const b = el.getBoundingClientRect();
+          const onStage = b.top < window.innerHeight && b.bottom > 0;
+          // Mitte der Lesezeit. An den Enden genügt es, wenn man dort schon steht.
+          const at = middle(hold);
+          const to = target();
+          body.jump(!onStage ? to : hold === 0 ? Math.min(at, to) : hold === chapters.length - 1 ? Math.max(at, to) : at);
+          release = performance.now() + (onStage ? HOLD : 0);
+          api.update(body.at, 0, eased, still, hold);
+          stage.renderer.render(stage.scene, stage.camera);
+        }
         frame = requestAnimationFrame(tick);
-        setMode('3d');
+        settle('3d');
       } catch (err) {
         console.warn('3D-Wand nicht verfügbar.', err);
         if (!dead && id === run) giveUp(String(err));
@@ -249,19 +311,24 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
     // Steht schon fest, dass es die Liste wird, sofort umbauen: Später würde die
     // Seite unter dem Leser zusammenrutschen.
     if (flatWindow.matches || calm.matches) void start();
-    // Die 3D-Fassung lädt erst, wenn man ihr näher kommt. Wer oben bleibt oder
-    // Datensparen eingeschaltet hat, lädt davon nichts.
     let near = false;
-    const gate = new IntersectionObserver(
-      ([e]) => {
-        if (!e?.isIntersecting) return;
-        near = true;
-        gate.disconnect();
-        void start();
-      },
-      { rootMargin: '15% 0px' },
-    );
+    const go = () => {
+      if (near || dead) return;
+      near = true;
+      gate.disconnect();
+      void start();
+    };
+    // Bei langsamem Netz oder Datensparen erst, wenn man der Bühne näher kommt.
+    const gate = new IntersectionObserver(([e]) => e?.isIntersecting && go(), { rootMargin: '15% 0px' });
     gate.observe(el);
+    // Sonst gleich nach der Seite selbst, damit 3D steht, bevor man unten ist.
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const thrifty = net?.saveData === true || /2g/.test(net?.effectiveType ?? '');
+    const early = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 600 }) : setTimeout(go, 200));
+    if (free && !thrifty) {
+      if (document.readyState === 'complete') early();
+      else window.addEventListener('load', early, { once: true });
+    }
     // Nur echte Größenwechsel, nicht die ein- und ausfahrende Adressleiste.
     let w = window.innerWidth;
     let h = window.innerHeight;
@@ -281,7 +348,9 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
     flatWindow.addEventListener('change', flip);
     return () => {
       dead = true;
+      cancelAnimationFrame(leaf);
       gate.disconnect();
+      window.removeEventListener('load', early);
       document.removeEventListener('visibilitychange', back);
       clearTimeout(timer);
       window.removeEventListener('resize', resize);
@@ -316,8 +385,8 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
         )}
         <div className={styles.slot} ref={slot}>
           {chapters.map((c, i) => (
-            <div key={c.nr} className={styles.sheet}>
-              <Sheet c={c} paper={i % 2 ? 'b' : 'a'} />
+            <div key={c.nr} className={styles.sheet} data-now={i === 0 ? '' : undefined}>
+              <Sheet c={c} seed={131 + i} />
             </div>
           ))}
         </div>

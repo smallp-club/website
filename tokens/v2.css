@@ -36,6 +36,13 @@
   --v2-night-wall: #0b0b0b;
   --v2-dusk-wall: #1a1410;
   --v2-note-white: #fdfcf8;
+
+  /* Schatten von Papier. Licht kommt von oben links, wie in den Knitterfotos.
+     Geklebtes liegt an: nur eine dünne Kante. Mit Band Befestigtes steht unten
+     etwas ab. Angehoben nur, was man gerade greift. Nie mittig, nie schwebend. */
+  --v2-shadow-glued: 0.5px 1px 2px rgba(0, 0, 0, 0.12), 2px 4px 9px rgba(0, 0, 0, 0.12);
+  --v2-shadow-taped: 0.5px 1px 3px rgba(0, 0, 0, 0.1), 3px 7px 16px -1px rgba(0, 0, 0, 0.13), 6px 16px 34px -6px rgba(0, 0, 0, 0.12);
+  --v2-shadow-lifted: 1px 3px 6px rgba(0, 0, 0, 0.08), 7px 16px 28px -4px rgba(0, 0, 0, 0.16), 14px 34px 60px -10px rgba(0, 0, 0, 0.16);
   --v2-note-kraft: #d9c19c;
   --v2-note-cream: #f3ead2;
   --v2-note-ink: #141414;
@@ -71,8 +78,6 @@
   --v2-stage: clamp(3rem, 1.6rem + 6.4vw, 10rem);       /* 48 → 160 */
   --v2-stage-2: clamp(2.5rem, 1.6rem + 4.2vw, 7rem);    /* 40 → 112 */
   --v2-number: clamp(7rem, 3rem + 20vw, 24rem);         /* 112 → 384 */
-  --v2-h1: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);        /* 44 → 96 */
-  --v2-h2: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);         /* 32 → 56 */
   --v2-h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);    /* 22 → 28 */
   --v2-lead: clamp(1.1875rem, 1.05rem + 0.5vw, 1.5rem); /* 19 → 24 */
   --v2-body: 1.0625rem;                                 /* 17 */
@@ -85,11 +90,24 @@
   --v2-lead-stage: 0.96;
   --v2-lead-h: 1.04;
 
+  /* ---- Raster ----
+     Eine Regel für jede Seite. Außenkante: Was beginnt, beginnt am Rand einer
+     75rem breiten Spalte (120px bei 1440). Textkante: In zwei Spalten beginnt
+     die rechte immer an derselben Linie. Drei Abstände, drei Titelgrößen. */
+  --v2-breite: 75rem;                                     /* 1200 */
+  --v2-rand: clamp(1.25rem, 0.5rem + 3.2vw, 4rem);        /* 20 → 64 */
+  --v2-aussen: max(var(--v2-rand), (100% - var(--v2-breite)) / 2);
+  --v2-spalten: minmax(0, 7fr) minmax(0, 5fr);
+  --v2-raum-1: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);     /* 20 → 28 im Block */
+  --v2-raum-2: clamp(2rem, 1.25rem + 2.8vw, 4rem);        /* 32 → 64 zwischen Blöcken */
+  --v2-raum-3: clamp(4rem, 2.5rem + 6vw, 7.5rem);         /* 64 → 120 zwischen Abschnitten */
+  --v2-titel-1: clamp(2.5rem, 1.3rem + 4.6vw, 5.75rem);   /* 40 → 92 Seite */
+  --v2-titel-2: clamp(2.125rem, 1.35rem + 3vw, 4.25rem);  /* 34 → 68 Abschnitt */
+  --v2-titel-3: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem); /* 22 → 28 im Text */
+
   /* ---- Raum ---- */
-  --v2-gutter: clamp(1.25rem, 0.6rem + 3vw, 4rem);      /* 20 → 64 Seitenrand */
-  --v2-section: clamp(6rem, 3rem + 10vw, 12.5rem);      /* 96 → 200 */
-  --v2-section-tight: clamp(4rem, 2.5rem + 6vw, 8rem);
-  --v2-max: 82rem;      /* 1312 */
+  --v2-gutter: var(--v2-rand);
+  --v2-max: calc(var(--v2-breite) + 2 * var(--v2-rand)); /* Kasten samt Rand */
   --v2-measure: 38rem;  /* Lesespalte ~64ch */
 
   /* ---- Bewegung ---- */

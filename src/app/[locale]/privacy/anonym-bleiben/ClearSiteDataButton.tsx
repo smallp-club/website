@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@/components/primitives/Button';
 import styles from './ClearSiteDataButton.module.css';
 
 type ButtonState = 'idle' | 'loading' | 'done';
@@ -92,23 +93,16 @@ export function ClearSiteDataButton() {
     <div role="status" aria-live="polite" aria-atomic="true">
       {state === 'done' ? (
         <div className={styles.confirmation}>
-          <p className={styles.confirmLead}>weg. wir sehen dich nicht mehr.</p>
+          <p className={styles.confirmLead}>gelöscht.</p>
           <p className={styles.confirmDetail}>
-            falls du eingeloggt warst, bist du jetzt ausgeloggt. lad die seite
-            einmal neu (<kbd>Cmd+R</kbd> oder <kbd>Strg+R</kbd>), dann ist auch
-            die aktuelle ansicht sauber.
+            falls du angemeldet warst, bist du es in diesem browser nicht mehr. mach
+            den tab jetzt zu.
           </p>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={handleClick}
-          disabled={state === 'loading'}
-          aria-busy={state === 'loading'}
-          className={styles.button}
-        >
-          {state === 'loading' ? 'lösche…' : 'alles löschen'}
-        </button>
+        <Button onClick={handleClick} loading={state === 'loading'}>
+          in diesem browser löschen
+        </Button>
       )}
     </div>
   );

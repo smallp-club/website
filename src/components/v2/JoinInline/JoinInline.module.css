@@ -1,4 +1,5 @@
 .root {
+  container-type: inline-size;
   width: 100%;
   max-width: 34rem;
 }
@@ -6,8 +7,8 @@
 .light {
   --j-ink: var(--spc-black);
   --j-muted: var(--v2-muted-on-paper);
-  --j-field: var(--v2-paper-raised);
-  --j-line: rgba(10, 10, 10, 0.18);
+  --j-field: #fff;
+  --j-line: rgba(10, 10, 10, 0.5);
   --j-line-focus: var(--spc-turquoise-deep);
   --j-error: var(--v2-error);
   --j-success-bg: var(--v2-paper-sunken);
@@ -31,14 +32,16 @@
 
 .label {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--v2-eyebrow);
-  letter-spacing: 0.01em;
-  color: var(--j-muted);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--j-ink);
 }
 
 /* Feld und Button teilen sich eine Kapsel: eine Zeile, eine Handlung. */
 .row {
+  /* über der Papierhaut (PaperSkin, z-index 3): Bedienung ist kein Papier */
+  position: relative;
+  z-index: 4;
   display: flex;
   align-items: stretch;
   gap: 6px;
@@ -91,18 +94,30 @@
   letter-spacing: 0.005em;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-grid;
+  place-items: center;
   transition:
     background-color var(--v2-dur-fast) var(--v2-ease),
     transform var(--v2-dur-fast) var(--v2-ease);
 }
 
-.submit:hover {
-  background: var(--v2-act-hover);
+@media (hover: hover) {
+  .submit:hover {
+    background: var(--v2-act-hover);
+  }
+}
+
+.submitText {
+  grid-area: 1 / 1;
+}
+
+.submitText[data-off] {
+  visibility: hidden;
 }
 
 .submit:active {
   background: var(--v2-act-press);
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .submit:focus-visible {
@@ -110,8 +125,7 @@
   outline-offset: 2px;
 }
 
-.submit[aria-disabled='true'],
-.submit:disabled {
+.submit[aria-busy='true'] {
   cursor: progress;
 }
 
@@ -120,7 +134,7 @@
   font-family: var(--font-body);
   font-size: var(--v2-small);
   line-height: 1.5;
-  color: var(--j-muted);
+  color: var(--j-ink);
 }
 
 .error {
@@ -129,6 +143,11 @@
   font-size: var(--v2-small);
   line-height: 1.5;
   color: var(--j-error);
+  font-weight: 600;
+}
+
+.row[data-wrong] {
+  box-shadow: inset 0 0 0 2px var(--j-error);
 }
 
 .check {
@@ -138,13 +157,15 @@
   font-family: var(--font-body);
   font-size: var(--v2-small);
   line-height: 1.5;
-  color: var(--j-muted);
+  color: var(--j-ink);
   cursor: pointer;
   min-height: 2.75rem;
   padding-top: 0.25rem;
 }
 
 .checkInput {
+  position: relative;
+  z-index: 4;
   flex: 0 0 auto;
   width: 1.25rem;
   height: 1.25rem;
@@ -171,7 +192,7 @@
 .successTitle {
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 700;
   font-size: var(--v2-h3);
   line-height: 1.15;
   color: var(--j-ink);
@@ -190,17 +211,53 @@
   font-weight: 500;
 }
 
-@media (max-width: 30rem) {
+/* Schmal: zwei gleich hohe Pillen mit Luft dazwischen statt Kasten um beides.
+   Zählt die Breite des Formulars, nicht die des Fensters. */
+@container (max-width: 25rem) {
   .row {
     flex-direction: column;
-    border-radius: var(--v2-radius-sm);
+    gap: 0.625rem;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
   }
+
+  .row:focus-within {
+    box-shadow: none;
+  }
+
   .input,
   .submit {
-    min-height: var(--v2-control-h);
-  }
-  .submit {
+    flex: none;
     width: 100%;
+    min-height: 3.5rem;
+    font-size: 1.125rem;
+  }
+
+  .input {
+    padding-inline: 1.5rem;
+    background: var(--j-field);
+    box-shadow: inset 0 0 0 1.5px var(--j-ink);
+    transition: box-shadow var(--v2-dur-fast) var(--v2-ease);
+  }
+
+  .row[data-wrong] {
+    box-shadow: none;
+  }
+
+  .row[data-wrong] .input {
+    box-shadow: inset 0 0 0 2px var(--j-error);
+  }
+
+  .input:focus {
+    box-shadow:
+      inset 0 0 0 2px var(--j-line-focus),
+      0 0 0 4px color-mix(in srgb, var(--j-line-focus) 22%, transparent);
+  }
+
+  .submit {
+    font-weight: 600;
   }
 }
 

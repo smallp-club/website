@@ -13,6 +13,9 @@ import {
   CONFIRM_VOICE,
   type StoryFormState,
 } from '../story-types';
+import { SuicideHelpStrip } from '@/app/[locale]/_components/SuicideHelpStrip';
+import { PaperSkin } from '@/components/v2/PaperSkin';
+import { Tape } from '@/components/v2/Tape';
 import styles from './StoryForm.module.css';
 
 interface StoryFormProps {
@@ -40,9 +43,8 @@ export function StoryForm({ pseudonym, initialPrompt }: StoryFormProps) {
       <Chapter id="eingereicht" eyebrow="eingereicht" title={voice.heading}>
         <p>{voice.body}</p>
         <Note>
-          kethe schaut das an. kann ein paar tage dauern. wenn er es
-          durchlässt, taucht es auf <strong>/stimmen</strong> auf, dein
-          pseudonym dabei.
+          kethe schaut das an. kann ein paar tage dauern. kommt es durch, taucht es
+          auf <strong>/stimmen</strong> auf, mit deinem clubnamen darunter.
         </Note>
 
         {state.showSuicideStrip && <SuicideHelpStrip />}
@@ -77,38 +79,12 @@ interface StoryFormBodyProps {
   errorMessage?: string;
 }
 
-/**
- * Telefonseelsorge-Hinweis.
- *
- * Brand-Doktrin (MEMBER_SECURITY.md §8a, finalisiert 2026-06-17): content-
- * getriggert (nicht prompt-getriggert), zurückhaltende Box auf vertieftem
- * Papier, KEIN alarmierendes Rot/Sienna. Trotz evangelisch/katholischer
- * Trägerschaft akzeptiert weil etablierteste deutsche 24/7-Krisenintervention,
- * säkular im Beratungsauftreten, anonym + kostenlos.
- */
-function SuicideHelpStrip() {
-  return (
-    <aside className={styles.helpStrip} aria-label="hilfsangebot">
-      <p className={styles.helpHeading}>falls du gerade jemanden brauchst:</p>
-      <p className={styles.helpBody}>
-        telefonseelsorge. anonym, kostenlos, immer.
-        <br />
-        <strong>0800 111 0 111</strong> oder{' '}
-        <a href="https://online.telefonseelsorge.de" target="_blank" rel="noreferrer noopener">
-          online.telefonseelsorge.de
-        </a>
-        .
-      </p>
-    </aside>
-  );
-}
-
 /** Absenden mit ruhigem Label-Wechsel während des Sendens, kein Spinner. */
 function SubmitPill() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className={styles.submit} disabled={pending} aria-busy={pending || undefined}>
-      {pending ? 'senden …' : 'bericht einreichen'}
+      {pending ? 'einen moment' : 'bericht einreichen'}
     </button>
   );
 }
@@ -136,7 +112,7 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
   return (
     <Chapter eyebrow="dein bericht">
       <p>
-        dein pseudonym <strong>{pseudonym}</strong> wird mit-gespeichert.
+        dein clubname <strong>{pseudonym}</strong> wird mit-gespeichert.
         keine mail, kein realname, keine geo-daten.
       </p>
 
@@ -148,9 +124,9 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
             <span className={styles.legendHeading}>welcher passt heute?</span>
           </legend>
           <div className={styles.notes}>
-            {PROMPT_OPTIONS.map((p) => (
+            {PROMPT_OPTIONS.map((p, i) => (
               <label key={p.key} className={styles.note}>
-                <span className={styles.tape} aria-hidden="true" />
+                <Tape seed={i + 3} />
                 <input
                   type="radio"
                   name="prompt_key"
@@ -160,6 +136,7 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
                   className={styles.radio}
                 />
                 <span className={styles.noteText}>{p.label}</span>
+                <PaperSkin seed={161 + i} sheen={false} />
               </label>
             ))}
           </div>
@@ -181,7 +158,6 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
             aria-invalid={errorMessage ? true : undefined}
             aria-describedby={describedBy}
             onChange={(e) => setBodyLength(e.target.value.length)}
-            placeholder="…"
             className={styles.textarea}
           />
           {errorMessage ? (

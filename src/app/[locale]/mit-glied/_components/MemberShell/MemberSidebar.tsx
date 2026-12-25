@@ -18,6 +18,8 @@ import {
   type MemberNavItem,
 } from './nav-items';
 import { logoutAction } from '../../eingang/actions';
+import { PaperSkin } from '@/components/v2/PaperSkin';
+import { Tape } from '@/components/v2/Tape';
 import styles from './MemberSidebar.module.css';
 
 interface MemberSidebarProps {
@@ -59,12 +61,13 @@ export function MemberSidebar({
             Doktrin MEMBER_SECURITY §7: Owner ist Member, Admin-Status erscheint
             kontextuell im NavBlock-Label, nicht im Identitäts-Header. */}
         <header className={styles.account}>
-          <span className={styles.tape} aria-hidden="true" />
+          <Tape seed={"schild"} />
           <span className={styles.accountEyebrow}>mit-glied</span>
           <span className={styles.accountName}>{pseudonym}</span>
           <span className={styles.accountDate}>
             seit {joinedDate.toLowerCase()}
           </span>
+          <PaperSkin seed={"schild"} sheen={false} />
         </header>
 
         <div className={styles.scroller}>

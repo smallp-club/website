@@ -85,7 +85,7 @@ export function MagicLinkForm({ turnstileSiteKey }: MagicLinkFormProps) {
         <label className={styles.checkbox}>
           <input type="checkbox" name="newsletter" className={styles.checkboxInput} />
           <span className={styles.checkboxText}>
-            auch newsletter abonnieren. quartalsweise, sonst stille.
+            auch post von uns, wenn es etwas zu sagen gibt.
           </span>
         </label>
 
@@ -98,7 +98,7 @@ export function MagicLinkForm({ turnstileSiteKey }: MagicLinkFormProps) {
           />
         )}
 
-        <SubmitButton loadingLabel="schick gleich …" variant="accent">
+        <SubmitButton loadingLabel="einen moment" variant="accent">
           link schicken
         </SubmitButton>
       </form>

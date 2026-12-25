@@ -61,7 +61,7 @@ export function ChallengeForm({ nextPath }: ChallengeFormProps) {
               className={styles.codeInput}
             />
           </FormField>
-          <SubmitButton variant="accent" loadingLabel="prüfe …">
+          <SubmitButton variant="accent" loadingLabel="einen moment">
             weiter.
           </SubmitButton>
         </form>
@@ -84,7 +84,7 @@ export function ChallengeForm({ nextPath }: ChallengeFormProps) {
               className={styles.codeInput}
             />
           </FormField>
-          <SubmitButton variant="accent" loadingLabel="prüfe …">
+          <SubmitButton variant="accent" loadingLabel="einen moment">
             code einlösen.
           </SubmitButton>
         </form>

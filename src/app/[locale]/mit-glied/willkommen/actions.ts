@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { getCurrentMember } from '@/lib/members/auth';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import { consumeRateLimit } from '@/lib/rate-limit';
+import { isClubnameFree, takeClubname } from '@/lib/members/clubname';
 import { generatePseudonyms, isValidPseudonym } from '@/lib/members/pseudonym';
 import { ROLL_BATCH_SIZE, type PseudonymFormState } from './onboarding-types';
 
@@ -31,18 +32,7 @@ export async function rollPseudonymsAction(): Promise<string[]> {
   const rollLimit = await consumeRateLimit('pseudonym_roll_per_user', session.user.id);
   if (!rollLimit.success) return [];
 
-  const service = createSupabaseServiceClient();
-
-  const checkAvailable = async (candidate: string): Promise<boolean> => {
-    const { data } = await service
-      .from('profiles')
-      .select('user_id')
-      .eq('pseudonym', candidate)
-      .maybeSingle();
-    return !data;
-  };
-
-  return generatePseudonyms(ROLL_BATCH_SIZE, checkAvailable);
+  return generatePseudonyms(ROLL_BATCH_SIZE, isClubnameFree);
 }
 
 /**
@@ -61,14 +51,19 @@ export async function rollPseudonymsAction(): Promise<string[]> {
  */
 export async function acceptPseudonymAction(
   _prev: PseudonymFormState,
-  formData: FormData
+  formData: FormData,
 ): Promise<PseudonymFormState> {
   const session = await getCurrentMember();
   if (!session) {
-    return { status: 'error', message: 'session abgelaufen. log dich neu ein.' };
+    return {
+      status: 'error',
+      message: 'du bist nicht mehr eingeloggt. hol dir unter mit-glied einen neuen link.',
+    };
   }
 
-  const desired = String(formData.get('pseudonym') ?? '').trim().toLowerCase();
+  const desired = String(formData.get('pseudonym') ?? '')
+    .trim()
+    .toLowerCase();
   if (!isValidPseudonym(desired)) {
     return {
       status: 'error',
@@ -86,6 +81,11 @@ export async function acceptPseudonymAction(
       status: 'error',
       message: 'dein name steht. wechseln geht nicht mehr.',
     };
+  }
+
+  // Hat ihn jemand draußen gewürfelt und wartet noch auf den Link, gehört er der Person.
+  if (!(await takeClubname(desired, session.user.id))) {
+    return { status: 'error', message: 'den hat dir gerade jemand weggenommen. würfel nochmal.' };
   }
 
   const service = createSupabaseServiceClient();

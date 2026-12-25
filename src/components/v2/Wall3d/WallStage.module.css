@@ -4,7 +4,7 @@
 }
 
 .track[data-length='paste'] { height: 860svh; }
-.track[data-length='walk'] { height: 830svh; }
+.track[data-length='walk'] { height: 680svh; }
 
 /* C beginnt als flache Seite: kein Wandfoto, das die Straße verrät. */
 .track[data-length='walk']:not([data-mode='list']) .back { display: none; }
@@ -39,17 +39,34 @@
   inset: 0;
 }
 
-/* Bis 3D steht, hängt nur das erste Plakat. */
-.track[data-mode='load'] .sheet:not(:first-child) { opacity: 0; }
+.track:not([data-mode='list']) .sheet { container-type: size; }
 
-/* In 3D bleibt der Text für Screenreader und Suche im HTML. */
-.track[data-mode='3d'] .slot { opacity: 0; pointer-events: none; }
+/* Glatt wie der Druck, mit dem 3D anfängt. Sonst verschwinden beim Wechsel die Falten und kommen an anderer Stelle wieder. */
+.track:not([data-mode='list']) .sheet { --skin-knitter: 0; }
+
+/* Beim Abdruck für 3D liegt jeder Bogen gerade an seinem Platz. */
+.track .slot[data-mass] .sheet { transform: none !important; transition: none !important; }
+
+/* Bis 3D steht, klebt beim Scrollen das jeweils nächste Plakat über dem alten. Das alte geht erst weg, wenn das neue sitzt. */
+.track[data-mode='load'] .sheet {
+  transition: opacity 120ms linear, transform 320ms var(--v2-ease);
+}
+
+.track[data-mode='load'] .sheet:not([data-now]) {
+  opacity: 0;
+  transform: translateY(1.25rem) rotate(0.5deg);
+  transition: opacity 0s 330ms, transform 0s 340ms;
+}
+
+/* In 3D bleibt der Text für Screenreader und Suche im HTML. Er geht erst aus, wenn die Leinwand deckt. */
+.track[data-mode='3d'] .slot { opacity: 0; pointer-events: none; transition: opacity 0s 300ms; }
+.track[data-mode='3d'] .sheet:not([data-now]) { opacity: 0; }
 
 .mount {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 700ms var(--v2-ease);
+  transition: opacity 260ms linear;
 }
 
 .mount canvas { display: block; }
@@ -80,8 +97,7 @@
     max-height: none;
     padding-block: 4rem 7rem;
   }
-  .sheet { position: relative; }
-  .track[data-mode='load'] .sheet:not(:first-child) { opacity: 1; }
+  .track[data-mode='load'] .sheet { position: relative; container-type: normal; opacity: 1; transform: none; }
 }
 
 /* Senkrecht scrollt die Seite, seitlich dreht sich der Blick. */

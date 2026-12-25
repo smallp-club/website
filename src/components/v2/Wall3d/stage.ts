@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { calmShadows } from './soft-shadow';
-import { drawPoster, drawScrap, type Fonts } from './poster-canvas';
+import { printPoster } from '../Place/print';
+import { drawScrap } from './poster-canvas';
 import type { WallTextures } from './materials';
-import type { PosterChapter } from './types';
 
 /** So viele CSS-Pixel sind ein Meter Wand. */
 export const PX = 380;
@@ -30,8 +30,9 @@ export interface SceneApi {
    * look: zusätzlicher Blick aus Ziehen oder Handybewegung, in Bogenmaß.
    * open: Umsehen ist möglich. rest: Was passiert ohne Scrollen? 'frozen' nichts,
    * 'breeze' nur leichter Wind, 'busy' eine laufende Bewegung.
+   * hold: Dieses Plakat hängt noch flach auf der Seite, egal wie weit gescrollt ist.
    */
-  update(progress: number, time: number, pointer: THREE.Vector2, look: { yaw: number; pitch: number }): { open: boolean; rest: 'frozen' | 'breeze' | 'busy' };
+  update(progress: number, time: number, pointer: THREE.Vector2, look: { yaw: number; pitch: number }, hold?: number): { open: boolean; rest: 'frozen' | 'breeze' | 'busy' };
 }
 export type SceneFactory = (s: Stage) => SceneApi;
 
@@ -43,7 +44,8 @@ export interface Stage {
   posters: THREE.Texture[];
   scraps: THREE.Texture[];
   layout: Layout;
-  fonts: Fonts;
+  /** Schrift der Überschriften, wie im CSS. */
+  font: string;
   time: THREE.IUniform<number>;
   /** Kameraabstand, bei dem ein Leinwand-Pixel ein Bildschirm-Pixel ist. */
   distance: number;
@@ -53,15 +55,6 @@ export interface Stage {
 }
 
 const DIR = '/3d/plakatwand/';
-
-function loadImage(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((res) => {
-    const img = new Image();
-    img.onload = () => res(img);
-    img.onerror = () => res(null);
-    img.src = src;
-  });
-}
 
 /**
  * Die Schriftliste enthält auch Ersatzschriften wie Arial. Fehlt so eine auf dem
@@ -88,7 +81,8 @@ function makeEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
   return t;
 }
 
-export async function createStage(mount: HTMLElement, layout: Layout, chapters: readonly PosterChapter[], fonts: Fonts, lite = false) {
+/** `sheets` sind die Plakate im HTML. Sie werden abgedruckt, darum decken sich beide Fassungen. */
+export async function createStage(mount: HTMLElement, layout: Layout, sheets: HTMLElement[], font: string, lite = false) {
   calmShadows();
   const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: lite ? 'default' : 'high-performance', failIfMajorPerformanceCaveat: !lite });
   const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
@@ -118,17 +112,19 @@ export async function createStage(mount: HTMLElement, layout: Layout, chapters: 
     t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
     return t;
   };
-  const [brick, brickN, brickArm, paperA, paperB, ...photos] = await Promise.all([
+  const [brick, brickN, brickArm, paperA, paperB] = await Promise.all([
     loadTexture(`${DIR}brick-color.webp`, true),
     loadTexture(`${DIR}brick-normal.webp`),
     loadTexture(`${DIR}brick-arm.webp`),
     loadTexture(`${DIR}paper-a.webp`).then(mirror),
     loadTexture(`${DIR}paper-b.webp`).then(mirror),
-    ...chapters.map((c) => (c.img ? loadImage(`/_next/image?url=${encodeURIComponent(c.img.src)}&w=${layout.phone ? 640 : 828}&q=75`) : Promise.resolve(null))),
-    loadFont(`700 40px ${fonts.display}`),
-    loadFont(`500 16px ${fonts.display}`),
-    loadFont(`400 40px ${fonts.number}`),
-    loadFont(`400 17px ${fonts.body}`),
+    loadFont(`700 40px ${font}`),
+    document.fonts.ready,
+    // Die Fotos lädt der Browser sonst erst, wenn man davorsteht.
+    ...sheets.flatMap((el) => [...el.querySelectorAll('img')]).map((img) => {
+      img.loading = 'eager';
+      return img.decode().catch(() => {});
+    }),
   ]);
 
   const print = (c: HTMLCanvasElement) => {
@@ -137,7 +133,7 @@ export async function createStage(mount: HTMLElement, layout: Layout, chapters: 
     t.anisotropy = Math.min(layout.phone ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
     return t;
   };
-  const posters = chapters.map((c, i) => print(drawPoster(c, layout.w, layout.h, dpr, fonts, (photos[i] as HTMLImageElement | null) ?? null)));
+  const posters = sheets.map((el) => print(printPoster(el, dpr)));
   const scraps = Array.from({ length: 6 }, (_, i) => print(drawScrap(i)));
 
   const scene = new THREE.Scene();
@@ -153,7 +149,7 @@ export async function createStage(mount: HTMLElement, layout: Layout, chapters: 
     posters,
     scraps,
     layout,
-    fonts,
+    font,
     time: { value: 0 },
     distance,
     loadTexture,

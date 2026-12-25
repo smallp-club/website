@@ -28,8 +28,7 @@
  * Polish:
  * - Glas-Refraction: radial-Highlight folgt dem Cursor über der Bar
  *   (--mx / --my via Pointer-Event).
- * - Türschloss-Schwelle: 1 px Off-White-Hairline unter der Member-Pille
- *   im Hover — verstärkt das IA-Konzept visuell.
+ * - Die Member-Pille hat dieselben Zustände wie jeder andere Knopf.
  *
  * Logo:
  * - >480 px: Wordmark (Hero-State) → Bildmarke (Pinned-State), hard switch.
@@ -48,8 +47,7 @@ const useIsomorphicLayoutEffect =
 const NAV_ITEMS = [
   { href: '/club', label: 'club' },
   { href: '/mythen', label: 'mythen' },
-  { href: '/magazin', label: 'magazin' },
-  { href: '/partner', label: 'partner' },
+  { href: '/stimmen', label: 'stimmen' },
 ] as const satisfies ReadonlyArray<{ href: string; label: string }>;
 
 const MEMBER_GUEST = { href: '/mit-glied', label: 'mit-glied' } as const;

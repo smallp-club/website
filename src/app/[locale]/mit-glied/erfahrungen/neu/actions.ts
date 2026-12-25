@@ -38,11 +38,14 @@ import {
  */
 export async function submitStoryAction(
   _prev: StoryFormState,
-  formData: FormData
+  formData: FormData,
 ): Promise<StoryFormState> {
   const session = await getCurrentMember();
   if (!session) {
-    return { status: 'error', message: 'session abgelaufen. log dich neu ein.' };
+    return {
+      status: 'error',
+      message: 'du bist nicht mehr eingeloggt. hol dir unter mit-glied einen neuen link.',
+    };
   }
 
   // 1) Cooldown-Check (24h nach Anmeldung). NULL = legacy → durchlassen.
@@ -156,9 +159,7 @@ export async function submitStoryAction(
   if (shingles.length > 0) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const shinglesTable = service.from('content_shingles') as any;
-    await shinglesTable.insert(
-      shingles.map((hash) => ({ shingle: hash, story_id: storyId }))
-    );
+    await shinglesTable.insert(shingles.map((hash) => ({ shingle: hash, story_id: storyId })));
 
     await applyBrigadingQuarantine(service, shingles);
   }
@@ -187,13 +188,12 @@ export async function submitStoryAction(
 async function applyBrigadingQuarantine(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   service: any,
-  shingles: string[]
+  shingles: string[],
 ): Promise<void> {
   try {
-    const { data: hits, error: rpcError } = await service.rpc(
-      'detect_brigading_wave',
-      { p_shingles: shingles }
-    );
+    const { data: hits, error: rpcError } = await service.rpc('detect_brigading_wave', {
+      p_shingles: shingles,
+    });
     if (rpcError) {
       console.error('[brigading-rpc]', rpcError);
       return;
@@ -201,7 +201,7 @@ async function applyBrigadingQuarantine(
     if (!Array.isArray(hits) || hits.length === 0) return;
 
     const affectedIds = Array.from(
-      new Set((hits as Array<{ story_id: string }>).map((h) => h.story_id))
+      new Set((hits as Array<{ story_id: string }>).map((h) => h.story_id)),
     );
 
     // Fetch aktuelle Flags um Duplikate zu vermeiden, dann Bulk-Update.
@@ -215,7 +215,7 @@ async function applyBrigadingQuarantine(
     }
 
     const toUpdate = (rows as Array<{ id: string; flags: string[] }>).filter(
-      (r) => !r.flags?.includes(BRIGADING_FLAG)
+      (r) => !r.flags?.includes(BRIGADING_FLAG),
     );
     if (toUpdate.length === 0) return;
 
@@ -230,13 +230,13 @@ async function applyBrigadingQuarantine(
           service
             .from('stories')
             .update({ flags: [...(r.flags ?? []), BRIGADING_FLAG] })
-            .eq('id', r.id)
-        )
+            .eq('id', r.id),
+        ),
       );
     }
 
     console.warn(
-      `[brigading-quarantine] welle erkannt — ${toUpdate.length} stories markiert (shingle-hits: ${hits.length})`
+      `[brigading-quarantine] welle erkannt — ${toUpdate.length} stories markiert (shingle-hits: ${hits.length})`,
     );
   } catch (err) {
     console.error('[brigading-quarantine] unexpected:', err);

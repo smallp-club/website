@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import styles from './MythHero.module.css';
 import { PaperSkin } from '../PaperSkin';
+import { Aushang, Wand } from '../Papier';
 
 export interface MythHeroProps {
   category: string;
@@ -17,32 +17,31 @@ export interface MythHeroProps {
  * sodass der Mythos lesbar bleibt: hier wird niemand korrigiert, der Fakt
  * steht daneben (COLOR_CONCEPT, Mythos-Reveal-Doktrin).
  *
- * Bewegung: Das Fakt-Plakat wird per CSS von oben angestrichen. Reduced
- * Motion: beide hängen sofort. Server-Komponente, kein JS nötig.
+ * Bewegung: Das Fakt-Plakat wird mit der Bürste angestrichen (3D, `Aushang`).
+ * Kommt das 3D-Papier nicht, streicht CSS es von oben an. Reduced Motion:
+ * beide hängen sofort.
  */
 export function MythHero({ category, myth, fact, source }: MythHeroProps) {
   return (
     <header className={styles.hero}>
-      <div className={styles.wall} aria-hidden="true">
-        <Image src="/imagery/plakat/wall-dusk.webp" alt="" fill priority sizes="100vw" className={styles.cover} />
-      </div>
+      <Wand />
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.inner}>
         <p className={styles.eyebrow}>mythos · {category}</p>
-        <div className={styles.stack}>
-          <div className={`${styles.poster} ${styles.posterOld}`} data-poster="">
+        <Aushang className={styles.stack} buerste ziegel shade={0.66}>
+          <div className={`${styles.poster} ${styles.posterOld}`} data-poster="" data-papier-ersatz="">
             <h1 className={styles.myth}>
               <span className={styles.mythPrefix}>angeblich.</span> {myth}
             </h1>
-            <PaperSkin />
+            <PaperSkin seed={myth} />
           </div>
-          <div className={`${styles.poster} ${styles.posterFact}`} data-poster="">
+          <div className={`${styles.poster} ${styles.posterFact}`} data-poster="" data-papier-ersatz="" data-spaet="">
             <p className={styles.fact}>
               <span className={styles.factPrefix}>wahr ist.</span> {fact}
             </p>
-            <PaperSkin variant="b" />
+            <PaperSkin seed={fact} />
           </div>
-        </div>
+        </Aushang>
         <p className={styles.source}>
           <span className={styles.sourceLabel}>quelle</span> {source}
         </p>

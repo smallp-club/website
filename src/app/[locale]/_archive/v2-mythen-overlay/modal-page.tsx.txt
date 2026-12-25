@@ -1,0 +1,26 @@
+import { getMythBySlug } from "@/content/data/myths";
+import { MythNote } from "../../../_components/MythNote";
+import { MythOverlay } from "../../../_components/MythOverlay";
+
+// Wie die Einzelseite: das Layout liest pro Anfrage Cookies und Header.
+export const dynamic = "force-dynamic";
+
+/** Mythos als Overlay über /mythen (Varianten a/b, Vergleich 2026-11-14).
+ *  Variante c kommt hier nie an: sie wechselt hart auf die Einzelseite. */
+export default async function MythOverlayPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ variante?: string }>;
+}) {
+  const [{ slug }, { variante }] = await Promise.all([params, searchParams]);
+  const myth = getMythBySlug(slug);
+  if (!myth) return null;
+
+  return (
+    <MythOverlay label={myth.myth} variant={variante === "b" ? "b" : "a"}>
+      <MythNote myth={myth} slug={slug} />
+    </MythOverlay>
+  );
+}

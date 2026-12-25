@@ -89,8 +89,7 @@ export default async function AdminInboxPage() {
         eyebrow="inbox"
         title="kuratieren."
         lead={`${counts.pending} berichte in prüfung, ${pendingComments.length} kommentare warten, ${counts.flagHigh} flag-high. flag-high steht oben, sonst nach datum.`}
-        size="compact"
-        wall="night"
+        size="klein"
       />
 
       <Wide label="kommentare">
@@ -132,13 +131,13 @@ export default async function AdminInboxPage() {
                       <div className={ui.decide}>
                         <form action={approveCommentAction}>
                           <input type="hidden" name="comment_id" value={c.id} />
-                          <SubmitButton variant="accent" loadingLabel="lasse durch …">
+                          <SubmitButton variant="accent" loadingLabel="einen moment">
                             durchlassen
                           </SubmitButton>
                         </form>
                         <form action={rejectCommentAction}>
                           <input type="hidden" name="comment_id" value={c.id} />
-                          <SubmitButton variant="destructive" loadingLabel="lehne ab …">
+                          <SubmitButton variant="destructive" loadingLabel="einen moment">
                             nicht durch
                           </SubmitButton>
                         </form>

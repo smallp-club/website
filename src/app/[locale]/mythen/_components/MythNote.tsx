@@ -1,6 +1,6 @@
 import { Source } from "@/components/primitives/Source";
 import { MYTHS_REVIEWED, type MythDetail } from "@/content/data/myths";
-import { MythClips, formatDate } from "./MythArticle";
+import { MythClips, SteiferTeil, formatDate } from "./MythArticle";
 import styles from "./MythNote.module.css";
 
 /**
@@ -15,13 +15,14 @@ export function MythNote({ myth, slug }: { myth: MythDetail; slug: string }) {
       <header className={styles.head}>
         <p className={styles.eyebrow}>{myth.category}</p>
         <h2 className={styles.title}>
-          {myth.einordnungTitel ?? "was die zahl bedeutet."}
+          {myth.einordnungTitel ?? "was da dran ist."}
         </h2>
       </header>
 
       {myth.einordnung.map((absatz, i) => (
         <p key={i}>{absatz}</p>
       ))}
+      <SteiferTeil absaetze={myth.genau} />
 
       {myth.medien && myth.medien.clips.length > 0 && (
         <section className={styles.part}>
@@ -43,7 +44,7 @@ export function MythNote({ myth, slug }: { myth: MythDetail; slug: string }) {
       )}
 
       <section className={styles.part}>
-        <h3 className={styles.sub}>der gesellschaftliche blick.</h3>
+        <h3 className={styles.sub}>worum es eigentlich geht.</h3>
         <p>{myth.zweiteLesart}</p>
       </section>
 

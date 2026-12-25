@@ -1,0 +1,21 @@
+/* Eine Ziegelwand für die ganze Seite. Eine Kachel misst 1,5 m, bei 380 px je
+   Meter sind das 570 px. So ist ein Stein neben jedem Plakat gleich groß. */
+.wand {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #0f0c0b url('/imagery/plakat/ziegel.webp') 0 0 / 570px 570px;
+}
+
+/* Licht von oben links, wie auf dem Papier. Dazu große, unregelmäßige Flecken gegen das Kachelmuster. */
+.wand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60rem 38rem at 12% 8%, rgba(255, 214, 160, 0.13), transparent 70%),
+    radial-gradient(34rem 20rem at 78% 34%, rgba(6, 5, 5, 0.42), transparent 70%),
+    radial-gradient(28rem 32rem at 30% 66%, rgba(6, 5, 5, 0.34), transparent 70%),
+    linear-gradient(180deg, rgba(9, 7, 7, 0.5), rgba(9, 7, 7, 0.4) 40%, rgba(9, 7, 7, 0.66));
+}

@@ -1,5 +1,4 @@
-
-import { Chapter, Note, Page, PageHead, Points, pageStyles } from '@/components/v2/Page';
+import { Chapter, Page, PageHead, Pair, Points, pageStyles } from '@/components/v2/Page';
 
 import styles from './page.module.css';
 import { ORG_ID, jsonLd, webPageNode, pageMetadata } from '@/lib/seo';
@@ -8,11 +7,11 @@ export const metadata = pageMetadata({
   path: '/kontakt',
   title: 'kontakt.',
   description:
-    'schreib uns an hello@smallp.club. kein formular, kein ticket-system. wir lesen alles und antworten selbst.',
+    'schreib uns an hello@smallp.club. kein formular, kein ticket-system. am anderen ende sitzt ein mensch.',
 });
 
 /**
- * /kontakt (V2, Plakat-Sprache, kompakter Kopf).
+ * /kontakt (V2, Plakat-Sprache).
  * Die Mail-Adresse liegt auf dem Papierbogen im Kopf. Kein Formular, nur mailto.
  */
 export default function KontaktPage() {
@@ -21,66 +20,65 @@ export default function KontaktPage() {
       <script
         type="application/ld+json"
         suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: jsonLd({
-          '@context': 'https://schema.org',
-          ...webPageNode('/kontakt', 'kontakt.', 'ContactPage', { about: { '@id': ORG_ID } }),
-        }) }}
+        dangerouslySetInnerHTML={{
+          __html: jsonLd({
+            '@context': 'https://schema.org',
+            ...webPageNode('/kontakt', 'kontakt.', 'ContactPage', { about: { '@id': ORG_ID } }),
+          }),
+        }}
       />
       <PageHead
         eyebrow="service"
         title="kontakt"
-        lead="schreib uns. wir lesen alles. wir antworten, wenn was zurückzuschreiben ist."
-        size="compact"
+        lead="schreib uns. ja, auch über penisse. am anderen ende sitzt kethe, kein bot."
+        place="briefkasten"
       >
         <a href="mailto:hello@smallp.club" className={styles.mailto}>
           hello@smallp.club
         </a>
         <p className={styles.sheetNote}>
-          für alles. mit-glied werden, mythen vorschlagen, kooperation anfragen, daten löschen
-          lassen, einfach hallo sagen. ein postfach reicht.
+          für alles: einen mythos vorschlagen, als organisation mitmachen, daten löschen lassen,
+          einfach hallo sagen.
         </p>
       </PageHead>
 
-      <Chapter eyebrow="bewusst weggelassen" title="was wir nicht haben">
-        <Points
-          items={[
-            {
-              lead: 'kein kontaktformular.',
-              text: "das wäre noch ein dienst der eure daten weiterleitet. brauchen wir nicht, eine mail tut's auch.",
-            },
-            {
-              lead: 'keine telefonnummer.',
-              text: 'wir telefonieren nicht. mail funktioniert besser und ist nachlesbar.',
-            },
-            {
-              lead: 'keine social-media-dms.',
-              text: 'wenn du uns dort findest: schreib uns trotzdem per mail. wir sehen die dm vielleicht erst spät.',
-            },
-          ]}
-        />
-      </Chapter>
-
-      <Chapter eyebrow="antwortzeit" title="wie schnell wir antworten">
-        <p>
-          wir sind ein kleiner club. meist antworten wir innerhalb weniger tage. geht es um
-          datenschutz oder sicherheit, schreib das in den betreff. dann ziehen wir es vor.
-        </p>
-      </Chapter>
-
-      <Chapter eyebrow="sicherheit" title="für sicherheitsforscher">
-        <p>
-          du hast eine schwachstelle gefunden? schreib uns über die security.txt unter{' '}
-          <a href="/.well-known/security.txt" className={pageStyles.link}>
-            /.well-known/security.txt
-          </a>{' '}
-          oder direkt: secure@smallp.club (alias, landet im selben postfach).
-        </p>
-        <Note>
-          <em>small p club</em>
-          <br />
-          <em>no measure, no pressure.</em>
-        </Note>
-      </Chapter>
+      <Pair>
+        <Chapter title="was wir nicht haben">
+          <Points
+            items={[
+              {
+                lead: 'kein kontaktformular.',
+                text: "das wäre noch ein dienst, der deine daten weiterleitet. brauchen wir nicht, eine mail tut's auch.",
+              },
+              {
+                lead: 'keine telefonnummer.',
+                text: 'wir telefonieren nicht. mail funktioniert besser und ist nachlesbar.',
+              },
+              {
+                lead: 'keine social-media-dms.',
+                text: 'wenn du uns dort findest: schreib uns trotzdem per mail. dms gehen bei uns gern mal unter.',
+              },
+            ]}
+          />
+        </Chapter>
+        <div>
+          <Chapter title="wie schnell wir antworten">
+            <p>
+              kommt drauf an. den club macht einer allein, da kann es mal dauern. geht es um
+              datenschutz oder sicherheit, schreib das in den betreff, dann fällt es auf.
+            </p>
+          </Chapter>
+          <Chapter title="für sicherheitsforscher">
+            <p>
+              du hast eine schwachstelle gefunden? schreib uns über die{' '}
+              <a href="/.well-known/security.txt" className={pageStyles.link}>
+                security.txt
+              </a>{' '}
+              oder direkt an secure@smallp.club. das landet im selben postfach.
+            </p>
+          </Chapter>
+        </div>
+      </Pair>
     </Page>
   );
 }

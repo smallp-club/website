@@ -1,0 +1,90 @@
+'use client';
+
+import Image from 'next/image';
+import { useRef } from 'react';
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import { CHAPTERS } from '../_components/chapters';
+import { Sheet } from '../_components/Sheet';
+import styles from './CameraWall.module.css';
+
+/** Mitte jedes Plakats auf der großen Wand, in Prozent der Bildschirmgröße. */
+const SPOTS = [
+  { x: 60, y: 55 },
+  { x: 175, y: 75 },
+  { x: 95, y: 165 },
+  { x: 205, y: 185 },
+] as const;
+const CENTER = { x: 132, y: 120, s: 0.4 };
+
+// Totale, dann je Plakat hinfahren und stehen bleiben, am Ende wieder Totale.
+const T: number[] = [0, 0.05];
+const X: number[] = [CENTER.x, CENTER.x];
+const Y: number[] = [CENTER.y, CENTER.y];
+const S: number[] = [CENTER.s, CENTER.s];
+SPOTS.forEach((p, i) => {
+  const a = 0.15 + i * 0.2;
+  T.push(a, a + 0.1);
+  X.push(p.x, p.x);
+  Y.push(p.y, p.y);
+  S.push(1, 1);
+});
+T.push(0.95, 1);
+X.push(CENTER.x, CENTER.x);
+Y.push(CENTER.y, CENTER.y);
+S.push(CENTER.s, CENTER.s);
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const EASE = { ease: smooth };
+
+/**
+ * C, die Wand entlang: Eine große Wand bei Nacht, Scrollen bewegt die Kamera.
+ * Erst die Totale, dann von Plakat zu Plakat, am Ende wieder das ganze Bild.
+ * Der Lichtkegel folgt der Maus, am Handy bleibt er in der Mitte.
+ * Reduced Motion und niedrige Fenster: normale Liste (CSS).
+ */
+export function CameraWall() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const cx = useTransform(scrollYProgress, T, X, EASE);
+  const cy = useTransform(scrollYProgress, T, Y, EASE);
+  const scale = useTransform(scrollYProgress, T, S, EASE);
+  const transform = useTransform(
+    [cx, cy, scale],
+    ([x, y, s]: number[]) => `translate(50vw, 50svh) scale(${s}) translate(${-(x ?? 0)}vw, ${-(y ?? 0)}svh)`,
+  );
+  const px = useMotionValue(0);
+  const py = useMotionValue(0);
+  const lx = useSpring(px, { stiffness: 60, damping: 20 });
+  const ly = useSpring(py, { stiffness: 60, damping: 20 });
+
+  return (
+    <section
+      ref={ref}
+      className={styles.track}
+      aria-label="über den club"
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        px.set((e.clientX - window.innerWidth / 2) * 0.6);
+        py.set((e.clientY - window.innerHeight / 2) * 0.6);
+      }}
+    >
+      <div className={styles.stage}>
+        <motion.div className={styles.world} style={{ transform }}>
+          <div className={styles.bricks} aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => (
+              <span key={i} className={styles.tile} data-flip={i % 3 === 1 || undefined} data-flop={Math.floor(i / 3) === 1 || undefined}>
+                <Image src="/imagery/plakat/wall-dusk.webp" alt="" fill sizes="100vw" className={styles.cover} />
+              </span>
+            ))}
+          </div>
+          {CHAPTERS.map((c, i) => (
+            <div key={c.nr} className={styles.spot} data-i={i}>
+              <Sheet c={c} paper={i % 2 ? 'b' : 'a'} />
+            </div>
+          ))}
+        </motion.div>
+        <motion.div className={styles.light} style={{ x: lx, y: ly }} aria-hidden="true" />
+      </div>
+    </section>
+  );
+}

@@ -8,39 +8,36 @@
   margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  gap: clamp(2.5rem, 5vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  gap: var(--v2-raum-2);
   align-items: start;
 }
 
+.list[data-wenige] {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--v2-raum-1);
+}
+
 .story {
-  position: relative;
+  composes: paper from '@/components/v2/PaperSkin/PaperSkin.module.css';
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
   padding: 2.25rem 1.75rem 1.5rem;
   background-color: var(--v2-note-white);
-  background-image: var(--v2-paper-noise-soft);
-  background-size: 240px;
-  background-blend-mode: multiply;
   color: var(--v2-note-ink);
   transform: rotate(var(--note-tilt, -0.8deg));
-  box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--v2-shadow-taped);
+  --skin-wear: 0.35;
+  --skin-crease: 0.7;
 }
 
-.story:nth-child(3n + 2) { --note-tilt: 0.9deg; background-color: var(--v2-note-cream); }
-.story:nth-child(3n + 3) { --note-tilt: -0.4deg; background-color: var(--v2-note-kraft); }
-
-/* Klebeband oben mittig */
-.story::before {
-  content: "";
-  position: absolute;
-  top: -0.75rem;
-  left: 50%;
-  width: 5.5rem;
-  height: 1.6rem;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(240, 232, 210, 0.78);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+.story:nth-child(3n + 2) {
+  --note-tilt: 0.9deg;
+  background-color: var(--v2-note-cream);
+}
+.story:nth-child(3n + 3) {
+  --note-tilt: -0.4deg;
+  background-color: var(--v2-note-kraft);
 }
 
 .promptLead {
@@ -96,33 +93,30 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story { transform: none; }
+  .story {
+    transform: none;
+  }
 }
 
-/* ─── V2-Ergänzungen ─────────────────────────────────────────────── */
+/* Die fünf Satzanfänge stehen untereinander wie auf dem Formular. */
+.anfaenge > p:first-child {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--v2-body);
+}
 
 .prompts {
-  margin: 0;
+  margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 .prompts li {
-  padding: 0.4rem 0.9rem;
-  border: 1px solid var(--v2-hairline-light);
-  border-radius: var(--v2-pill);
+  padding-block: 0.625rem;
   font-family: var(--font-display);
-  font-size: var(--v2-small);
-  font-style: italic;
-  color: var(--spc-black);
+  font-weight: 500;
+  font-size: var(--v2-titel-3);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
-
-.headNote {
-  margin: 1.25rem 0 0;
-  font-size: var(--v2-caption);
-  color: var(--v2-muted-on-paper);
-}
-

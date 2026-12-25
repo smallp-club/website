@@ -33,7 +33,7 @@ const DATE_TIME = new Intl.DateTimeFormat('de-DE', {
 });
 
 function shortHash(h: string | null): string {
-  if (!h) return '—';
+  if (!h) return 'fehlt';
   return `${h.slice(0, 8)}…${h.slice(-4)}`;
 }
 
@@ -65,8 +65,7 @@ export default async function AdminBlocklistPage({ searchParams }: PageProps) {
           eyebrow="blocklist"
           title="gesperrte mails und ips."
           lead={`${rows.length} eintr${rows.length === 1 ? 'ag' : 'äge'} aktiv. hash-prefix sichtbar, volltext nicht. jede aktion verlangt einen frischen 2fa-code.`}
-          size="compact"
-          wall="night"
+          size="klein"
         />
 
         <Wide label="liste">
@@ -104,7 +103,7 @@ export default async function AdminBlocklistPage({ searchParams }: PageProps) {
                           aria-label="2fa-code für entsperren"
                           className={[ui.codeInput, ui.codeInputSmall].join(' ')}
                         />
-                        <SubmitButton variant="ghost" loadingLabel="entsperre …">
+                        <SubmitButton variant="ghost" loadingLabel="einen moment">
                           entsperren
                         </SubmitButton>
                       </form>
@@ -154,7 +153,7 @@ export default async function AdminBlocklistPage({ searchParams }: PageProps) {
               />
             </FormField>
             <div>
-              <SubmitButton variant="primary" loadingLabel="sperre …">
+              <SubmitButton variant="primary" loadingLabel="einen moment">
                 sperren
               </SubmitButton>
             </div>

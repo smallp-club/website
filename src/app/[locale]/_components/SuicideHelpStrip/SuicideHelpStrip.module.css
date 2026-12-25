@@ -1,0 +1,38 @@
+.helpStrip {
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--v2-paper-sunken);
+  border-left: 3px solid var(--v2-deep);
+}
+
+.helpHeading {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--v2-h3);
+  line-height: 1.3;
+  color: var(--spc-black);
+}
+
+.helpBody {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--v2-body);
+  line-height: 1.6;
+  color: var(--spc-black);
+}
+
+.helpBody a {
+  /* auch mit dem Daumen gut zu treffen */
+  padding-block: 0.5rem;
+  white-space: nowrap;
+  color: var(--v2-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.helpBody a:focus-visible {
+  outline: 2px solid var(--v2-deep);
+  outline-offset: 3px;
+}

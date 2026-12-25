@@ -2,6 +2,7 @@
  * /mythen — Index (V2, Satzspiegel). Kein Formular, nur Textlink (entscheidungen.md #8).
  */
 
+import { Hilfe } from '@/components/v2/Hilfe';
 import { Chapter, EndLink, Page, PageHead, Points, type Point } from '@/components/v2/Page';
 import { MythList } from '@/components/v2/MythList';
 import { MYTHS, MYTH_COUNT_WORD as N } from '@/content/data/myths';
@@ -11,17 +12,17 @@ export const metadata = pageMetadata({
   path: '/mythen',
   title: 'mythen.',
   description:
-    `${N} mythen über penisgröße, ${N} fakten dagegen. jede zahl mit studie, autor, jahr und stichprobe. ruhig erklärt, ohne belehrung.`,
+    `${N} mythen über penisgröße, ${N} fakten dagegen. jeder fakt mit studie, autor und jahr. ruhig erklärt, ohne belehrung.`,
 });
 
 /** Schlagzeilen-Check (Kethe-Freigabe 2026-11-14, docs/content/MEDIENBILD.md).
  *  heute.at-Beispiel am 14.11. im Original wörtlich geprüft (Tippfehler „Nichtmehr“ ist original). */
 const FRAGEN: Point[] = [
-  { lead: 'gemessen oder geschätzt?', text: 'umfragen und „google-daten“ messen nichts. sie sammeln, was leute angeben.' },
-  { lead: 'wie viele männer, und für welchen wert?', text: 'veale 2015 hat 15.521 männer. die länge bei erektion beruht auf 692 davon.' },
+  { lead: 'gemessen oder geschätzt?', text: 'in umfragen erzählen leute von sich. „google-daten“ sind manchmal nur zusammengesucht.' },
+  { lead: 'wie viele männer waren dabei?', text: 'bei veale 2015 waren es 15.521. steif gemessen wurden davon nur 692.' },
   { lead: 'verdient jemand mit?', text: 'steht neben dem text eine pumpe, eine klinik oder ein potenzmittel, lies genauer hin.' },
-  { lead: 'durchschnitt oder grenze?', text: 'der durchschnitt ist die mitte, keine untergrenze. die hälfte liegt darunter.' },
-  { lead: 'passt die überschrift zum text?', text: '„studie enthüllt“ steht manchmal über texten, die das selbst nicht hergeben.' },
+  { lead: 'ist das der durchschnitt oder die grenze?', text: 'unter dem durchschnitt liegt ungefähr die hälfte. eine grenze ist er also nicht.' },
+  { lead: 'passt die überschrift zum text?', text: '„studie enthüllt“ steht manchmal über texten, die viel vorsichtiger klingen.' },
 ];
 
 export default function MythenListePage() {
@@ -48,12 +49,11 @@ export default function MythenListePage() {
       />
       <PageHead
         eyebrow="mythen"
-        wall="dusk"
         title={`${N} mythen. ${N} fakten dagegen.`}
-        lead="tipp einen mythos an, und der fakt klebt sich drüber. dazu die zahl, die dagegensteht, und die studie dahinter mit autor, jahr und stichprobe."
+        lead="tipp einen mythos an, und der fakt klebt sich drüber. wenn du es genauer wissen willst, steht alles dahinter, mit studie, autor und jahr."
       />
       <MythList items={MYTHS} />
-      <Chapter eyebrow="schlagzeilen" title="fünf fragen an jede zahl.">
+      <Chapter title="fünf fragen an jede zahl." aside={<Points items={FRAGEN} />}>
         <p>
           <a
             href="https://www.heute.at/s/forscher-enthullen-die-vollig-normale-penisgrosse-27389296"
@@ -62,14 +62,15 @@ export default function MythenListePage() {
             „Forscher enthüllen die ‚völlig normale‘ Penisgröße“
           </a>
           , heute.at, 14.09.2021. im text steht: „Nichtmehr als 13,12 Zentimeter im
-          erigierten Zustand sind ‚normal‘.“ bei veale et al. (bju international,
-          2015, gemessen an 692 männern) ist 13,12 cm die mitte. 95 % liegen
-          zwischen rund 9,9 und 16,4 cm.
+          erigierten Zustand sind ‚normal‘.“ die zahl gibt es wirklich, nur
+          ist sie der durchschnitt und keine grenze (veale et al., bju international, 2015, 692
+          männer). rechnet man weiter, liegen 95 von 100 männern in einem bereich, der über sechs
+          zentimeter breit ist. da passt eine menge normal rein.
         </p>
-        <Points items={FRAGEN} />
+        <Hilfe anlass="wenn dich das nachts nicht loslässt" jung />
       </Chapter>
       <EndLink
-        line="neue mythen kommen selten, etwa einer im quartal. mit-glieder mit post bekommen sie per mail, bevor wir sie irgendwo teilen."
+        line="an diese wand kommt nur, wozu es studien gibt. mitmachen kostet nichts."
         href="/mit-glied"
         label="mit-glied werden"
       />

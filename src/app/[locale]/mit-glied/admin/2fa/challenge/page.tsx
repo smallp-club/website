@@ -58,8 +58,7 @@ export default async function TotpChallengePage({ searchParams }: PageProps) {
             ? 'ein jahr ist rum. zur sicherheit einmal bestätigen.'
             : 'aus deiner authenticator-app. ohne die ziffern kein admin.'
         }
-        size="compact"
-        wall="night"
+        size="klein"
       >
         <ChallengeForm nextPath={nextPath} />
       </PageHead>

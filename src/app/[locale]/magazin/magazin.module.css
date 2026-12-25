@@ -1,58 +1,62 @@
+/* Eine Idee groß, zwei daneben an der Textkante */
 .grid {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: clamp(2.5rem, 5vw, 3.5rem) clamp(1.5rem, 2.5vw, 2.5rem);
+  gap: var(--v2-raum-2);
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 60rem) {
   .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: var(--v2-spalten);
+    align-items: start;
+  }
+
+  .card:first-child {
+    grid-row: 1 / span 2;
   }
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
 }
 
 .meta {
-  margin: 1.25rem 0 0;
+  margin: 1.5rem 0 0;
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--v2-eyebrow);
+  font-weight: 600;
+  font-size: var(--v2-small);
   color: var(--spc-turquoise-deep);
 }
 
-.status {
-  color: var(--v2-muted-on-paper);
+.title {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--v2-titel-3);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--spc-black);
 }
 
-.title {
-  margin: 0.5rem 0 0;
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: var(--v2-h3);
-  line-height: 1.25;
-  color: var(--spc-black);
+@media (min-width: 60rem) {
+  .card:first-child .title {
+    font-size: var(--v2-titel-2);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
 }
 
 .teaser {
   margin: 0.75rem 0 0;
+  max-width: var(--v2-measure);
   font-size: var(--v2-body);
   line-height: 1.6;
-  color: var(--v2-muted-on-paper);
 }
 
-.source,
-.note {
+.source {
   margin: 0.75rem 0 0;
-  font-size: var(--v2-caption);
+  font-size: var(--v2-small);
   color: var(--v2-muted-on-paper);
-}
-
-.note {
-  margin-top: 2rem;
 }

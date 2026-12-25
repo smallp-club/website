@@ -1,0 +1,13 @@
+.tape {
+  position: absolute;
+  z-index: 5;
+  top: -0.85rem;
+  left: 50%;
+  height: 1.7rem;
+  aspect-ratio: var(--tape-ratio);
+  transform: translateX(calc(-50% + var(--tape-shift, 0%))) rotate(var(--tape-tilt, -3deg));
+  background: var(--tape) center / 100% 100% no-repeat;
+  /* Klebt flach auf: nur eine dünne Kante, kein schwebender Schatten */
+  filter: drop-shadow(0.5px 1px 0.75px rgba(0, 0, 0, 0.28));
+  pointer-events: none;
+}

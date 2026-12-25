@@ -1,5 +1,5 @@
 import { Source } from "@/components/primitives/Source";
-import { Chapter, Margin } from "@/components/v2/Page";
+import { Chapter, Faq, Margin, Pair } from "@/components/v2/Page";
 import { MythHero } from "@/components/v2/MythHero";
 import {
   MYTHS_REVIEWED,
@@ -34,16 +34,14 @@ export function formatDate(iso: string): string {
  * Alltag, zweite Lesart, Quellen. Eine Quelle für zwei Orte: die Einzelseite
  * /mythen/[slug] und das Overlay über der Plakatwand auf /mythen. So steht
  * jeder Text nur einmal auf der Website.
- *
- * `nr` zählt die Kapitel-Ziffern; die Einzelseite zählt danach weiter.
  */
-export function MythArticle({
-  myth,
-  nr,
-}: {
-  myth: MythDetail;
-  nr: () => string;
-}) {
+export function MythArticle({ myth }: { myth: MythDetail }) {
+  const kern = (
+    <Chapter title="worum es eigentlich geht.">
+      <p>{myth.zweiteLesart}</p>
+    </Chapter>
+  );
+
   return (
     <>
       <MythHero
@@ -54,48 +52,40 @@ export function MythArticle({
       />
 
       <Chapter
-        nr={nr()}
-        eyebrow={`einordnung · ${myth.category}`}
-        title={myth.einordnungTitel ?? "was die zahl bedeutet."}
+        title={myth.einordnungTitel ?? "was da dran ist."}
         aside={<Margin label="quelle">{myth.sourceShort}</Margin>}
       >
         {myth.einordnung.map((absatz, i) => (
           <p key={i}>{absatz}</p>
         ))}
+        <SteiferTeil absaetze={myth.genau} />
       </Chapter>
 
       {myth.medien && myth.medien.clips.length > 0 && (
         <Chapter
-          nr={nr()}
-          eyebrow="medienbild"
           title="was in der zeitung stand."
+          aside={<MythClips clips={myth.medien.clips} />}
         >
-          <MythClips clips={myth.medien.clips} />
           {myth.medien.einordnung.map((absatz, i) => (
             <p key={i}>{absatz}</p>
           ))}
         </Chapter>
       )}
 
-      {myth.alltag && myth.alltag.length > 0 && (
-        <Chapter nr={nr()} eyebrow="alltag" title="was das im alltag heißt.">
-          {myth.alltag.map((absatz, i) => (
-            <p key={i}>{absatz}</p>
-          ))}
-        </Chapter>
+      {myth.alltag && myth.alltag.length > 0 ? (
+        <Pair>
+          <Chapter title="was das im alltag heißt.">
+            {myth.alltag.map((absatz, i) => (
+              <p key={i}>{absatz}</p>
+            ))}
+          </Chapter>
+          {kern}
+        </Pair>
+      ) : (
+        kern
       )}
 
       <Chapter
-        nr={nr()}
-        eyebrow="zweite lesart"
-        title="der gesellschaftliche blick."
-      >
-        <p>{myth.zweiteLesart}</p>
-      </Chapter>
-
-      <Chapter
-        nr={nr()}
-        eyebrow="quellen"
         title="alles zum nachprüfen."
         aside={
           <Margin label="zuletzt geprüft">{formatDate(MYTHS_REVIEWED)}</Margin>
@@ -109,6 +99,21 @@ export function MythArticle({
         </div>
       </Chapter>
     </>
+  );
+}
+
+/** Zahlen, Studien und Einschränkungen zum Aufklappen. Oben redet der Club,
+ *  hier steht, was die Studien genau sagen. Auch im Overlay (MythNote). */
+export function SteiferTeil({ absaetze }: { absaetze: string[] }) {
+  return (
+    <Faq
+      items={[
+        {
+          q: "der steife teil: alle zahlen und studien.",
+          a: absaetze.map((absatz, i) => <p key={i}>{absatz}</p>),
+        },
+      ]}
+    />
   );
 }
 

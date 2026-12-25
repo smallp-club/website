@@ -14,19 +14,16 @@
  *   2. Karte — freier Hero, kein Card-Wrap
  *   3. Berichte — Editorial-Liste mit Hairlines
  *   4. Lese-Räume — Strip mit Hairlines, kein Card-Grid
- *   5. Konto — Hairline-Sektion mit Read-only-Daten + Newsletter-Toggle
+ *   5. Einladung — Aushang mit Abreißzetteln
+ *   6. Konto — Hairline-Sektion mit Read-only-Daten + Newsletter-Toggle
  */
 
-import Link from 'next/link';
 import { requireMember } from '@/lib/members/auth';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
-import type { StoryRow } from '@/lib/supabase/types';
 import { ShellWrap } from '../_components/MemberShell';
 import { MemberPage } from '../_components/MemberPage';
-import { MitGliedKarte } from '../_components/MitGliedKarte';
-import { Chapter, PageHead, Wide, pageStyles } from '@/components/v2/Page';
 import { toggleNewsletterAction } from './actions';
-import styles from './eingang.module.css';
+import { EingangContent, type StoryPreview } from './EingangContent';
 
 export const metadata = {
   title: 'übersicht.',
@@ -41,39 +38,7 @@ const BERLIN_DATE = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin',
 });
 
-/**
- * Berichts-Liste: aktuelles Jahr → Tag + Monat; andere Jahre → mit Jahr.
- * Konsistente Brand-Date-Logik: zeige nur was nicht offensichtlich ist.
- */
-function formatBerichtDate(iso: string): string {
-  const d = new Date(iso);
-  const nowYear = new Date().getFullYear();
-  const sameYear = d.getFullYear() === nowYear;
-  return new Intl.DateTimeFormat('de-DE', {
-    day: 'numeric',
-    month: 'short',
-    year: sameYear ? undefined : 'numeric',
-    timeZone: 'Europe/Berlin',
-  }).format(d);
-}
-
 const STORIES_PREVIEW_LIMIT = 4;
-
-const PROMPT_LABEL: Record<string, string> = {
-  das_hab_ich_mal_geglaubt: 'das hab ich mal geglaubt',
-  das_hat_mich_entlastet: 'das hat mich entlastet',
-  das_hat_mich_begleitet: 'das hat mich begleitet',
-  das_hab_ich_anderen_gesagt: 'das hab ich anderen gesagt',
-  das_wuensche_ich_mir: 'das wünsche ich mir',
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: 'in prüfung',
-  approved: 'veröffentlicht',
-  rejected: 'nicht durch',
-};
-
-type StoryPreview = Pick<StoryRow, 'id' | 'prompt_key' | 'status' | 'created_at'>;
 
 async function loadOwnStories(userId: string): Promise<{
   preview: StoryPreview[];
@@ -103,145 +68,18 @@ export default async function EingangPage() {
   const { user, profile } = session;
   const joinedDate = BERLIN_DATE.format(new Date(profile.created_at));
   const { preview: stories, total: storyCount } = await loadOwnStories(user.id);
-  const newsletterOptIn = profile.newsletter_opt_in ?? false;
 
   return (
     <ShellWrap session={session} pageLabel="übersicht">
       <MemberPage>
-        {/* 1. ANKUNFT */}
-        <PageHead
-          eyebrow="übersicht"
-          size="compact"
-          title={`moin, ${profile.pseudonym}.`}
-          lead={
-            <>
-              mit-glied seit {joinedDate.toLowerCase()}.
-              {storyCount === 0
-                ? ''
-                : storyCount === 1
-                  ? ' ein bericht.'
-                  : ` ${storyCount} berichte.`}
-            </>
-          }
+        <EingangContent
+          pseudonym={profile.pseudonym}
+          joinedDate={joinedDate}
+          stories={stories}
+          storyCount={storyCount}
+          newsletterOptIn={profile.newsletter_opt_in ?? false}
+          newsletterAction={toggleNewsletterAction}
         />
-
-        {/* 2. KARTE — frei, kein Card-Wrap */}
-        <Wide label="deine karte">
-          <div className={styles.sectionHead}>
-            <p className={pageStyles.chapterEyebrow}>deine karte</p>
-            <Link href="/mit-glied/karte" className={[pageStyles.link, styles.action].join(' ')}>
-              drucken oder pdf
-            </Link>
-          </div>
-          <div className={styles.karteWrap}>
-            <MitGliedKarte pseudonym={profile.pseudonym} joinedDate={joinedDate} />
-          </div>
-        </Wide>
-
-        {/* 3. BERICHTE */}
-        <Chapter eyebrow="deine berichte">
-          {stories.length === 0 ? (
-            <>
-              <p>noch nichts geschrieben. wenn du was hast, schreib&apos;s.</p>
-              <Link
-                href="/mit-glied/erfahrungen/neu"
-                className={[pageStyles.link, styles.action].join(' ')}
-              >
-                ersten bericht schreiben →
-              </Link>
-            </>
-          ) : (
-            <>
-              <ul className={styles.list} role="list">
-                {stories.map((s) => (
-                  <li key={s.id} className={styles.item}>
-                    <Link href={`/mit-glied/erfahrungen/${s.id}`} className={styles.berichtLink}>
-                      <span className={styles.berichtPrompt}>
-                        {PROMPT_LABEL[s.prompt_key] ?? s.prompt_key}
-                      </span>
-                      <span className={styles.berichtMeta}>
-                        <span className={styles.berichtStatus} data-status={s.status}>
-                          {STATUS_LABEL[s.status] ?? s.status}
-                        </span>
-                        <span className={styles.berichtDate}>
-                          {formatBerichtDate(s.created_at)}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className={styles.linkRow}>
-                <Link
-                  href="/mit-glied/erfahrungen/neu"
-                  className={[pageStyles.link, styles.action].join(' ')}
-                >
-                  neuen bericht schreiben →
-                </Link>
-                {storyCount > 0 && (
-                  <Link
-                    href="/mit-glied/erfahrungen"
-                    className={[pageStyles.link, styles.action].join(' ')}
-                  >
-                    alle ansehen
-                  </Link>
-                )}
-              </div>
-            </>
-          )}
-        </Chapter>
-
-        {/* 4. MITLESEN */}
-        <Chapter eyebrow="mitlesen" sunken>
-          <ul className={styles.list} role="list">
-            <li className={styles.item}>
-              <Link href="/mit-glied/werkstatt" className={styles.raumLink}>
-                <span className={styles.raumLabel}>werkstatt</span>
-                <span className={styles.raumBody}>
-                  mythen und magazin mitlesen, bevor sie public sind.
-                </span>
-              </Link>
-            </li>
-            <li className={styles.item}>
-              <Link href="/mit-glied/keller" className={styles.raumLink}>
-                <span className={styles.raumLabel}>quellen-keller</span>
-                <span className={styles.raumBody}>alles was hinter den fakten steht, sortiert.</span>
-              </Link>
-            </li>
-            <li className={styles.item}>
-              <Link href="/mit-glied/post" className={styles.raumLink}>
-                <span className={styles.raumLabel}>post</span>
-                <span className={styles.raumBody}>alle newsletter zum nachlesen.</span>
-              </Link>
-            </li>
-          </ul>
-        </Chapter>
-
-        {/* 5. KONTO */}
-        <Chapter eyebrow="konto">
-          <dl className={styles.kontoList}>
-            <div className={styles.kontoRow}>
-              <dt>pseudonym</dt>
-              <dd className={styles.mono}>{profile.pseudonym}</dd>
-            </div>
-            <div className={styles.kontoRow}>
-              <dt>beigetreten</dt>
-              <dd>{joinedDate}</dd>
-            </div>
-            <div className={styles.kontoRow}>
-              <dt>newsletter</dt>
-              <dd>
-                <span>{newsletterOptIn ? 'abonniert' : 'nicht abonniert'}</span>
-                <form action={toggleNewsletterAction} className={styles.inlineToggle}>
-                  {!newsletterOptIn && <input type="hidden" name="enable" value="on" />}
-                  <button type="submit" className={styles.toggleLink}>
-                    {newsletterOptIn ? 'abbestellen' : 'abonnieren'}
-                  </button>
-                </form>
-              </dd>
-            </div>
-          </dl>
-        </Chapter>
       </MemberPage>
     </ShellWrap>
   );

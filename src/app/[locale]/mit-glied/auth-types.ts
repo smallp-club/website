@@ -5,9 +5,11 @@
  * NUR async function exports erlaubt — keine Objects oder Types.
  */
 
+import type { Wish } from '@/lib/members/clubname';
+
 export type AuthFormState =
   | { status: 'idle' }
-  | { status: 'success'; email: string }
+  | { status: 'success'; email: string; clubname?: { name: string; stand: Wish } }
   | { status: 'error'; message: string };
 
 export const initialAuthFormState: AuthFormState = { status: 'idle' };

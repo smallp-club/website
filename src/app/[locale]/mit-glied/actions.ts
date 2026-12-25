@@ -1,5 +1,6 @@
 'use server';
 
+import { randomInt } from 'node:crypto';
 import { isValidEmail, isDisposableEmail } from '@/lib/email-validation';
 import { hashEmail, hashIp } from '@/lib/hash';
 import { getClientIp } from '@/lib/client-ip';
@@ -7,6 +8,14 @@ import { consumeRateLimit } from '@/lib/rate-limit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { isBanned } from '@/lib/members/blocklist';
+import {
+  CLUBNAME_COOKIE,
+  clubnameCookieOptions,
+  newOwner,
+  readOwner,
+  wishClubname,
+} from '@/lib/members/clubname';
+import { isValidPseudonym } from '@/lib/members/pseudonym';
 import { LOGIN_PENDING_COOKIE, loginPendingCookieOptions } from '@/lib/members/login-pending';
 import { cookies } from 'next/headers';
 import type { AuthFormState } from './auth-types';
@@ -19,7 +28,8 @@ import type { AuthFormState } from './auth-types';
  *  2. Email-Syntax + Disposable-Domain prüfen
  *  3. Blocklist-Check (email-hash + ip-hash)
  *  4. Rate-Limits (3/Email/h, 5/IP/24h)
- *  5. supabase.auth.signInWithOtp() rufen
+ *  5. supabase.auth.signInWithOtp() rufen (gebannte Adressen: nur so tun)
+ *  6. Gewürfelten Clubnamen zurücklegen, siehe lib/members/clubname.ts
  *
  * Fehler-Messages folgen MEMBER_SECURITY.md §8 (Brand-Voice).
  *
@@ -51,6 +61,8 @@ async function requestMagicLinkInner(
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   const turnstileToken = String(formData.get('cf-turnstile-response') ?? '');
   const newsletterOptIn = formData.get('newsletter') === 'on';
+  const rolled = String(formData.get('clubname') ?? '');
+  const clubname = isValidPseudonym(rolled) ? rolled : null;
 
   // 1) Turnstile
   // Security-Audit M1: Ist in Supabase Auth die CAPTCHA-Pflicht an
@@ -71,20 +83,19 @@ async function requestMagicLinkInner(
 
   // 2) Email-Form + Disposable
   if (!isValidEmail(email)) {
-    return { status: 'error', message: 'diese mail-adresse sieht nicht aus wie eine mail-adresse.' };
+    return { status: 'error', message: 'da stimmt was nicht. eine mail-adresse sieht so aus: du@beispiel.de' };
   }
   if (isDisposableEmail(email)) {
-    return { status: 'error', message: 'diese mail-adresse funktioniert nicht. nimm eine echte.' };
+    return { status: 'error', message: 'wegwerf-adressen gehen hier nicht. nimm eine, die du behältst.' };
   }
 
   // 3) Blocklist
   const emailHash = hashEmail(email);
   const ipHash = ip ? hashIp(ip) : null;
-  // Security-Audit M3: gebannte Adressen bekommen dieselbe Antwort wie alle
-  // anderen. Sonst verrät das Formular Dritten, wer hier gesperrt wurde.
-  if (await isBanned(emailHash, ipHash)) {
-    return { status: 'success', email };
-  }
+  // Security-Audit M3: gebannte Adressen gehen denselben Weg wie alle anderen,
+  // mit Bremse, Merker und Clubname, nur ohne Mail (siehe `pretendToSend`). Sonst
+  // verrät das Formular Dritten, wer hier gesperrt wurde.
+  const banned = await isBanned(emailHash, ipHash);
 
   // 4) Rate-Limits — beide für localhost gebypasst, damit Dev-Testen nicht
   // durch das Cap blockiert wird (sonst hängen wir bei Iteration nach
@@ -131,13 +142,59 @@ async function requestMagicLinkInner(
   }
 
   // 5) Magic-Link senden
+  const captchaToken = supabaseChecksCaptcha ? turnstileToken : null;
+  const failed = banned
+    ? await pretendToSend(emailHash, captchaToken, ip)
+    : await sendMagicLink(email, newsletterOptIn, captchaToken);
+  if (failed) return failed;
+
+  const jar = await cookies();
+  jar.set(LOGIN_PENDING_COOKIE, '1', loginPendingCookieOptions);
+  if (!clubname) return { status: 'success', email };
+
+  // 6) Erst wenn die Mail wirklich raus ist, liegt der Name bereit, und zwar für
+  // diesen Browser. An der Mail darf er nicht hängen, die kann jeder eintragen.
+  const owner = readOwner(jar.get(CLUBNAME_COOKIE)?.value) ?? newOwner();
+  const stand = await wishClubname(clubname, owner);
+  if (stand === 'frei') jar.set(CLUBNAME_COOKIE, owner, clubnameCookieOptions);
+  return { status: 'success', email, clubname: { name: clubname, stand } };
+}
+
+/**
+ * Gesperrte Adresse: antwortet wie `sendMagicLink`, ohne dass etwas rausgeht. Gleiche
+ * Prüfung des Tokens, gleiche Pause zwischen zwei Links, ungefähr gleiche Dauer.
+ */
+async function pretendToSend(
+  emailHash: string,
+  captchaToken: string | null,
+  ip: string | null
+): Promise<AuthFormState | null> {
+  const [captchaOk, gap] = await Promise.all([
+    captchaToken ? verifyTurnstileToken({ token: captchaToken, ip: ip ?? undefined }) : true,
+    consumeRateLimit('magic_link_gap', emailHash).catch(() => null),
+    new Promise((done) => setTimeout(done, 500 + randomInt(700))),
+  ]);
+  if (!captchaOk) {
+    return { status: 'error', message: 'der bot-check klemmt. lad die seite neu, dann nochmal.' };
+  }
+  return gap && !gap.success
+    ? { status: 'error', message: 'zu viele anfragen. probier es später nochmal.' }
+    : null;
+}
+
+/** Schickt den Link. Gibt nur im Fehlerfall etwas zurück. */
+async function sendMagicLink(
+  email: string,
+  newsletterOptIn: boolean,
+  captchaToken: string | null
+): Promise<AuthFormState | null> {
   try {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
         shouldCreateUser: true,
-        ...(supabaseChecksCaptcha ? { captchaToken: turnstileToken } : {}),
+        ...(captchaToken ? { captchaToken } : {}),
         emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/auth/verify`,
         data: {
           newsletter_opt_in: newsletterOptIn,
@@ -162,7 +219,5 @@ async function requestMagicLinkInner(
     console.error('[magic-link] unexpected throw:', err);
     return { status: 'error', message: 'klappt gerade nicht (fehler t). probier es später nochmal.' };
   }
-
-  (await cookies()).set(LOGIN_PENDING_COOKIE, '1', loginPendingCookieOptions);
-  return { status: 'success', email };
+  return null;
 }

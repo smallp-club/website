@@ -52,19 +52,16 @@
 }
 
 .note {
+  composes: paper from '@/components/v2/PaperSkin/PaperSkin.module.css';
   --tilt: 1.1deg;
-  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 0.875rem;
   min-height: var(--v2-control-h);
   padding: 1.5rem 1.25rem 1.25rem;
   background-color: var(--v2-note-cream);
-  background-image: var(--v2-paper-noise-soft);
-  background-size: 240px;
-  background-blend-mode: multiply;
   color: var(--v2-note-ink);
-  box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--v2-shadow-taped);
   outline: 2px solid transparent;
   outline-offset: 0;
   transform: rotate(var(--tilt));
@@ -73,6 +70,8 @@
     transform var(--v2-dur-fast) var(--v2-ease),
     box-shadow var(--v2-dur-fast) var(--v2-ease),
     outline-color var(--v2-dur-fast) var(--v2-ease);
+  --skin-wear: 0.3;
+  --skin-crease: 0.7;
 }
 
 .note:nth-child(2n) {
@@ -90,7 +89,7 @@
 }
 
 .note:hover {
-  box-shadow: 0 16px 28px -16px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--v2-shadow-lifted);
 }
 
 /* Gewählt: gerade gerückt, türkiser Rahmen, türkises Band, Punkt im Kreis. */
@@ -102,22 +101,6 @@
 .note:has(.radio:focus-visible) {
   outline: 3px solid var(--v2-deep);
   outline-offset: 3px;
-}
-
-.tape {
-  position: absolute;
-  top: -0.7rem;
-  left: 50%;
-  width: 4.5rem;
-  height: 1.4rem;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(240, 232, 210, 0.85);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  transition: background-color var(--v2-dur-fast) var(--v2-ease);
-}
-
-.note:has(.radio:checked) .tape {
-  background: var(--v2-act);
 }
 
 .radio {
@@ -369,49 +352,10 @@
   }
 }
 
-/* ─── Telefonseelsorge-Strip (Suizid-Marker-Trigger) ─────────────── */
-
-.helpStrip {
-  margin-top: 2rem;
-  padding: 1.25rem 1.5rem;
-  background-color: var(--v2-paper-sunken);
-  border-left: 3px solid var(--v2-deep);
-}
-
-.helpHeading {
-  margin: 0 0 0.5rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--v2-h3);
-  line-height: 1.3;
-  color: var(--spc-black);
-}
-
-.helpBody {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: var(--v2-body);
-  line-height: 1.6;
-  color: var(--spc-black);
-}
-
-.helpBody a {
-  color: var(--v2-deep);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.helpBody a:focus-visible {
-  outline: 2px solid var(--v2-deep);
-  outline-offset: 3px;
-}
-
 /* ─── Reduced Motion ─────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   .note,
-  .tape,
   .chip,
   .submit,
   .primary,

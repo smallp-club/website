@@ -1,0 +1,23 @@
+.hilfe {
+  margin: 0;
+  max-width: 38rem;
+  font-family: var(--font-body);
+  font-size: var(--v2-body);
+  line-height: 1.5;
+  color: inherit;
+}
+
+.hilfe a {
+  /* auch mit dem Daumen gut zu treffen */
+  padding-block: 0.5rem;
+  color: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  text-underline-offset: 0.25em;
+}
+
+.hilfe a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 3px;
+}

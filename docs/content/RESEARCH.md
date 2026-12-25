@@ -21,9 +21,11 @@ Die Weltbenchmark der Urologie. Systematische Review + Nomogramme, ausschließli
 | Erigierter Umfang | 11,66 cm | 1,10 cm |
 
 Erigierte Länge beruht auf **n=692**, nicht auf allen 15.521. „Ausschließlich klinisch“ heißt: gemessen von Fachpersonal.
-95 % aller Männer, rechnerisch aus Mittelwert ± 1,96 SD: **rund 9,9–16,4 cm** erigiert (nicht 9,8, das steht nicht im Abstract). Klinische Definition Mikropenis: unter 7 cm.
+95 % aller Männer, rechnerisch aus Mittelwert ± 1,96 SD: **rund 9,9–16,4 cm** erigiert (nicht 9,8, das steht nicht im Abstract). Mikropenis-Grenze „unter 7 cm“: steht NICHT im Veale-Abstract, braucht eigene klinische Quelle, bis dahin nicht verwenden (Quellencheck 2026-11-13).
 
 Ergänzende Metaanalyse: **Mostafaei et al., Urology Research and Practice, 2025** (33 Studien, n=36.883, DOI 10.5152/tud.2025.24038): Ø 13,84 cm erigiert, der erigierte Wert aus n=5.669. Nur Messungen durch Fachpersonal.
+
+> **Faktenkatalog 2026-12-24:** 53 Aussagen mit Gegenbefunden in `docs/content/faktenkatalog/`. Bei Widerspruch zu diesem Dokument gilt der Katalog.
 
 > Audit 2026-11: Alle Zitate unten gegen PubMed/Crossref geprüft. Details und Volltitel: `docs/project/seo-geo-audit-2026-11/sources.md`.
 
@@ -55,7 +57,7 @@ Quelle: Lever J, Frederick DA, Peplau LA, „Does size matter? Men's and women's
 
 Gemessen wurde **Größe** (size), nicht Länge. Online-Befragung, nicht repräsentativ.
 
-Dieser Gap ist der emotionale Kern. Er sitzt im Kopf, nicht in der Hose.
+Dieser Gap ist der emotionale Kern. Woher er kommt, zeigt die Umfrage nicht. Der Satz „die lücke sitzt öfter im kopf als in der hose“ stützt sich auf Mondaini et al., Int J Impot Res, 2002 (n=67, DOI 10.1038/sj.ijir.3900887) und Shamloul, Urology, 2005 (n=92, DOI 10.1016/j.urology.2004.12.066), beide als Zusammenfassung gelesen.
 
 ---
 
@@ -69,6 +71,7 @@ Quellen: Veale 2015; **Shah J & Christopher N**, „Can shoe size predict penile
 ### Mythos: Herkunft bestimmt Penisgröße
 Bei der erigierten Länge kein signifikanter Unterschied zwischen WHO-Regionen (bei schlaff und gestreckt schon).
 Wörtlich: „Probably, the differences within a region are larger than that between the regions.“
+**Gegenbefund:** Belladelli et al., World Journal of Men's Health, 2023, DOI 10.5534/wjmh.220203 (55.761 Männer, erigiert 18.481, Ø 13,93 cm) fanden Unterschiede in allen Messungen. Die Frage gilt als strittig.
 Quelle: Mostafaei et al., 2025. **Nicht belegt** und gestrichen: „10–20× größer“, „<1 cm Unterschied“, „Selbstangaben ziehen den Schnitt hoch“.
 
 ### Mythos: Pornos zeigen realistische Größen
@@ -85,6 +88,7 @@ Qualitative Bestätigung: Reece, Herbenick & Dodge, „Penile dimensions and men
 85 % der Partnerinnen zufrieden mit der Penisgröße des Partners. 55 % der Männer mit ihrer eigenen (Lever 2006).
 Gegenbefunde, auf der Seite eingeordnet:
 - Mautz BS et al., PNAS, 2013, DOI 10.1073/pnas.1219361110: größerer Penis erhöht bewertete Attraktivität computergenerierter Figuren, Zuwachs flacht ab.
+- Aich U et al., PLoS Biology, 2026, 24(1):e3003595, DOI 10.1371/journal.pbio.3003595, >800 Teilnehmende, 343 Computerfiguren: größer wird attraktiver bewertet, Zugewinn nimmt ab. **Kein „Optimum“, keine Wunschgröße in cm.** Gegenbefund wie Mautz, nicht als Entlastung verwenden.
 - Prause N et al., PLoS One, 2015, n=75, DOI 10.1371/journal.pone.0133079: bevorzugt 16,0 cm (Langzeit) bzw. 16,3 cm (einmalig), „only slightly larger than average“.
 
 ### Mythos: Kleiner Penis = schlechterer Sex
@@ -100,8 +104,8 @@ Frederick DA, Lever J, Gillespie BJ, Garcia JR, „What Keeps Passion Alive? …
 
 ### Spectatoring — wie Scham Sex verhindert
 Männer die ihren Körper während Sex bewerten, verlieren Erregung und Funktion.
-Die Scham produziert genau das, wovor man sich schämt.
-Quelle: Wyatt & de Jong, *Archives of Sexual Behavior*, 2020, n=858 Männer
+Sorge ums Aussehen des Penis hängt mit Spectatoring zusammen, das wiederum mit Erektions- und Orgasmusproblemen. **Querschnitt: Zusammenhang, keine Ursache.** Nicht „die Scham produziert …“ schreiben.
+Quelle: Wyatt RB & de Jong DC, *Archives of Sexual Behavior*, 2020, 49(8):2981–92, n=858 Männer, DOI 10.1007/s10508-020-01753-4
 PubMed: 32504236
 
 ### Genitales Selbstbild → Depression und Angst
@@ -110,20 +114,20 @@ Klinische Studie: Unzufriedenheit mit Penisgröße korreliert direkt mit erhöht
 Quelle: Sonbahar, *The Aging Male*, 2024, n=75, Ø 47 Jahre
 
 ### Body Dysmorphic Disorder (BDD) / Penile Dysmorphic Disorder
-BDD-Betroffene haben klinisch normale Penisgröße — nehmen sich aber als abnorm klein wahr.
-42,3 % der BDD-Gruppe versuchten Penisveränderungen (Jelqing etc.) — mit schlechten Ergebnissen.
+Alle Teilnehmer lagen im Normalbereich (Mikropenis war Ausschlusskriterium, keine Werte pro Gruppe). Also über die ganze Stichprobe formulieren.
+11/26 (42,3 %) der BDD-Gruppe und 10/31 (32,3 %) der Angst-Gruppe versuchten, die Größe zu verändern, 0 % der Kontrollen. „Reported success rates of all procedures tried were low.“ Jelqing nur 2 von 11 in der BDD-Gruppe.
 Quelle: Veale et al., *Sexual Medicine*, 2015, n=90 (26 BDD, 31 Angst-Gruppe, 33 Kontrollen)
 PubMed: 26468378
 
 ### Locker-Room-Syndrom
 Männer sorgen sich mehr um den Vergleich mit anderen Männern als um das Urteil von Partnerinnen.
 Das ist eine Rangordnungsangst — keine funktionale Angst.
-Quelle: Chan Feng Yi, Victoria University, 2013, n=738 Männer
+Quelle: Chan AFY, Doktorarbeit, Victoria University (2011), Pressemitteilung 2013, n=738.
+**NICHT VERWENDEN:** Doktorarbeit, kein peer-reviewter Artikel (Quellencheck 2026-11-13).
 
 ### Körperscham bei Männern: physiologisch messbar
-Social-evaluative Body Image Threats lösen bei Männern messbare Cortisol-Reaktionen aus —
-unabhängig davon, ob sie darüber reden.
-Quelle: Lamarche et al., *American Journal of Men's Health*, 2017
+Im Experiment lösten soziale Bewertungs-Bedrohungen des Körperbilds bei Männern mehr Körperscham und Cortisol aus (F(1,63)=7,42, p=.008). Körper allgemein, nicht Penis. Nur Studenten 17–25. „Unabhängig davon, ob sie darüber reden“ steht nicht in der Studie.
+Quelle: Lamarche L et al., *American Journal of Men's Health*, 2017, 11(6):1791–1803, n=66, DOI 10.1177/1557988317723406
 PMC: 5675250
 
 ---
@@ -139,7 +143,7 @@ möglicherweise als präventive Selbst-Beschämung: *"Ich sage es zuerst, bevor 
 *"If I mock myself first, I control the narrative. I define myself as small, so no one can surprise me with that verdict."*
 
 **"Self-Defeating Humor"** — Rod Martin, Humor Styles Questionnaire (HSQ), 2003.
-*Journal of Research in Personality.* Definiert als maladaptiven Humor-Stil: Selbst-Denigration um soziale Zustimmung zu gewinnen. Korreliert mit niedrigem Selbstwert, Depression, sozialer Angst.
+*Journal of Research in Personality.* Definiert als maladaptiven Humor-Stil: Selbst-Denigration um soziale Zustimmung zu gewinnen. Korreliert mit niedrigerem Selbstwert und mehr Depression und Angst. „Soziale Angst“ nicht geprüft. Gilt für den Humor-Stil allgemein, nicht speziell Penis-Humor.
 ResearchGate: 10.1016/S0092-6566(02)00534-2
 
 **"Attack Self"** — Donald Nathanson, Compass of Shame, 1992.
@@ -157,8 +161,8 @@ untersucht am Stigma-Beispiel Übergewicht, Mechanismus identisch.
 
 ### Wichtige Studie: Sharp & Oates, 2019
 *Aesthetic Surgery Journal*, Oxford Academic.
-Qualitative Interviews. Kein einziger Mann hatte direkte negative Kommentare zu seiner Größe erhalten —
-aber alle wussten, dass es kulturell ein Spottthema ist.
+Qualitative Interviews, **n=6**, nur Männer, die schon eine Vergrößerung hatten. Immer mit n=6 nennen. Keiner hatte direkte negative Kommentare zu seiner Größe erhalten,
+aber alle kannten das Thema aus Medien-Witzen als Spottthema. Pornos haben ihr Bild von „normal“ verzerrt.
 Die Schutzreaktion richtet sich gegen eine *antizipierte* soziale Bedrohung, nicht eine reale.
 
 ### Copy-Impuls (noch nicht finalisiert)
@@ -175,17 +179,17 @@ Die Schutzreaktion richtet sich gegen eine *antizipierte* soziale Bedrohung, nic
 | Männergesundheitsportal (BIÖG) | maennergesundheitsportal.de | Staatlich, fachlich geprüft — gibt Legitimität |
 | Deutsche Gesellschaft für Andrologie (DGA) | dg-andrologie.de | 45% dt. Männer wünschen größeren Penis trotz Normalbefund |
 | Urologische Stiftung Gesundheit | urologische-stiftung-gesundheit.de | ~2.786 nicht-indizierte Eingriffe/Jahr in DE; 10% PDD |
-| Bundesforum Männer | bundesforum-maenner.de | 53% wollen weniger Druck "stark zu sein", 16% suchen je Hilfe |
+| Bundesforum Männer | bundesforum-maenner.de | Dachverband Männerarbeit, Empfänger-Org (siehe FUNDING_CONCEPT). Die 53/16-%-Zahlen stammen aus forsa/hkk, nicht vom Bundesforum |
 | Caritas Männerberatung | caritas.de | Bundesweites Angebot — möglicher NGO-Kooperationspartner |
 
-**5. Männergesundheitsbericht, Stiftung Männergesundheit (2022), n=3.000, 16–28 Jahre:**
-Hälfte der jungen Männer hält am Ideal "des starken, unverwundbaren Mannes" fest.
-Die andere Hälfte nicht. Diese Zerrissenheit ist der emotionale Raum von small p club.
+**5. Männergesundheitsbericht, Stiftung Männergesundheit (vorgestellt 17.11.2022), 16–28 Jahre:**
+n=3.000 und „die Hälfte hält am Ideal fest“ sind in keiner Primärquelle auffindbar. **Nicht verwenden.** Zudem kein Peer-Review, Stiftung mit Pharma-Mitgliedern.
 
-**forsa / hkk Krankenkasse, Mai 2025, n=1.000+ Männer:**
-78 % schätzen ihre psychische Gesundheit positiv ein — 37 % fühlen sich durch Alltag belastet.
-Nur 16 % suchen je professionelle Hilfe. 44 % haben Schwierigkeiten über Gefühle zu reden.
-53 % wünschen sich weniger sozialen Druck, stark zu sein.
+**forsa für hkk, „Mann, wie geht's dir?“, Befragung 27.03.–07.04.2025, 1.611 Befragte, davon 1.003 Männer** (Umfrage, nicht peer-reviewed; PDF assets.hkk.de):
+78 % der Männer zufrieden mit ihrer psychischen Gesundheit, 37 % stark belastet.
+44 % fällt es schwer, über Probleme und Gefühle zu sprechen.
+16 % nennen „professionelle Unterstützung suchen“ als übliche Strategie (NICHT „haben je Hilfe gesucht“).
+53 % halten weniger Vorurteile und Druck, „stark“ sein zu müssen, für entscheidend, damit Männer sich öffnen (NICHT „wünschen sich weniger Druck“).
 
 ---
 

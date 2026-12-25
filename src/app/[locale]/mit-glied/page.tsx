@@ -12,26 +12,15 @@
 
 import { redirect } from 'next/navigation';
 import { getCurrentMember } from '@/lib/members/auth';
-import {
-  Chapter,
-  Faq,
-  JoinFine,
-  Notice,
-  Note,
-  Page,
-  PageHead,
-  Points,
-  SubHead,
-} from '@/components/v2/Page';
-import { JoinInline } from '@/components/v2/JoinInline';
-import { Snapshot } from '@/components/v2/Snapshot';
+import { Chapter, Faq, Notice, Note, Page, Pair, Points } from '@/components/v2/Page';
+import { Beitritt } from '@/components/v2/Beitritt';
+import { KarteFilm } from '@/components/v2/Karte';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   path: '/mit-glied',
   title: 'mit-glied.',
-  description:
-    'mit-glied. auch ohne-glied. kostenlos, kein abo, kein passwort.',
+  description: 'mit-glied. auch ohne-glied. kostenlos, kein abo, kein passwort.',
   indexable: false, // mitglieder-bereich bleibt draußen (IA §5)
 });
 
@@ -59,7 +48,6 @@ const ERROR_VOICE: Record<string, { heading: string; body: string }> = {
 };
 
 export default async function MitGliedPage({ searchParams }: MitGliedPageProps) {
-  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const { deleted, error } = await searchParams;
   const errorVoice = error ? ERROR_VOICE[error] : undefined;
 
@@ -78,144 +66,128 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
     deleted === '1'
       ? {
           eyebrow: 'gelöscht',
-          heading: 'weg. komplett.',
-          body: 'dein konto und deine mail sind gelöscht. berichte, die schon erschienen sind, stehen ohne dich weiter da. wenn du wiederkommst, fängst du neu an.',
+          heading: 'dein konto ist weg.',
+          body: 'deine mail auch. berichte, die schon erschienen sind, stehen ohne dich weiter da. wenn du wiederkommst, fängst du neu an.',
         }
       : errorVoice
-        ? { eyebrow: 'hinweis', ...errorVoice }
+        ? { eyebrow: undefined, ...errorVoice }
         : null;
 
   return (
     <Page>
-      <PageHead
-        eyebrow="mit-glied"
-        poster="act"
-        title="mit-glied. auch ohne-glied."
-        lead="kostenlos, für immer. du gibst uns eine mail, wir schicken dir einen link. mehr ist es nicht."
-      >
-        {status && (
-          <Notice eyebrow={status.eyebrow} title={status.heading}>
-            {status.body}
-          </Notice>
-        )}
-        <p>du musst nichts von dir erzählen. dabei sein reicht.</p>
-        <JoinInline tone="light" turnstileSiteKey={turnstileSiteKey} />
-        <JoinFine />
-      </PageHead>
+      <Beitritt
+        kopf
+        drinnen={false}
+        lead="ein club für alle, die beim längenvergleich nicht mehr mitmachen. kostet nichts, eine mail reicht."
+        hinweis={
+          status && (
+            <Notice eyebrow={status.eyebrow} title={status.heading}>
+              {status.body}
+            </Notice>
+          )
+        }
+      />
 
       <Chapter
-        nr="01"
-        eyebrow="was du bekommst"
         title="was es heute schon gibt."
         aside={
-          <Snapshot src="/imagery/plakat/karte-kuehlschrank.webp" ratio="3/2" tilt={-1.2} alt="eine ausgedruckte mit-glied-karte, mit klebeband an eine kühlschranktür geklebt, daneben ein einkaufszettel." />
+          <KarteFilm alt="eine mit-glied-karte im hochformat. auf dem plakat steht „mit-glied. auch ohne-glied.“, darauf kleben der clubname schiefer-schwengel und „seit 24. juni 2026“, oben steht @smallpclub." />
         }
       >
         <Points
           items={[
             {
               lead: 'post von uns.',
-              text: 'ein paarmal im jahr, wenn es etwas zu sagen gibt. dazwischen hörst du nichts von uns.',
+              text: 'nur wenn du sie anhakst. bisher haben wir noch keine verschickt. abbestellen geht jederzeit.',
             },
             {
-              lead: 'einen ausgedachten namen.',
-              text: 'gewürfelt aus rund 230 penis-synonymen aus 18 sprachen. du würfelst, bis einer passt, dann bleibt er.',
+              lead: 'einen clubnamen.',
+              text: 'gewürfelt aus 230 wörtern für penis in 19 sprachen. du würfelst, bis einer passt, dann bleibt er.',
             },
             {
               lead: 'deine eigenen berichte.',
-              text: 'ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. kethe liest jeden text, ausgewählte erscheinen unter stimmen, mit deinem ausgedachten namen.',
+              text: 'ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. kethe liest den text, bevor er unter stimmen erscheint, mit deinem clubnamen. nicht jeder erscheint.',
             },
             {
               lead: 'die mit-glied-karte.',
-              text: 'a6 quer, zum runterladen und ausdrucken. darauf dein name und der tag, an dem du dazugekommen bist.',
+              text: 'als bild und video für story und status, und in a6 zum ausdrucken. darauf dein clubname und der tag, an dem du dazugekommen bist.',
+            },
+            {
+              lead: 'der quellen-keller.',
+              text: 'die studien hinter unseren fakten, sortiert und in zwei sätzen eingeordnet.',
             },
           ]}
         />
-        <SubHead>was im mit-glied-bereich gerade entsteht.</SubHead>
-        <Points
-          items={[
-            {
-              lead: 'werkstatt.',
-              text: 'neue texte, bevor sie öffentlich sind, mit den stellen, an denen wir noch zweifeln.',
-            },
-            {
-              lead: 'quellen-keller.',
-              text: 'alle studien hinter unseren fakten, sortiert und in zwei sätzen eingeordnet.',
-            },
-            {
-              lead: 'post-archiv.',
-              text: 'alles, was wir je verschickt haben. wer später dazukommt, verpasst nichts.',
-            },
-          ]}
-        />
-        <Note>diese drei räume sind im aufbau. sie öffnen, sobald genug drinsteht.</Note>
-        <SubHead>was mit dem shop kommt.</SubHead>
-        <Points
-          items={[
-            { lead: 'ein sticker.', text: 'als einlöse-code, sobald der shop offen ist.' },
-            {
-              lead: '48 stunden vorher.',
-              text: 'neue sticker und kleidung erfahren mit-glieder per mail, zwei tage bevor sie öffentlich sind.',
-            },
-          ]}
-        />
+        <Note>
+          werkstatt, post-archiv und shop findest du auch schon. da ist aber noch nichts drin.
+        </Note>
       </Chapter>
 
-      <Chapter nr="02" eyebrow="was es nicht ist" title="kein abo. auch später nicht.">
-        <p>
-          keine premium-stufe, keine paywall, keine bezahlte version. mit-glied kostet nichts und
-          bleibt dabei.
-        </p>
-        <p>die seite lebt von stickern und kleidung. deine daten verkaufen wir an niemanden.</p>
-        <p>
-          es gibt hier kein forum, keine likes und keine nachrichten zwischen mit-gliedern. niemand
-          kann dich finden.
-        </p>
-      </Chapter>
-
-      <Chapter nr="03" eyebrow="was wir speichern" title="deine mail und einen ausgedachten namen.">
-        <Points
-          items={[
-            {
-              lead: 'was wir speichern:',
-              text: 'deine mail, deinen ausgedachten namen und die berichte, die du selbst einreichst.',
-            },
-            {
-              lead: 'was wir nicht speichern:',
-              text: 'deinen echten namen, wo du wohnst, was du hier liest.',
-            },
-            { lead: 'wer es sieht:', text: 'nur wir. kein mit-glied sieht ein anderes.' },
-            { lead: 'wie du gehst:', text: 'im mit-glied-bereich auf „konto löschen“. weg ist weg.' },
-            {
-              lead: 'was bleibt:',
-              text: 'berichte, die schon erschienen sind, bleiben stehen. vor deinem namen steht dann „alter-“, „alte-“ oder „altes-“.',
-            },
-          ]}
-        />
-      </Chapter>
-
-      <Chapter nr="04" eyebrow="bevor du dich einträgst" title="vier fragen, kurz beantwortet.">
-        <Faq
-          items={[
-            {
-              q: 'muss ich selbst betroffen sein?',
-              a: 'nein. mit-glied heißt, du findest die haltung richtig. ob du selbst betroffen bist, fragt hier niemand, und es steht nirgends.',
-            },
-            {
-              q: 'sieht jemand, dass ich hier bin?',
-              a: 'in deinem postfach landet eine mail mit dem betreff „ohne passwort. ein klick.“ ein öffentliches profil gibt es nicht, eine liste der mit-glieder auch nicht.',
-            },
-            {
-              q: 'muss ich etwas schreiben?',
-              a: 'nein. lesen reicht. wer schreiben will, kann das jederzeit, und wer es nie tut, ist genauso dabei.',
-            },
-            {
-              q: 'was kostet das?',
-              a: 'nichts, auch später nicht. wir finanzieren uns über sticker und kleidung, sobald der shop offen ist.',
-            },
-          ]}
-        />
-      </Chapter>
+      <Pair>
+        <Chapter title="was wir über dich wissen.">
+          <Points
+            items={[
+              {
+                lead: 'was wir speichern:',
+                text: 'deine mail, deinen clubnamen, den tag deines beitritts, ob du post von uns willst, und was du schreibst: berichte, kommentare, reaktionen. dazu deine altersgruppe, wenn du sie bei einem bericht angibst.',
+              },
+              {
+                lead: 'was wir nicht speichern:',
+                text: 'deinen echten namen, wo du wohnst, was du hier liest.',
+              },
+              {
+                lead: 'wer es sieht:',
+                text: 'deine mail und deine altersgruppe sieht kein anderes mit-glied, nur wir und die anbieter, die sie für uns speichern oder verschicken. erschienene berichte liest jeder, kommentare nur mit-glieder. darunter steht dein clubname.',
+              },
+              {
+                lead: 'wie du gehst:',
+                text: 'im mit-glied-bereich auf „konto löschen“. das gilt sofort.',
+              },
+              {
+                lead: 'was bleibt:',
+                text: 'berichte, die schon erschienen sind, bleiben stehen. vor deinem namen steht dann „alter-“, „alte-“ oder „altes-“. sollen sie auch weg, schreib uns, bevor du dein konto löschst: hello@smallp.club.',
+              },
+            ]}
+          />
+        </Chapter>
+        <div>
+          <Chapter title="kein abo. auch später nicht.">
+            <p>
+              keine premium-stufe, keine paywall, keine bezahlte version. mit-glied kostet nichts.
+            </p>
+            <p>
+              die seite soll sich mal über sticker und kleidung tragen. deine daten verkaufen wir an
+              niemanden.
+            </p>
+            <p>
+              es gibt hier kein forum, keine profile und keine nachrichten zwischen mit-gliedern.
+              unter berichten kannst du reagieren und kommentieren, wenn du willst.
+            </p>
+          </Chapter>
+          <Chapter title="vier fragen, kurz beantwortet.">
+            <Faq
+              items={[
+                {
+                  q: 'muss ich einen kleinen penis haben?',
+                  a: 'nein. mit-glied heißt, du findest die haltung richtig. wie groß deiner ist, fragt hier keiner.',
+                },
+                {
+                  q: 'sieht jemand, dass ich hier bin?',
+                  a: 'in deinem postfach landet eine mail mit dem betreff „ohne passwort. ein klick.“ ein öffentliches profil gibt es nicht, eine liste der mit-glieder auch nicht.',
+                },
+                {
+                  q: 'muss ich etwas schreiben?',
+                  a: 'nein. lesen reicht. wer schreiben will, kann das ab dem zweiten tag, und wer es nie tut, ist genauso dabei.',
+                },
+                {
+                  q: 'was kostet das?',
+                  a: 'nichts. die seite soll sich mal über sticker und kleidung tragen, nicht über dich.',
+                },
+              ]}
+            />
+          </Chapter>
+        </div>
+      </Pair>
     </Page>
   );
 }

@@ -56,7 +56,7 @@ export function pageMetadata({
   indexable = true,
 }: PageMetaInput): Metadata {
   const url = absoluteUrl(path);
-  const ogTitle = `${SITE_NAME} — ${SITE_TAGLINE}`;
+  const ogTitle = `${SITE_NAME}. ${SITE_TAGLINE}`;
   // Explizit, weil ein openGraph-Objekt auf Seitenebene das Bild aus
   // src/app/opengraph-image.tsx sonst überschreibt.
   const image = { url: OG_IMAGE, width: 1200, height: 630, alt: ogTitle };

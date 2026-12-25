@@ -1,0 +1,90 @@
+.track {
+  position: relative;
+  height: 680svh;
+  background: var(--v2-night-wall);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* Neun gespiegelte Kacheln: aus einem Foto wird eine Wand ohne Naht. */
+.bricks {
+  position: absolute;
+  left: -30vw;
+  top: -40svh;
+  display: grid;
+  grid-template-columns: repeat(3, 110vw);
+  grid-auto-rows: 110svh;
+}
+
+.tile {
+  position: relative;
+  filter: brightness(0.75) saturate(0.85);
+}
+
+.tile[data-flip] { scale: -1 1; }
+.tile[data-flop] { scale: 1 -1; }
+.tile[data-flip][data-flop] { scale: -1 -1; }
+
+.cover {
+  object-fit: cover;
+}
+
+.spot {
+  position: absolute;
+  width: min(64rem, 90vw);
+  height: calc(100svh - 11rem);
+  max-height: 44rem;
+  translate: -50% -50%;
+}
+
+/* Plätze wie SPOTS in CameraWall.tsx */
+.spot[data-i='0'] { left: 60vw; top: 55svh; rotate: -0.8deg; }
+.spot[data-i='1'] { left: 175vw; top: 75svh; rotate: 0.7deg; }
+.spot[data-i='2'] { left: 95vw; top: 165svh; rotate: 0.5deg; }
+.spot[data-i='3'] { left: 205vw; top: 185svh; rotate: -0.6deg; }
+
+.light {
+  position: absolute;
+  inset: -60%;
+  background: radial-gradient(ellipse at 50% 50%, transparent 0 24%, rgb(0 0 0 / 0.6) 46%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce), (max-height: 38rem) {
+  .track { height: auto; }
+  .stage { position: relative; height: auto; }
+  .world {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    width: min(64rem, 100% - 2.5rem);
+    height: auto;
+    margin-inline: auto;
+    padding-block: 4rem 7rem;
+    transform: none !important;
+  }
+  .bricks,
+  .light { display: none; }
+  .spot[data-i] {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    translate: none;
+  }
+}

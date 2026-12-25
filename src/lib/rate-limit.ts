@@ -46,6 +46,7 @@ function getRedis(): Redis | null {
 export type RateLimitName =
   | 'magic_link_per_ip'
   | 'magic_link_per_email'
+  | 'magic_link_gap'
   | 'report_per_ip'
   | 'story_submit_per_user'
   | 'reaction_per_user'
@@ -67,6 +68,9 @@ const LIMITS: Record<RateLimitName, LimitConfig> = {
   // es würde geteilte IPs (Haushalte, Büros, Mobilfunk-NAT) fälschlich sperren.
   magic_link_per_ip: { prefix: 'spc:ml:ip', limit: 5, window: '24 h' },
   magic_link_per_email: { prefix: 'spc:ml:em', limit: 3, window: '1 h' },
+  // Nur für gesperrte Adressen: Supabase lässt je Mail eine Minute Abstand. Ohne
+  // dieselbe Pause wäre am zweiten Versuch zu merken, dass eine Adresse gesperrt ist.
+  magic_link_gap: { prefix: 'spc:ml:gap', limit: 1, window: '60 s' },
   // Report-Action gegen Inbox-Flooding (Security H4). 10 Reports pro
   // Browser-IP pro 24h — verhindert dass ein Angreifer reports_count
   // einer Story endlos hochfährt.

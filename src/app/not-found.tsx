@@ -1,9 +1,9 @@
 import { Inter } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { SkipToContent } from '@/components/primitives/SkipToContent';
-import { SiteFooterContainer } from '@/components/sections/SiteFooter/SiteFooterContainer';
 import { SiteNavContainer } from '@/components/sections/SiteNav/SiteNavContainer';
-import { MassbandZug } from '@/components/sections/MassbandZug';
+import { FooterContainer } from '@/components/v2/Footer/FooterContainer';
+import { Massband } from '@/components/v2/Massband';
 import deMessages from '../../messages/de.json';
 import './globals.css';
 
@@ -26,8 +26,8 @@ export default async function RootNotFound() {
         <SkipToContent />
         <NextIntlClientProvider locale="de" messages={deMessages}>
           <SiteNavContainer />
-          <MassbandZug />
-          <SiteFooterContainer />
+          <Massband />
+          <FooterContainer />
         </NextIntlClientProvider>
       </body>
     </html>

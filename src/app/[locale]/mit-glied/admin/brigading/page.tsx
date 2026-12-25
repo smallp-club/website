@@ -56,8 +56,7 @@ export default async function AdminBrigadingPage() {
         eyebrow="brigading-quarantäne"
         title="aktive wellen."
         lead={`${rows.length} bericht${rows.length === 1 ? '' : 'e'} mit brigading-flag, gruppiert pro stunde. eine welle: mehrere accounts haben die gleiche 5-wort-sequenz gepostet, innerhalb von 24h.`}
-        size="compact"
-        wall="night"
+        size="klein"
       />
 
       <Wide label="wellen">

@@ -17,9 +17,9 @@ export default async function ErfahrungDetailPage() {
       <MemberPage>
         <PageHead
           eyebrow="ein bericht"
-          size="compact"
+          size="klein"
           title="dein bericht."
-          lead="nur du siehst diese seite. keine likes, kein teilen-knopf."
+          lead="diese seite ist noch nicht fertig. dein text ist gespeichert, du kannst ihn hier nur noch nicht lesen. erscheint er, steht er unter stimmen und jeder kann ihn lesen."
         />
 
         <Chapter eyebrow="satzanfang">

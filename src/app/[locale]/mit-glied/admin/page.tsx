@@ -88,8 +88,7 @@ export default async function AdminDashboardPage() {
         eyebrow="admin"
         title="admin."
         lead="kuratieren, sperren, sichten."
-        size="compact"
-        wall="night"
+        size="klein"
       >
         {needsAttention ? (
           <Link href="/mit-glied/admin/inbox" className={ui.attention}>

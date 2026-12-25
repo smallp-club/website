@@ -16,17 +16,13 @@ export default async function PostPage() {
       <MemberPage>
         <PageHead
           eyebrow="post"
-          size="compact"
-          title="alles, was wir je geschickt haben."
-          lead="wer später kommt, kann nachlesen. nichts ist weg."
+          size="klein"
+          title="unsere post an euch."
+          lead="jeder newsletter zum nachlesen, auch für alle, die später kommen."
         />
 
-        <Chapter eyebrow="archiv">
-          <p>
-            chronologisch, suchbar, klein. liste mit datum, betreff, ersten zwei
-            zeilen. klick öffnet den vollen newsletter im member-bereich.
-          </p>
-          <Note>noch nichts verschickt.</Note>
+        <Chapter>
+          <Note>bisher haben wir keinen newsletter verschickt. darum ist es hier noch leer.</Note>
         </Chapter>
       </MemberPage>
     </ShellWrap>

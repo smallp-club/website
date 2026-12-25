@@ -1,0 +1,316 @@
+/* Der eine Beitritt: Titel als geklebte Bahnen, Feld glatt auf heller Wand. */
+
+.wand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--v2-raum-3);
+  color: var(--spc-black);
+  /* Tageslicht von oben links, darunter Putz in echter Größe (1,5 m je Kachel) */
+  background:
+    radial-gradient(70rem 42rem at 8% -6%, rgb(255 252 244 / 0.75), transparent 70%),
+    linear-gradient(115deg, transparent 45%, rgb(38 52 52 / 0.1)),
+    url('/imagery/plakat/putz.webp') 0 0 / 570px 570px #dcded9;
+}
+
+/* Kopf der Seite: zieht sich unter die schwebende Leiste */
+.kopf {
+  margin-top: -56px;
+  padding-top: calc(56px + var(--v2-raum-3));
+}
+
+.raster {
+  display: grid;
+  grid-template-columns: var(--v2-spalten);
+  gap: var(--v2-raum-2);
+  align-items: start;
+  width: min(100% - 2 * var(--v2-rand), var(--v2-breite));
+  margin-inline: auto;
+}
+
+/* ─── Titel ─── */
+
+.links {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.titel {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Dasselbe Titelplakat wie auf den anderen Seiten, nur wächst die Schrift hier mit der
+   Spalte: Auch der längste Name passt auf den Streifen. */
+.plakat {
+  position: relative;
+  transform: rotate(-0.8deg);
+  --titel: min(12cqi, var(--v2-titel-1));
+}
+
+.bogen {
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
+  display: grid;
+  padding: clamp(1.125rem, 4.2cqi, 2.25rem) clamp(1.25rem, 5cqi, 2.5rem) clamp(0.875rem, 2.6cqi, 1.5rem);
+  background-color: var(--v2-poster-paper);
+  color: var(--spc-black);
+  box-shadow: var(--v2-shadow-taped);
+}
+
+.zeile,
+.streifen {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--titel);
+  line-height: 0.97;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+/* Hier klebt der Streifen */
+.platz {
+  height: calc(var(--titel) * 1.46);
+}
+
+.fuss {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: clamp(0.75rem, 2.6cqi, 1.75rem);
+  padding-top: 0.625rem;
+  border-top: 1.5px solid currentColor;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+}
+
+/* Der Streifen ragt links und rechts über das Plakat. Seine Schrift steht auf derselben Kante wie die Zeilen darüber. */
+.stapel {
+  --ueber: clamp(0.5rem, 2cqi, 1rem);
+  position: absolute;
+  top: calc(clamp(1.125rem, 4.2cqi, 2.25rem) + var(--titel) * 2.08);
+  left: calc(-1 * var(--ueber));
+  right: calc(-1 * var(--ueber));
+  height: calc(var(--titel) * 1.35);
+  cursor: pointer;
+}
+
+/* Der Link ist raus, ab jetzt bleibt der Name. */
+.stapel[data-fest] {
+  cursor: default;
+}
+
+.streifen {
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
+  position: absolute;
+  inset: 0;
+  padding: 0.12em 0 0 calc(clamp(1.25rem, 5cqi, 2.5rem) + var(--ueber));
+  background-color: var(--v2-act);
+  color: var(--v2-on-act);
+  box-shadow: var(--v2-shadow-glued);
+  transform: translate(var(--x), var(--y)) rotate(var(--schief));
+  --skin-crease: 0.7;
+  --skin-wear: 0.35;
+}
+
+.streifen[data-weg] {
+  visibility: hidden;
+}
+
+/* Platz für den Rand, den Schatten und den Streifen in der Hand */
+.buehne {
+  inset: -3.5rem -3.5rem -5.5rem;
+}
+
+/* Der Schatten des Streifens läuft weich aus, statt an der Leinwandkante zu enden. */
+.buehne canvas {
+  mask-image:
+    linear-gradient(180deg, #000 calc(100% - 4.5rem), transparent calc(100% - 0.5rem)),
+    linear-gradient(90deg, transparent, #000 0.75rem calc(100% - 0.75rem), transparent);
+  mask-composite: intersect;
+}
+
+/* ─── Würfel ─── */
+
+.wuerfel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  min-height: 2.75rem;
+  margin-top: var(--v2-raum-1);
+}
+
+.wuerfelKnopf {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--spc-black);
+  border-radius: var(--v2-pill);
+  background: transparent;
+  color: var(--spc-black);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--v2-dur-fast) var(--v2-ease),
+    color var(--v2-dur-fast) var(--v2-ease),
+    transform 160ms var(--v2-ease);
+}
+
+@media (hover: hover) {
+  .wuerfelKnopf:hover {
+    background: var(--spc-black);
+    color: var(--v2-paper);
+  }
+}
+
+.wuerfelKnopf:active {
+  transform: scale(0.97);
+}
+
+.wuerfelKnopf:focus-visible {
+  outline: 2px solid var(--v2-deep);
+  outline-offset: 3px;
+}
+
+.wuerfelText {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--v2-small);
+  line-height: 1.4;
+}
+
+/* Der Link ist raus: Hier steht, was aus dem Namen geworden ist. */
+.wuerfelText[data-stand] {
+  flex: 1 1 100%;
+  max-width: 30rem;
+  font-size: var(--v2-body);
+}
+
+.wuerfelText strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* ─── Feld ─── */
+
+.feld {
+  position: relative;
+  /* über fallendem Papier: Das Feld bleibt immer frei */
+  z-index: 3;
+  display: grid;
+  gap: var(--v2-raum-1);
+  min-width: 0;
+}
+
+.lead {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--v2-lead);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.klein {
+  display: grid;
+  gap: 0.625rem;
+  font-family: var(--font-body);
+  font-size: var(--v2-small);
+  line-height: 1.5;
+}
+
+.klein p {
+  margin: 0;
+  max-width: 30rem;
+}
+
+.klein a {
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+.klein a:focus-visible {
+  outline: 2px solid var(--v2-deep);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+  .raster {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--v2-raum-1);
+  }
+
+  /* Titel, Würfel, Feld und Knopf stehen auch auf kleinen Handys im ersten Bild. */
+  .kopf {
+    margin-top: 0;
+    /* unter dem runden Heim-Knopf */
+    padding-top: 4.75rem;
+  }
+
+  .wuerfel {
+    margin-top: 0.75rem;
+  }
+
+  .kopf .lead {
+    font-size: 1.0625rem;
+  }
+
+  /* Steht oben ein Hinweis, geht das Feld vor: Würfeln kann man später. */
+  .kopf[data-hinweis] .wuerfel {
+    display: none;
+  }
+}
+
+/* Auf schmalen Handys reicht der Knopf, der Satz käme sonst in zwei Zeilen. */
+@media (max-width: 430px) {
+  .wuerfelText {
+    flex: 1 1 8rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+}
+
+/* Niedrige Handys: „link schicken“ ist wichtiger als Fußzeile und Satz daneben. */
+@media (max-width: 900px) and (max-height: 700px) {
+  .kopf .fuss,
+  .kopf .wuerfelText:not([data-stand]) {
+    display: none;
+  }
+
+  .kopf .lead {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .kopf .raster {
+    gap: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wuerfelKnopf {
+    transition: none;
+  }
+
+  .wuerfelKnopf:active {
+    transform: none;
+  }
+}
+
+.nurVorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

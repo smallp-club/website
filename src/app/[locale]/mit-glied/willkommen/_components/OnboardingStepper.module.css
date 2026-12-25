@@ -38,16 +38,22 @@
     transform var(--v2-dur-fast) var(--v2-ease);
 }
 
-.suggestionPill:hover:not(:disabled) {
-  background-color: var(--v2-act);
-  border-color: var(--v2-act);
-  color: var(--v2-on-act);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .suggestionPill:hover:not(:disabled) {
+    background-color: var(--v2-act);
+    border-color: var(--v2-act);
+    color: var(--v2-on-act);
+  }
+}
+
+.suggestionPill:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .suggestionPill:focus-visible {
-  outline: 2px solid var(--spc-turquoise-deep);
-  outline-offset: 3px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-focus);
 }
 
 .suggestionPill:disabled {
@@ -66,7 +72,7 @@
   .suggestionPill {
     transition: none;
   }
-  .suggestionPill:hover:not(:disabled) {
+  .suggestionPill:active:not(:disabled) {
     transform: none;
   }
 }
@@ -113,7 +119,7 @@
   flex-direction: column;
   background-color: var(--v2-paper-raised);
   border: 1px solid var(--v2-hairline-light);
-  box-shadow: 0 18px 32px -26px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--v2-shadow-glued);
 }
 
 .tileMedia {

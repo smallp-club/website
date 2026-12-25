@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import { PaperSkin } from '../PaperSkin';
+import { Tape } from '../Tape';
 import styles from './Snapshot.module.css';
 
 export interface SnapshotProps {
@@ -38,10 +40,11 @@ export function Snapshot({
       className={[styles.root, className].filter(Boolean).join(' ')}
       style={{ '--tilt': `${tilt}deg`, '--ratio': ratio } as React.CSSProperties}
     >
-      <span className={styles.tape} aria-hidden="true" />
+      <Tape seed={src} />
       <div className={styles.frame}>
         <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={styles.img} />
       </div>
+      <PaperSkin seed={src} sheen={false} />
     </figure>
   );
 }

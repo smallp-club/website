@@ -14,10 +14,18 @@
  * auf [locale=de]/auth/verify aufgelöst).
  */
 
+import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
+import {
+  CLUBNAME_COOKIE,
+  forgetWish,
+  isClubnameFree,
+  readOwner,
+  wishedClubname,
+} from '@/lib/members/clubname';
 import { generatePseudonym } from '@/lib/members/pseudonym';
 import { deleteContact, requestNewsletterDoubleOptIn } from '@/lib/brevo';
 import { isBanned } from '@/lib/members/blocklist';
@@ -39,13 +47,16 @@ const VALID_OTP_TYPES = new Set<EmailOtpType>([
 interface EnsureProfileResult {
   /** true wenn das Profil gerade neu angelegt wurde (Onboarding noch nicht gesehen). */
   isFresh: boolean;
+  /** true wenn das neue Profil den Namen trägt, der vor dem Login gewürfelt wurde. */
+  asWished: boolean;
   /** Timestamp wann Onboarding abgehakt wurde — null wenn noch ausstehend. */
   onboardingCompletedAt: string | null;
 }
 
 async function ensureProfile(
   userId: string,
-  newsletterOptIn: boolean
+  newsletterOptIn: boolean,
+  owner: string | null
 ): Promise<EnsureProfileResult> {
   const service = createSupabaseServiceClient();
 
@@ -57,6 +68,7 @@ async function ensureProfile(
   if (existing) {
     return {
       isFresh: false,
+      asWished: false,
       onboardingCompletedAt:
         (existing as { onboarding_completed_at: string | null }).onboarding_completed_at ?? null,
     };
@@ -71,8 +83,13 @@ async function ensureProfile(
     Date.now() + 24 * 60 * 60 * 1000
   ).toISOString();
 
+  // Zuerst der Name vom Plakat. Sonst einer aus dem Würfel, den niemand trägt und
+  // den niemand anderes gerade zurückgelegt hat.
+  const wished = owner && (await wishedClubname(owner));
+
   for (let attempt = 0; attempt < MAX_PSEUDONYM_RETRIES; attempt++) {
-    const pseudonym = await generatePseudonym();
+    const asWished = attempt === 0 && Boolean(wished);
+    const pseudonym = asWished && wished ? wished : await generatePseudonym(isClubnameFree);
     const { error } = await service
       .from('profiles')
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -82,7 +99,7 @@ async function ensureProfile(
         newsletter_opt_in: newsletterOptIn,
         first_submission_allowed_at: firstSubmissionAllowedAt,
       } as any);
-    if (!error) return { isFresh: true, onboardingCompletedAt: null };
+    if (!error) return { isFresh: true, asWished, onboardingCompletedAt: null };
     if (error.code !== '23505') throw error;
 
     // 23505 = unique-violation. Kann pseudonym-conflict ODER user_id-PK-conflict sein.
@@ -97,6 +114,7 @@ async function ensureProfile(
     if (nowExisting) {
       return {
         isFresh: false,
+        asWished: false,
         onboardingCompletedAt:
           (nowExisting as { onboarding_completed_at: string | null }).onboarding_completed_at ?? null,
       };
@@ -187,7 +205,13 @@ async function completeLogin(origin: string, status: 302 | 303, user: LoggedIn) 
 
   let profile: EnsureProfileResult;
   try {
-    profile = await ensureProfile(user.userId, newsletterOptIn);
+    const jar = await cookies();
+    const owner = readOwner(jar.get(CLUBNAME_COOKIE)?.value);
+    profile = await ensureProfile(user.userId, newsletterOptIn, owner);
+    if (owner) {
+      await forgetWish(owner);
+      jar.delete({ name: CLUBNAME_COOKIE, path: '/' });
+    }
   } catch (err) {
     console.error('[auth/verify] ensureProfile failed:', err);
     return go(origin, '/mit-glied?error=profile_create', status);
@@ -200,5 +224,6 @@ async function completeLogin(origin: string, status: 302 | 303, user: LoggedIn) 
     if (!brevoResult.ok) console.error('[auth/verify] brevo doi failed:', brevoResult.reason);
   }
 
-  return go(origin, profile.onboardingCompletedAt ? '/mit-glied/eingang' : '/mit-glied/willkommen', status);
+  if (profile.onboardingCompletedAt) return go(origin, '/mit-glied/eingang', status);
+  return go(origin, `/mit-glied/willkommen${profile.asWished ? '?name=gewuerfelt' : ''}`, status);
 }

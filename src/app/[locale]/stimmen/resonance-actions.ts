@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { getCurrentMember } from '@/lib/members/auth';
 import { consumeRateLimit } from '@/lib/rate-limit';
-import { moderateStory } from '@/lib/members/moderation/check';
+import { hasSuicideFlag, moderateStory } from '@/lib/members/moderation/check';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import { canEngage } from '@/lib/members/resonance';
 import { COMMENT_MAX, COMMENT_MIN, REACTION_KINDS } from '@/lib/members/resonance-shared';
@@ -20,7 +20,7 @@ import type { CommentFormState, ReactionResult } from './resonance-types';
 
 const PENDING_MESSAGE = 'dein letzter kommentar wartet noch. danach geht der nächste.';
 
-const UUID_RE =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function isApprovedStory(service: any, storyId: string): Promise<boolean> {
@@ -35,14 +35,18 @@ async function isApprovedStory(service: any, storyId: string): Promise<boolean> 
 
 export async function toggleReactionAction(
   storyId: string,
-  kind: ReactionKind
+  kind: ReactionKind,
 ): Promise<ReactionResult> {
   if (!UUID_RE.test(storyId) || !REACTION_KINDS.includes(kind)) {
     return { ok: false, message: 'das hat nicht geklappt.' };
   }
 
   const session = await getCurrentMember();
-  if (!session) return { ok: false, message: 'session abgelaufen. log dich neu ein.' };
+  if (!session)
+    return {
+      ok: false,
+      message: 'du bist nicht mehr eingeloggt. hol dir unter mit-glied einen neuen link.',
+    };
   if (!canEngage(session)) {
     return { ok: false, message: 'reagieren geht 24 stunden nach deiner anmeldung.' };
   }
@@ -68,7 +72,7 @@ export async function toggleReactionAction(
     ? await reactions.delete().eq('story_id', storyId).eq('user_id', session.user.id)
     : await reactions.upsert(
         { story_id: storyId, user_id: session.user.id, kind },
-        { onConflict: 'story_id,user_id' }
+        { onConflict: 'story_id,user_id' },
       );
 
   if (error) {
@@ -89,15 +93,23 @@ export async function toggleReactionAction(
 
 export async function submitCommentAction(
   _prev: CommentFormState,
-  formData: FormData
+  formData: FormData,
 ): Promise<CommentFormState> {
   const storyId = String(formData.get('story_id') ?? '');
   const body = String(formData.get('body') ?? '').trim();
 
-  if (!UUID_RE.test(storyId)) return { status: 'error', message: 'fehlende referenz.' };
+  if (!UUID_RE.test(storyId))
+    return {
+      status: 'error',
+      message: 'das kam nicht an. lad die seite neu und versuch’s nochmal.',
+    };
 
   const session = await getCurrentMember();
-  if (!session) return { status: 'error', message: 'session abgelaufen. log dich neu ein.' };
+  if (!session)
+    return {
+      status: 'error',
+      message: 'du bist nicht mehr eingeloggt. hol dir unter mit-glied einen neuen link.',
+    };
   if (!canEngage(session)) {
     return { status: 'error', message: 'kommentieren geht 24 stunden nach deiner anmeldung.' };
   }
@@ -174,5 +186,6 @@ export async function submitCommentAction(
       createdAt: inserted.created_at,
       pending: true,
     },
+    showSuicideStrip: hasSuicideFlag(moderation.flags),
   };
 }

@@ -14,29 +14,12 @@
   overflow: hidden;
 }
 
-.wallPhoto {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-
-.wallPhoto img {
-  filter: brightness(0.5) saturate(0.75);
-}
-
-.cover {
-  object-fit: cover;
-}
-
-.wallShade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.15) 40%, rgba(0, 0, 0, 0.5));
+.plain {
+  padding: 0;
 }
 
 .list {
-  max-width: var(--v2-max);
+  max-width: var(--v2-breite);
   margin: 0 auto;
   padding: 0;
   list-style: none;
@@ -52,57 +35,30 @@
 
 /* Mythos und Fakt liegen im selben Rasterfeld übereinander. */
 .stack {
+  position: relative;
   display: grid;
-  transform: rotate(var(--tilt, 0deg));
-  transition: transform var(--v2-dur-fast) var(--v2-ease);
 }
 
-.stack > * {
+.stack > :not([data-papier-buehne]) {
   grid-area: 1 / 1;
 }
 
-.stack:has(.mythPoster:hover) {
-  transform: rotate(var(--tilt, 0deg));
+/* Den Fokus zeigt der Stapel, denn das HTML-Plakat ist unter dem 3D-Papier nicht zu sehen. */
+.stack:has(.mythPoster:focus-visible) {
+  outline: 3px solid var(--v2-act);
+  outline-offset: 10px;
 }
 
-/* Gemeinsame Plakat-Haut: Faser, Falten, Kleistergewölbe */
+/* Papier und Knitter kommen aus PaperSkin */
 .mythPoster,
 .factPoster {
-  position: relative;
-  isolation: isolate;
   padding: clamp(1.25rem, 3vw, 2.25rem);
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.18),
-    0 18px 30px -18px rgba(0, 0, 0, 0.75);
-}
-
-.mythPoster::before,
-.factPoster::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: var(--v2-paper-wrinkle), var(--v2-paper-noise);
-  background-size: 520px, 240px;
-  mix-blend-mode: multiply;
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-.mythPoster::after,
-.factPoster::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(112deg, transparent 32%, rgba(255, 255, 255, 0.2) 46%, transparent 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 24%, transparent 78%, rgba(0, 0, 0, 0.1));
-  mix-blend-mode: soft-light;
-  pointer-events: none;
+  box-shadow: var(--v2-shadow-glued);
 }
 
 /* Der Mythos: altes Plakat, ganzer Bogen ist der Knopf */
 .mythPoster {
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -116,11 +72,11 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transform: rotate(var(--tilt, 0deg));
 }
 
 .mythPoster:focus-visible {
-  outline: 3px solid var(--v2-act);
-  outline-offset: 6px;
+  outline: none;
 }
 
 .posterHead {
@@ -175,6 +131,25 @@
   gap: 0.75rem;
   padding: 0 clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem);
   pointer-events: none;
+  transform: rotate(var(--tilt, 0deg));
+  transition: opacity 160ms var(--v2-ease);
+}
+
+/* Auf dem Fakt sitzt die Leiste an seiner Textkante, er klebt ja versetzt. */
+.stack[data-open] > .bar {
+  margin: 0 -0.5rem 0 0.9rem;
+  transform: rotate(calc(var(--tilt, 0deg) * -0.4));
+}
+
+/* Solange Papier unterwegs ist, liegt kein Knopf darauf. */
+.stack[data-busy] > .bar {
+  opacity: 0;
+}
+
+/* Knöpfe geben unter dem Finger nach */
+.stack:has(.mythPoster:active) .hint,
+.moreToggle:active {
+  scale: 0.97;
 }
 
 .hint {
@@ -183,6 +158,7 @@
   align-items: center;
   gap: 0.625rem;
   min-height: 44px;
+  white-space: nowrap;
   pointer-events: none;
   padding: 0.25rem 0.875rem 0.25rem 1rem;
   border-radius: 999px;
@@ -238,6 +214,7 @@
 /* Der Fakt: türkises Plakat, deckt den Mythos zu. Klicks gehen durch auf
    den Mythos-Knopf darunter, damit ein Tipp es wieder ablöst. */
 .factPoster {
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -246,7 +223,7 @@
   padding-bottom: calc(clamp(1.25rem, 3vw, 2.25rem) + 4.5rem);
   background-color: var(--v2-act);
   color: var(--spc-black);
-  transform: rotate(calc(var(--tilt, 0deg) * -1.4));
+  transform: rotate(calc(var(--tilt, 0deg) * -0.4));
   pointer-events: none;
   animation: brush 0.75s var(--v2-ease) both;
 }
@@ -258,8 +235,12 @@
 }
 
 @keyframes brush {
-  from { clip-path: inset(-8% 100% -8% -8%); }
-  to { clip-path: inset(-8% -8% -8% -8%); }
+  from {
+    clip-path: inset(-8% 100% -8% -8%);
+  }
+  to {
+    clip-path: inset(-8% -8% -8% -8%);
+  }
 }
 
 .fact {
@@ -286,7 +267,12 @@
 .wet {
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 65%
+  );
   background-size: 300% 100%;
   background-position: 100% 0;
   mix-blend-mode: soft-light;
@@ -295,8 +281,14 @@
 }
 
 @keyframes wet {
-  from { background-position: 100% 0; opacity: 1; }
-  to { background-position: 0% 0; opacity: 0.35; }
+  from {
+    background-position: 100% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: 0% 0;
+    opacity: 0.35;
+  }
 }
 
 .factPoster .source {
@@ -320,13 +312,12 @@
   color: var(--spc-turquoise-deep);
 }
 
-
 .moreToggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
   min-height: 44px;
-  padding: 0.25rem 0.875rem 0.25rem 1rem;
+  white-space: nowrap;
+  padding: 0.25rem 1rem;
   border: 1.5px solid var(--spc-black);
   border-radius: 999px;
   background: transparent;
@@ -346,27 +337,23 @@
 .moreToggle:focus-visible {
   outline: 2px solid var(--spc-turquoise-deep);
   outline-offset: 4px;
-  border-radius: 6px;
 }
 
-/* ─── Ankleben beim Hereinscrollen ────────────────────────────── */
+.stack[data-papier] > .factPoster,
+.stack[data-papier] .wet {
+  animation: none;
+}
 
-@supports (animation-timeline: view()) {
-  .item {
-    animation: stick linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 55%;
+/* Schmale Telefone: beide Knöpfe passen nebeneinander, jeder in eine Zeile. */
+@media (max-width: 26rem) {
+  .bar {
+    gap: 0.5rem;
   }
 
-  @keyframes stick {
-    from {
-      clip-path: inset(-10% -10% 100% -10%);
-      translate: 0 1.5rem;
-    }
-    to {
-      clip-path: inset(-10% -10% -40% -10%);
-      translate: 0 0;
-    }
+  .stack[data-open] .hint,
+  .moreToggle {
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
   }
 }
 
@@ -385,6 +372,152 @@
   }
 }
 
+/* ─── Der Gang: Wer scrollt, geht seitlich an der Wand entlang ──
+   `.weg` ist so hoch wie die Wand breiter ist als das Fenster. Solange er oben
+   durchläuft, zieht `.bahn` genau diese Strecke nach links. Ohne Scroll-Timeline,
+   in flachen Fenstern und bei weniger Bewegung bleibt das Raster von oben. */
+
+@supports (animation-timeline: view()) and (timeline-scope: --gang) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    .wall {
+      --reihen: 1;
+      --spalten: var(--einzeln);
+      --plakat: min(80vw, 21rem);
+      --luecke: 1.5rem;
+      --versatz: 0rem;
+      --oben: 1.5rem;
+      /* Am Handy schwebt die Navigation unten. */
+      --unten: calc(5.75rem + env(safe-area-inset-bottom));
+      --text: 1.5rem;
+      --saum: 1.25rem;
+      --rand: max(var(--v2-rand), (100vw - var(--v2-breite)) / 2);
+      --bahn: calc(
+        2 * var(--rand) + var(--spalten) * var(--plakat) + (var(--spalten) - 1) * var(--luecke) +
+          var(--versatz)
+      );
+      padding: 0;
+      overflow: visible;
+      timeline-scope: --gang;
+    }
+
+    .strecke {
+      position: relative;
+      height: calc(100lvh + var(--bahn) - 100vw);
+    }
+
+    .weg {
+      position: absolute;
+      top: 0;
+      width: 1px;
+      height: calc(var(--bahn) - 100vw);
+      view-timeline: --gang block;
+      /* Sonst zählt der Scroll-Abstand für die Navigation mit und die Wand läuft zu früh los. */
+      view-timeline-inset: 0px;
+    }
+
+    /* Die Wand reicht bis unter die Adressleiste, die Plakate nicht. */
+    .fenster {
+      position: sticky;
+      top: 0;
+      height: 100lvh;
+      overflow: clip;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    .bahn {
+      position: relative;
+      isolation: isolate;
+      width: var(--bahn);
+      height: 100%;
+      animation: gang linear both;
+      animation-timeline: --gang;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+
+    .wall .list {
+      grid-auto-flow: column;
+      grid-template: repeat(var(--reihen), minmax(0, 1fr)) / none;
+      grid-auto-columns: var(--plakat);
+      gap: 1.5rem var(--luecke);
+      align-items: center;
+      max-width: none;
+      height: 100svh;
+      padding: var(--oben) var(--rand) var(--unten);
+    }
+
+    .wall .item {
+      margin-top: 0;
+    }
+
+    .wall .mythPoster,
+    .wall .factPoster {
+      padding: var(--saum) var(--saum) calc(var(--saum) + 3.75rem);
+    }
+
+    .wall .factPoster {
+      padding-bottom: calc(var(--saum) + 4.25rem);
+    }
+
+    .wall .mythPoster {
+      min-height: 0;
+    }
+
+    .wall .bar {
+      padding: 0 var(--saum) var(--saum);
+    }
+
+    .wall .myth,
+    .wall .fact {
+      font-size: var(--text);
+    }
+
+    @keyframes gang {
+      to {
+        transform: translate3d(calc(100vw - 100%), 0, 0);
+      }
+    }
+  }
+
+  /* Eine Reihe: Kein Plakat hängt auf derselben Höhe wie das daneben. */
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) and (max-width: 47.99rem),
+    screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) and (max-height: 45.99rem) {
+    .wall .item:nth-child(3n + 1) {
+      translate: 0 -3svh;
+    }
+
+    .wall .item:nth-child(3n) {
+      translate: 0 3svh;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) and (min-width: 48rem) {
+    .wall {
+      --plakat: clamp(20rem, 58svh, 26rem);
+      --luecke: clamp(2.5rem, 4vw, 4.5rem);
+      --oben: 5.75rem;
+      --unten: 2rem;
+      --text: clamp(1.5rem, 4svh, 2rem);
+      --saum: clamp(1.25rem, 3svh, 2.25rem);
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 46rem) {
+    .wall {
+      --reihen: 2;
+      --spalten: var(--paare);
+      --plakat: clamp(28rem, min(66svh, 62vw), 48rem);
+      --versatz: calc((var(--plakat) + var(--luecke)) * 0.42);
+      --text: clamp(1.375rem, min(5.6svh - 1rem, 1rem + 2vw), 3rem);
+      --saum: clamp(1.25rem, 2.6svh, 2.25rem);
+    }
+
+    /* Die untere Reihe hängt versetzt. */
+    .wall .item:nth-child(even) {
+      margin-inline: var(--versatz) calc(var(--versatz) * -1);
+    }
+  }
+}
+
 /* ─── Reduced Motion: Endzustand sofort ───────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -399,25 +532,15 @@
     translate: none;
   }
 
-  .stack,
+  .bar,
   .mark::before,
   .mark::after {
     transition: none;
   }
-
-  .stack:has(.mythPoster:hover) {
-    transform: rotate(var(--tilt, 0deg));
-  }
 }
 
-/* ---------- Papier-Material (PaperSkin) ---------- */
-.factPoster { --skin-x: 70%; --skin-y: 20%; }
-
-/* Material kommt nur noch aus PaperSkin: keine zweite Falten- und Glanzebene */
-.mythPoster::before,
-.factPoster::before,
-.mythPoster::after,
-.factPoster::after { display: none; }
 
 /* „mehr dazu“ erst, wenn der Fakt klebt. */
-.stack:not([data-open]) .moreToggle { display: none; }
+.stack:not([data-open]) .moreToggle {
+  display: none;
+}

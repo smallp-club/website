@@ -28,43 +28,41 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 
 /**
  * Button — rendert `<button>`. Für Links siehe `LinkButton`.
- * Pill-Radius, Touch-Target ≥ 48 px, calm hover (`translate-Y: -1px + shadow-md`),
- * sinkt bei Active. Accent geht dunkler bei Hover (nicht heller — Editorial-Disziplin).
+ * Pill-Radius, Touch-Target ≥ 48 px. Hover ändert nur die Farbe, gedrückt gibt der Knopf
+ * nach (`scale(0.97)`), Fokus zeigt den Ring. So verhält sich jeder Knopf der Seite.
  */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  function Button(
-    {
-      variant = 'primary',
-      type = 'button',
-      loading = false,
-      disabled,
-      iconLeft,
-      iconRight,
-      fullWidth = false,
-      className,
-      children,
-      ...rest
-    },
-    ref
-  ) {
-    const isDisabled = disabled || loading;
-    return (
-      <button
-        ref={ref}
-        type={type}
-        disabled={isDisabled}
-        aria-busy={loading || undefined}
-        data-variant={variant}
-        data-full-width={fullWidth ? 'true' : undefined}
-        data-loading={loading ? 'true' : undefined}
-        className={[styles.button, className].filter(Boolean).join(' ')}
-        {...rest}
-      >
-        {loading && <Spinner className={styles.spinner} />}
-        {!loading && iconLeft && <span className={styles.icon}>{iconLeft}</span>}
-        <span className={styles.label}>{children}</span>
-        {!loading && iconRight && <span className={styles.icon}>{iconRight}</span>}
-      </button>
-    );
-  }
-);
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    variant = 'primary',
+    type = 'button',
+    loading = false,
+    disabled,
+    iconLeft,
+    iconRight,
+    fullWidth = false,
+    className,
+    children,
+    ...rest
+  },
+  ref,
+) {
+  const isDisabled = disabled || loading;
+  return (
+    <button
+      ref={ref}
+      type={type}
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
+      data-variant={variant}
+      data-full-width={fullWidth ? 'true' : undefined}
+      data-loading={loading ? 'true' : undefined}
+      className={[styles.button, className].filter(Boolean).join(' ')}
+      {...rest}
+    >
+      {loading && <Spinner className={styles.spinner} />}
+      {!loading && iconLeft && <span className={styles.icon}>{iconLeft}</span>}
+      <span className={styles.label}>{children}</span>
+      {!loading && iconRight && <span className={styles.icon}>{iconRight}</span>}
+    </button>
+  );
+});

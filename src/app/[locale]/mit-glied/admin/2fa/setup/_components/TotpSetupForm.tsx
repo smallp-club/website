@@ -78,7 +78,7 @@ export function TotpSetupForm({ qrCodeSvg, secret }: TotpSetupFormProps) {
           />
         </FormField>
 
-        <SubmitButton variant="accent" loadingLabel="prüfe …">
+        <SubmitButton variant="accent" loadingLabel="einen moment">
           einrichten.
         </SubmitButton>
       </form>

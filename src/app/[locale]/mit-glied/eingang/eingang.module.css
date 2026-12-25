@@ -16,16 +16,12 @@
   margin: 0;
 }
 
-/* Die Karte ist fest 148 mm breit (Druckmaß). Auf schmalen Schirmen
- * scrollt sie in ihrer Spur, statt die Seite zu verbreitern. */
 .karteWrap {
   margin-top: 1.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
 }
 
 .karteWrap > * {
-  box-shadow: 0 24px 40px -28px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--v2-shadow-glued);
 }
 
 /* ─── Aktionslinks ──────────────────────────────────────────────── */

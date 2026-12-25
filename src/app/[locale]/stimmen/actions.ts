@@ -21,17 +21,22 @@ import type { ReportFormState } from './report-types';
  */
 export async function reportStoryAction(
   _prev: ReportFormState,
-  formData: FormData
+  formData: FormData,
 ): Promise<ReportFormState> {
   const storyId = String(formData.get('story_id') ?? '');
-  const reason = String(formData.get('reason') ?? '').trim().slice(0, 500);
+  const reason = String(formData.get('reason') ?? '')
+    .trim()
+    .slice(0, 500);
   const turnstileToken = String(formData.get('cf-turnstile-response') ?? '');
 
   // UUID-Format validieren, bevor irgendetwas passiert — verhindert
   // Fehler-basierte Existenz-Orakel auf beliebige Eingaben.
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!UUID_RE.test(storyId)) {
-    return { status: 'error', message: 'fehlende referenz.' };
+    return {
+      status: 'error',
+      message: 'das kam nicht an. lad die seite neu und versuch’s nochmal.',
+    };
   }
 
   // 1) Turnstile gegen Bots (Security H4)

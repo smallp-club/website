@@ -14,6 +14,7 @@
 import { redirect } from 'next/navigation';
 import { requireMember } from '@/lib/members/auth';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
+import { isClubnameFree } from '@/lib/members/clubname';
 import { generatePseudonyms } from '@/lib/members/pseudonym';
 import { Page } from '@/components/v2/Page';
 import { OnboardingStepper } from './_components/OnboardingStepper';
@@ -25,7 +26,11 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function WillkommenPage() {
+export default async function WillkommenPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ name?: string }>;
+}) {
   const { user, profile } = await requireMember();
 
   if (profile.onboarding_completed_at) {
@@ -44,21 +49,14 @@ export default async function WillkommenPage() {
 
   // Initiale Würfel-Vorschläge server-side, damit Step 2 ohne Loading-Flash
   // rendert. Collisions-Check gegen DB.
-  const checkAvailable = async (candidate: string) => {
-    const { data } = await service
-      .from('profiles')
-      .select('user_id')
-      .eq('pseudonym', candidate)
-      .maybeSingle();
-    return !data;
-  };
-  const initialSuggestions = await generatePseudonyms(ROLL_BATCH_SIZE, checkAvailable);
+  const initialSuggestions = await generatePseudonyms(ROLL_BATCH_SIZE, isClubnameFree);
 
   return (
     <Page>
       <OnboardingStepper
         currentPseudonym={profile.pseudonym}
         initialSuggestions={initialSuggestions}
+        rolled={(await searchParams).name === 'gewuerfelt'}
       />
     </Page>
   );

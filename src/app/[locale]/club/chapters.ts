@@ -7,7 +7,7 @@ export const CHAPTERS: FourPosters = [
     eyebrow: 'wie es anfing',
     title: 'drei freunde, ein abend.',
     text: [
-      'kethe saß mit zwei freunden zusammen. irgendwann ging es um den eigenen körper, um die größe und um das schweigen darüber.',
+      'kethe saß mit zwei freunden zusammen. irgendwann ging es um penisse, um die größe und darum, dass nie einer drüber redet.',
       'keiner hatte das vorher laut gesagt. alle drei kannten das gefühl seit der schule: umkleide, schwimmbad, später das erste mal mit jemandem.',
     ],
     tone: 'paper',
@@ -21,7 +21,7 @@ export const CHAPTERS: FourPosters = [
     eyebrow: 'was wir wollen',
     title: 'den druck rausnehmen.',
     text: [
-      'männer messen sich, ohne dass jemand fragt. im kopf, im vergleich mit dem nachbarn in der dusche, im bildschirm.',
+      'männer messen sich, ohne dass jemand fragt. im kopf, unter der dusche neben dem nachbarn, vor dem bildschirm.',
       'wir stellen fakten daneben, mit autor, jahr und stichprobe. die fakten sind rückendeckung. die haltung kommt vorher: du musst hier nichts beweisen.',
     ],
     tone: 'act',
@@ -42,7 +42,7 @@ export const CHAPTERS: FourPosters = [
     title: 'kethe. ruhrgebiet. bisher allein.',
     text: [
       'kethe theermann ist designer und hat small p club angefangen. er schreibt die texte, baut die seite und liest jeden eingereichten bericht selbst.',
-      'wer dazukommt, steht hier mit vornamen und einem satz. bis dahin ist das ein ein-mann-club mit offener tür.',
+      'ein ein-mann-club also, mit offener tür.',
     ],
     tone: 'paper',
     img: {

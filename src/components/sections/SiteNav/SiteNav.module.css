@@ -90,7 +90,7 @@
   --mx: 50%;
   --my: 50%;
 
-  --nav-bg-alpha: 0.85;
+  --nav-bg-alpha: 0.97;
   --nav-blur: 20px;
   --nav-saturate: 1.2;
   --nav-shadow: var(--shadow-lg);
@@ -139,7 +139,7 @@
 }
 
 .navShell[data-pinned='true'] .nav {
-  --nav-bg-alpha: 0.92;
+  --nav-bg-alpha: 0.97;
   --nav-blur: 18px;
   --nav-saturate: 1.15;
   --nav-shadow: var(--shadow-md);
@@ -175,8 +175,11 @@
   }
 }
 
-.lockup:focus-visible {
-  outline: none;
+.lockup:focus-visible,
+.link:focus-visible,
+.memberPill:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
   box-shadow: var(--shadow-focus);
 }
 
@@ -297,8 +300,6 @@
 }
 
 .link:focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-focus);
   border-radius: var(--radius-sm);
 }
 
@@ -324,10 +325,10 @@
   height: 100%;
   padding-inline: var(--space-6);
   border-radius: var(--radius-pill);
-  background-color: var(--accent, #7bdcb5);
-  color: var(--text-on-accent, #0a0a0a);
+  background-color: var(--v2-act);
+  color: var(--v2-on-act);
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 16px;
   letter-spacing: -0.005em;
   line-height: 1;
@@ -335,61 +336,28 @@
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 18px 48px rgba(123, 220, 181, 0.45);
+  box-shadow: var(--shadow-md);
   transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow var(--duration-slow) var(--ease-out),
-    background-color 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    transform 160ms var(--v2-ease),
+    background-color var(--v2-dur-fast) var(--v2-ease);
 }
 
-/* Türschloss-Schwelle */
-@media (hover: hover) and (pointer: fine) {
-  .memberPill::after {
-    content: '';
-    position: absolute;
-    left: 25%;
-    right: 25%;
-    bottom: -10px;
-    height: 1px;
-    background: var(--spc-offwhite);
-    border-radius: var(--radius-pill);
-    transform: scaleX(0);
-    transform-origin: center;
-    transition:
-      transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
-      opacity 220ms cubic-bezier(0.4, 0, 0.2, 1);
-    opacity: 0.72;
-    pointer-events: none;
-  }
-  .memberPill:hover::after {
-    transform: scaleX(1);
-  }
-}
-
-.navShell[data-pinned='true'] .memberPill {
-  box-shadow: 0 8px 24px rgba(123, 220, 181, 0.32);
-}
-
+/* Zustände wie bei jedem anderen Knopf: Hover ändert nur die Farbe, Drücken
+   gibt nach, Fokus ist ein Ring. Die Nav schwebt über hellem Papier und dunkler
+   Wand, deshalb liegt um den dunklen Ring noch ein heller. */
 @media (hover: hover) and (pointer: fine) {
   .memberPill:hover {
-    background-color: var(--accent-hover, #62cba0);
-    transform: translateY(-1px);
+    background-color: var(--v2-act-hover);
   }
-}
-
-.memberPill:active {
-  transform: scale(0.97);
-  background-color: var(--accent-press, #4fbf90);
-}
-
-.memberPill:focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-focus);
 }
 
 .memberPill[aria-current='page'] {
-  background-color: var(--accent-press, #4fbf90);
-  font-weight: 600;
+  background-color: var(--v2-act-press);
+}
+
+.memberPill:active {
+  background-color: var(--v2-act-press);
+  transform: scale(0.97);
 }
 
 /* -------------------------------------------------------------------------
@@ -431,7 +399,7 @@
     flex: 1 1 auto;
     min-width: 0;
     padding-inline: var(--space-1);
-    --nav-bg-alpha: 0.9;
+    --nav-bg-alpha: 0.97;
   }
 
   .navInner {
@@ -483,11 +451,6 @@
     font-size: 14px;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-shadow: var(--shadow-md);
-  }
-
-  .navShell[data-pinned='true'] .memberPill {
-    box-shadow: var(--shadow-md);
   }
 
   .mobileHome {
@@ -515,7 +478,8 @@
   }
 
   .mobileHome:focus-visible {
-    outline: none;
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
     box-shadow: var(--shadow-focus);
   }
 }
@@ -541,8 +505,7 @@
   .lockup,
   .link,
   .link::after,
-  .memberPill,
-  .memberPill::after {
+  .memberPill {
     transition: none;
   }
   .nav::before {

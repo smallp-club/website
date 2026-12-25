@@ -9,25 +9,16 @@
   overflow: hidden;
 }
 
-.wall {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-
-.wall img {
-  filter: brightness(0.55) saturate(0.8);
-}
-
-.cover {
-  object-fit: cover;
-}
-
 .scrim {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, transparent 35%, rgba(0, 0, 0, 0.6) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.4) 0%,
+    transparent 35%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
 }
 
 .inner {
@@ -45,29 +36,15 @@
 }
 
 .stack {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 
 .poster {
-  position: relative;
-  isolation: isolate;
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
   padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3.2vw, 2.5rem);
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.08),
-    0 18px 36px -20px rgba(0, 0, 0, 0.7);
-}
-
-.poster::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: var(--v2-paper-noise);
-  background-size: 240px;
-  mix-blend-mode: multiply;
-  opacity: 0.22;
-  pointer-events: none;
+  box-shadow: var(--v2-shadow-glued);
 }
 
 .posterOld {
@@ -83,12 +60,24 @@
   background-color: var(--v2-poster-paper);
   color: var(--spc-black);
   transform: rotate(0.8deg);
-  animation: paste 0.9s var(--ease-out) 0.45s both;
+  /* Wartet kurz auf das 3D-Papier. Kommt keins, ist es ohne Umweg da. */
+  animation: da 0.25s linear 1.6s both;
 }
 
-@keyframes paste {
-  from { clip-path: inset(0 0 100% 0); }
-  to { clip-path: inset(0 0 0 0); }
+/* `inset(100%)` sagt dem 3D-Papier: noch hat es niemand gesehen. */
+@keyframes da {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+  1% {
+    clip-path: none;
+    opacity: 0;
+  }
+  100% {
+    clip-path: none;
+    opacity: 1;
+  }
 }
 
 .myth {
@@ -144,10 +133,16 @@
 }
 
 @media (max-width: 760px) {
-  .hero { margin-top: -68px; }
-  .posterFact { margin-left: 0.75rem; }
+  .hero {
+    margin-top: -68px;
+  }
+  .posterFact {
+    margin: -0.5rem 0 0 0.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .posterFact { animation: none; }
+  .posterFact {
+    animation: none;
+  }
 }

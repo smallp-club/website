@@ -17,12 +17,12 @@ export default function MagazinEssayPage() {
       <PageHead
         eyebrow="magazin · essay"
         title="der text wird noch geschrieben."
-        lead="lange texte über scham, vergleich und das schweigen dazwischen. selten, aber dann ganz. dieser hier ist noch nicht so weit."
+        lead="lange texte über scham, vergleich und das schweigen dazwischen. dieser hier ist noch nicht so weit."
       >
-        <p>wenn er fertig ist, steht er hier. mit quellen, ohne klickstrecke.</p>
+        <p>wann er fertig ist, wissen wir noch nicht.</p>
       </PageHead>
 
-      <Chapter eyebrow="bis dahin" title="sechs mythen sind schon da.">
+      <Chapter eyebrow="bis dahin" title="die mythen sind schon da.">
         <p>
           jeder mit der zahl, die dagegensteht, und der studie dahinter.{' '}
           <Link href="/mythen" className={pageStyles.link}>

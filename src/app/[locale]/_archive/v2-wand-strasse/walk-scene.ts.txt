@@ -1,0 +1,393 @@
+import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { loosenCorner, makeSheet, makeWall } from '../_components/wand3d/materials';
+import { PX, lerp, smooth, span, type SceneFactory } from '../_components/wand3d/stage';
+
+/** Wandlampe: gebogenes Rohr, Emailleschirm, Birne. */
+function makeLamp() {
+  const g = new THREE.Group();
+  const iron = new THREE.MeshPhysicalMaterial({ color: 0x14201f, roughness: 0.5, metalness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.07, 0.07), new THREE.Vector3(0, 0.15, 0.24), new THREE.Vector3(0, 0.13, 0.42), new THREE.Vector3(0, 0.05, 0.5),
+  ]);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.012, 12), iron);
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.02, 28), iron);
+  plate.rotation.x = Math.PI / 2;
+  const head = new THREE.Group();
+  head.position.set(0, 0.05, 0.5);
+  head.rotation.x = 0.42;
+  const profile = [[0.022, 0.03], [0.03, 0.0], [0.05, -0.03], [0.1, -0.065], [0.145, -0.1], [0.15, -0.115]].map(([x, y]) => new THREE.Vector2(x, y));
+  const shade = new THREE.Mesh(new THREE.LatheGeometry(profile, 48), iron);
+  const inner = new THREE.Mesh(
+    new THREE.LatheGeometry(profile.map((p) => new THREE.Vector2(p.x * 0.97, p.y - 0.003)), 48),
+    new THREE.MeshStandardMaterial({ color: 0xf2ead8, roughness: 0.45, side: THREE.BackSide, emissive: 0xffc27a, emissiveIntensity: 0 }),
+  );
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 16), new THREE.MeshStandardMaterial({ color: 0xfff1d8, emissive: 0xffcf94, emissiveIntensity: 0 }));
+  bulb.position.y = -0.075;
+  shade.castShadow = false;
+  head.add(shade, inner, bulb);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: disc(false), color: 0xffc98a, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 }));
+  halo.position.set(0, -0.06, 0.52);
+  halo.scale.setScalar(0.75);
+  g.add(tube, plate, head, halo);
+  return { g, inner: inner.material, bulb: bulb.material, halo: halo.material };
+}
+
+/** Lichtfleck: weich als Hof um die Lampe, mit Rand als unscharfe Laterne in der Ferne. */
+function disc(bokeh: boolean): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  if (g) {
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 62);
+    if (bokeh) {
+      r.addColorStop(0, 'rgba(255,255,255,.5)');
+      r.addColorStop(0.82, 'rgba(255,255,255,.62)');
+      r.addColorStop(0.92, 'rgba(255,255,255,.9)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+    } else {
+      r.addColorStop(0, 'rgba(255,255,255,1)');
+      r.addColorStop(0.12, 'rgba(255,255,255,.42)');
+      r.addColorStop(0.4, 'rgba(255,255,255,.1)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+    }
+    g.fillStyle = r;
+    g.fillRect(0, 0, 128, 128);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+/** Straße dahinter: Dunst am Horizont, Häuserzeile mit einzelnen Fenstern, Laternen als Unschärfe. */
+function addStreet(scene: THREE.Scene, mid: number, length: number, ground: number) {
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(45, 48, 24),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `varying vec3 vD; void main(){ float h = max(vD.y, 0.);
+        vec3 c = mix(vec3(.0125, .0105, .0105), vec3(.0022, .0034, .0055), smoothstep(0., .42, h));
+        c += vec3(.022, .011, .005) * exp(-h * 11.);
+        gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+      }`,
+    }),
+  );
+  sky.position.x = mid;
+  sky.renderOrder = -10;
+  scene.add(sky);
+
+  const rnd = (i: number) => (((Math.sin(i * 127.1 + 3.3) * 43758.5453) % 1) + 1) % 1;
+  const c = document.createElement('canvas');
+  c.width = 2048;
+  c.height = 512;
+  const g = c.getContext('2d');
+  if (g) {
+    g.filter = 'blur(9px)';
+    let x = -20;
+    for (let i = 0; x < 2060; i++) {
+      const bw = 130 + rnd(i) * 170;
+      const bh = 190 + rnd(i + 40) * 250;
+      const v = 15 + rnd(i + 80) * 8;
+      g.fillStyle = `rgba(${v + 4},${v + 2},${v},.88)`;
+      g.fillRect(x, 512 - bh, bw + 2, bh);
+      for (let wy = 512 - bh + 26; wy < 460; wy += 46)
+        for (let wx = x + 18; wx < x + bw - 26; wx += 36) {
+          const k = rnd(wx * 1.7 + wy * 3.1);
+          if (k < 0.84) continue;
+          g.fillStyle = k > 0.95 ? 'rgba(150,185,205,.55)' : `rgba(255,${176 + k * 40},110,${0.35 + (k - 0.8) * 2.4})`;
+          g.fillRect(wx, wy, 15, 24);
+        }
+      x += bw;
+    }
+  }
+  const houses = new THREE.CanvasTexture(c);
+  houses.colorSpace = THREE.SRGBColorSpace;
+  const row = (px: number, pz: number, ry: number, w: number, h: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: houses, transparent: true, fog: false, side: THREE.DoubleSide }));
+    m.position.set(px, ground + h / 2 - 0.05, pz);
+    m.rotation.y = ry;
+    m.renderOrder = -9;
+    scene.add(m);
+  };
+  row(mid + length / 2 + 21, 8, -1.25, 34, 8.5);
+  row(mid - length / 2 - 21, 8, 1.25, 34, 8.5);
+
+  const flare = disc(true);
+  for (let i = 0; i < 34; i++) {
+    const side = i % 2 ? 1 : -1;
+    const far = rnd(i + 200);
+    const warm = rnd(i + 300);
+    const color = warm > 0.86 ? 0xd8412a : warm > 0.7 ? 0x9cc7e6 : warm > 0.62 ? 0x7bdcb5 : 0xffb469;
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: flare, color, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.18 + rnd(i + 500) * 0.4 }));
+    m.position.set(mid + side * (length / 2 + 9 + far * 9), ground + 0.5 + rnd(i + 100) ** 1.6 * 3.1, 1.6 + rnd(i + 400) * 10);
+    m.scale.setScalar(0.28 + rnd(i + 600) * 0.6);
+    scene.add(m);
+  }
+}
+
+const WetGround = {
+  name: 'WetGround',
+  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, tNormal: { value: null } },
+  vertexShader: `uniform mat4 textureMatrix; varying vec4 vUvR; varying vec3 vWp;
+    void main(){ vUvR = textureMatrix * vec4(position, 1.); vWp = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+  fragmentShader: `uniform sampler2D tDiffuse, tNormal; varying vec4 vUvR; varying vec3 vWp;
+    float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+    void main(){
+      vec2 g = vWp.xz;
+      float puddle = smoothstep(.4, .7, n(g * vec2(.9, 1.7)) * .65 + n(g * 3.1) * .35);
+      puddle = mix(puddle, .55, smoothstep(5., 14., distance(cameraPosition, vWp)));
+      vec3 nn = texture2D(tNormal, g * .8).xyz * 2. - 1.;
+      vec2 uv = vUvR.xy / vUvR.w;
+      float amp = mix(.085, .008, puddle);
+      vec3 c = vec3(0.);
+      for (int i = 0; i < 7; i++) { float k = float(i) / 6. - .5; c += texture2D(tDiffuse, uv + nn.xy * amp + vec2(k * .006, k * mix(.09, .014, puddle))).rgb; }
+      c /= 7.;
+      vec3 V = normalize(cameraPosition - vWp);
+      float fr = .1 + .9 * pow(1. - clamp(V.y, 0., 1.), 3.);
+      gl_FragColor = vec4(c * fr * mix(.3, 1., puddle), 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+};
+
+const walk: SceneFactory = (s) => {
+  const { scene, camera, layout, tex, time } = s;
+  const w = layout.w / PX;
+  const h = layout.h / PX;
+  const camY = layout.shift / PX;
+  const small = w < 1.6;
+  const gap = w + (small ? 0.95 : 1.25);
+  const n = s.posters.length;
+  const xs = s.posters.map((_, i) => i * gap);
+  const mid = ((n - 1) * gap) / 2;
+  const d = s.distance;
+  const ground = -h / 2 - 0.5;
+  const top = h / 2 + 1.35;
+
+  scene.background = new THREE.Color(0x0b0b0d);
+  addStreet(scene, mid, gap * n, ground);
+  scene.fog = new THREE.Fog(0x120f0e, 7, 26);
+
+  const wallH = top - ground;
+  const wall = makeWall(gap * n + 26, wallH, tex, 0xb7a39b);
+  wall.mesh.position.set(mid, (top + ground) / 2, 0);
+  scene.add(wall.mesh);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(gap * n + 26, 0.09, 0.3), new THREE.MeshStandardMaterial({ color: 0x5b5952, roughness: 0.9 }));
+  cap.position.set(mid, top + 0.03, -0.05);
+  scene.add(cap);
+
+  // Boden: Asphalt, darüber Nässe, die wirklich spiegelt
+  const floorGeo = new THREE.PlaneGeometry(gap * n + 26, 14);
+  const fuv = floorGeo.getAttribute('uv');
+  for (let i = 0; i < fuv.count; i++) fuv.setXY(i, fuv.getX(i) * (gap * n + 26) * 0.6, fuv.getY(i) * 14 * 0.6);
+  const asphalt = new THREE.MeshStandardMaterial({ color: 0x6a6d70, roughness: 0.75 });
+  const floor = new THREE.Mesh(floorGeo, asphalt);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(mid, ground, 7);
+  floor.receiveShadow = true;
+  scene.add(floor);
+  void s.loadTexture('/3d/plakatwand/ground-color.webp', true).then((t) => { asphalt.map = t; asphalt.needsUpdate = true; });
+  const res = small ? 0.5 : 0.75;
+  const mirror = new Reflector(new THREE.PlaneGeometry(gap * n + 26, 14), {
+    textureWidth: Math.round(layout.vw * res),
+    textureHeight: Math.round(layout.vh * res),
+    shader: WetGround,
+    multisample: 0,
+  });
+  const mm = mirror.material as THREE.ShaderMaterial;
+  mm.transparent = true;
+  mm.blending = THREE.AdditiveBlending;
+  mm.depthWrite = false;
+  mm.toneMapped = false;
+  mirror.visible = false;
+  mirror.rotation.x = -Math.PI / 2;
+  mirror.position.set(mid, ground + 0.004, 7);
+  scene.add(mirror);
+  void s.loadTexture('/3d/plakatwand/ground-normal.webp').then((t) => {
+    asphalt.normalMap = t;
+    asphalt.needsUpdate = true;
+    const slot = mm.uniforms.tNormal;
+    if (slot) slot.value = t;
+    mirror.visible = true;
+  });
+
+  // Reste alter Plakate zwischen den Bahnen
+  for (let i = 0; i < (small ? 12 : 22); i++) {
+    const map = s.scraps[(i * 5) % s.scraps.length];
+    if (!map) continue;
+    const r = (k: number) => (((Math.sin(i * 91.7 + k * 13.1) * 43758.5) % 1) + 1) % 1;
+    const sw = 0.45 + r(1) * 0.5;
+    const old = makeSheet(map, sw, sw * (1 + r(2) * 0.5), tex, { seed: 2 + i * 3.7, torn: 0.44 + r(3) * 0.12, segments: 20, time, crease: 0.9 });
+    const g = new THREE.Group();
+    const cell = Math.floor(i / 2) % (n + 1);
+    g.position.set((cell - 0.5) * gap + (r(4) - 0.5) * 0.9, lerp(-h * 0.45, h * 0.62, r(5)), 0.0003 * i);
+    g.rotation.z = (r(6) - 0.5) * 0.14;
+    for (let c = 0; c < 4; c++) if (r(7 + c) > 0.4) loosenCorner(old, g.position.x, g.position.y, c, 0.07 + r(7 + c) * 0.08, xs.map((x) => ({ x, w, h })));
+    g.add(old.mesh);
+    scene.add(g);
+  }
+
+  const tilts = [-0.008, 0.009, -0.006, 0.007];
+  const lamps = s.posters.map((map, i) => {
+    const x = xs[i] ?? 0;
+    const sheet = makeSheet(map, w, h, tex, { seed: 4.1 + i * 6.3, paper: i % 2 ? 'b' : 'a', segments: small ? 80 : 120, time, crease: 0.4, relief: 0.34 });
+    const g = new THREE.Group();
+    g.position.set(x, 0, 0.004);
+    g.add(sheet.shadow, sheet.mesh);
+    scene.add(g);
+    const lamp = makeLamp();
+    lamp.g.position.set(x, h / 2 + 0.16, 0);
+    scene.add(lamp.g);
+    const light = new THREE.SpotLight(0xffe7cb, 0, 0, 0.7, 1, 0);
+    light.position.set(x - w * 0.22, h / 2 + 1.0, 1.75);
+    light.target.position.set(x, -h * 0.12, 0);
+    light.angle = Math.min(1.1, Math.atan((Math.max(w, h) * 0.66) / 2) + 0.2);
+    light.castShadow = true;
+    light.shadow.mapSize.setScalar(1024);
+    light.shadow.camera.near = 0.4;
+    light.shadow.camera.far = 6;
+    light.shadow.bias = -0.002;
+    light.shadow.normalBias = 0.014;
+    light.shadow.radius = 3;
+    scene.add(light, light.target);
+    return { sheet, lamp, light };
+  });
+
+  scene.add(new THREE.HemisphereLight(0x7f9fc4, 0x1a1512, 0.42));
+  const moon = new THREE.DirectionalLight(0xa9b6c4, 0.26);
+  moon.position.set(-4, 5, 5);
+  scene.add(moon);
+  scene.environmentIntensity = 0.28;
+
+  const pos = new THREE.Vector3();
+  const look = new THREE.Vector3();
+  const from = new THREE.Vector3();
+  const aim = new THREE.Vector3();
+  // Die zwei Blicke in die Straße: nach vorn und zurück.
+  const startPos = new THREE.Vector3(-w * 0.5 - (small ? 1.75 : 1.5), camY - 0.12, small ? 2.3 : 2.1);
+  const startLook = new THREE.Vector3(small ? gap * 0.38 : gap * 1.5, -0.12, 0);
+  const endPos = new THREE.Vector3(xs[n - 1]! + w * 0.5 + (small ? 1.5 : 1.3), camY - 0.05, small ? 2.9 : 3.3);
+  const endLook = new THREE.Vector3(gap * (n - 2.4), -0.14, 0);
+
+  // Vorhang: deckt alles außer dem gelesenen Plakat mit der Seitenfarbe ab.
+  // Davor liegt das Plakat als reiner Druck. Zusammen sieht das aus wie eine
+  // normale, flache Webseite, bis das Licht angeht.
+  const veil = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: { uA: { value: 1 } },
+      vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: 'uniform float uA; void main(){ gl_FragColor = vec4(vec3(11. / 255.), uA); }',
+    }),
+  );
+  veil.frustumCulled = false;
+  veil.renderOrder = 10;
+  scene.add(veil);
+  const veilA = (veil.material as THREE.ShaderMaterial).uniforms.uA!;
+  [0, n - 1].forEach((i) => {
+    const mesh = lamps[i]!.sheet.mesh;
+    mesh.renderOrder = 20;
+    (mesh.material as THREE.Material).transparent = true;
+  });
+
+  // Scrollplan: flach lesen, Licht an, Straße. Am Ende dasselbe rückwärts.
+  const legs = [
+    { kind: 'read', at: 0, len: 1.15 },
+    { kind: 'street', at: 0, len: 2.4 },
+    { kind: 'read', at: 1, len: 0.75 },
+    { kind: 'walk', at: 1, len: 1.15 },
+    { kind: 'read', at: 2, len: 0.75 },
+    { kind: 'street', at: 2, len: 2.4 },
+    { kind: 'read', at: 3, len: 1.25 },
+  ] as const;
+  const total = legs.reduce((sum, l) => sum + l.len, 0);
+  const LIGHT_ON = 0.8;
+  const LIGHT_OFF = total - 0.8;
+  const STREET = 1.15;
+
+  let flat = 1;
+  let before = 0;
+  const read = (i: number, p: THREE.Vector3, l: THREE.Vector3) => {
+    p.set(xs[i]!, camY, d);
+    l.set(xs[i]!, camY, 0);
+  };
+
+  return {
+    update(progress, now, pointer) {
+      const t = progress * total;
+      let rest = t;
+      let k = 0;
+      while (k < legs.length - 1 && rest > legs[k]!.len) rest -= legs[k++]!.len;
+      const leg = legs[k]!;
+      const q = span(rest, 0, leg.len);
+      let motion = 0;
+      let at: number = leg.at;
+      read(leg.at, pos, look);
+      if (leg.kind === 'walk') {
+        const e = smooth(q);
+        const arc = Math.sin(e * Math.PI);
+        at = leg.at + e;
+        pos.set(lerp(xs[leg.at]!, xs[leg.at + 1]!, e), camY - 0.1 * arc, d * (1 - 0.36 * arc));
+        look.set(lerp(xs[leg.at]!, xs[leg.at + 1]!, smooth(Math.min(1, q * 1.45))), camY - 0.08 * arc, 0);
+        motion = arc;
+      } else if (leg.kind === 'street') {
+        // Die Kamera schwingt von der Wand weg, die Straße öffnet sich, dann zum nächsten Plakat.
+        const first = leg.at === 0;
+        const outP = first ? startPos : endPos;
+        const outL = first ? startLook : endLook;
+        if (q < 0.5) {
+          const e = smooth(span(q, 0, 0.45));
+          pos.lerp(outP, e);
+          look.lerp(outL, e);
+          motion = e;
+        } else {
+          const e = smooth(span(q, 0.55, 1));
+          read(leg.at + 1, from, aim);
+          pos.lerpVectors(outP, from, e);
+          look.lerpVectors(outL, aim, e);
+          motion = 1 - e;
+        }
+        at = leg.at + smooth(q);
+      }
+
+      // Der Lichtschalter läuft in Zeit, nicht am Scrollrad: Er überrascht.
+      const dt = Math.min(0.1, Math.max(0, now - before));
+      before = now;
+      const wantFlat = t < LIGHT_ON || t > LIGHT_OFF ? 1 : 0;
+      const jump = wantFlat === 0 && (t > STREET || t < 0) && t < LIGHT_OFF - 0.45;
+      flat = jump ? 0 : flat + (wantFlat - flat) * (1 - Math.exp(-dt * (wantFlat ? 6 : 9)));
+      if (Math.abs(flat - wantFlat) < 0.004) flat = wantFlat;
+      veilA.value = flat;
+      veil.visible = flat > 0;
+
+      const step = motion * 0.012;
+      const lean = 1 - flat;
+      camera.position.set(pos.x + pointer.x * 0.12 * lean, pos.y + Math.sin(at * gap * 7) * step + pointer.y * 0.07 * lean, pos.z);
+      camera.lookAt(look);
+
+      const front = t < total / 2 ? 0 : n - 1;
+      lamps.forEach((l, i) => {
+        // Beim ersten Blick in die Straße geht eine Lampe nach der anderen an.
+        const on = i === 0 ? 1 : smooth(span(t, STREET + 0.62 + i * 0.16, STREET + 0.72 + i * 0.16));
+        const breathe = 1 + Math.sin(now * 9 + i * 4) * 0.004;
+        l.light.intensity = 4.6 * on * breathe;
+        l.lamp.bulb.emissiveIntensity = 7 * on;
+        l.lamp.halo.opacity = 0.5 * on;
+        l.lamp.inner.emissiveIntensity = 0.75 * on;
+        const f = i === front ? flat : 0;
+        l.sheet.u.uFlat.value = f;
+        (l.sheet.mesh.parent as THREE.Group).rotation.z = (tilts[i] ?? 0) * (1 - f);
+        const breeze = 0.03 * Math.sin(now * 0.8 + i);
+        l.sheet.u.uCorner.value
+          .set(i === 2 ? 0.16 : 0, i === 1 ? 0.2 + breeze : 0, i === 1 ? 0.12 : 0, i % 2 === 0 ? 0.2 + breeze : 0)
+          .multiplyScalar(1 - f);
+      });
+    },
+  };
+};
+export default walk;

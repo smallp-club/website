@@ -3,7 +3,9 @@
  * Beitritt erlaubt (Säule 8: 48 Stunden vorher per Mail).
  */
 
-import { Chapter, JoinBlock, Page, PageHead } from '@/components/v2/Page';
+import { Beitritt } from '@/components/v2/Beitritt';
+import { Chapter, Page, PageHead, Pair } from '@/components/v2/Page';
+import { KarteFilm } from '@/components/v2/Karte';
 import { Snapshot } from '@/components/v2/Snapshot';
 import { pageMetadata } from '@/lib/seo';
 
@@ -19,43 +21,49 @@ export default function ShopPage() {
   return (
     <Page>
       <PageHead
+        place="holz"
+        poster="act"
         eyebrow="shop"
         title="trag die haltung."
-        lead="sticker und kleidung mit dem kleinen p. der shop ist noch zu."
+        lead="sticker und kleidung für alle, die beim längenvergleich nicht mehr mitmachen. der shop ist noch zu."
         aside={
-          <Snapshot src="/imagery/plakat/sticker-werkbank.webp" ratio="4/5" tilt={-1.8} alt="eine hand zieht den ersten sticker von einem bogen, auf einer werkbank voller schrauben und farbreste." />
+          <Snapshot
+            src="/imagery/plakat/sticker-werkbank.webp"
+            ratio="4/5"
+            tilt={-1.8}
+            alt="eine hand zieht den ersten sticker von einem bogen, auf einer werkbank voller schrauben und farbreste."
+          />
         }
       />
 
-      <Chapter nr="01" eyebrow="was kommt" title="sticker zuerst, dann kleidung.">
-        <p>
-          mit einem sticker hat small p club angefangen. er kommt als erstes in den shop, die
-          kleidung danach.
-        </p>
-        <p>
-          gedruckt wird erst, wenn du bestellst, verschickt direkt von der druckerei. ein lager
-          haben wir nicht, reste auch nicht.
-        </p>
-      </Chapter>
+      <Pair>
+        <Chapter title="erst sticker, dann kleidung. so ist der plan.">
+          <p>
+            mit einem sticker hat small p club angefangen. mit dem wollen wir auch im shop anfangen.
+          </p>
+          <p>
+            gedruckt werden soll erst, wenn du bestellst, und die druckerei verschickt direkt. so
+            bleibt nichts übrig.
+          </p>
+        </Chapter>
+        <Chapter title="wann, wissen wir noch nicht.">
+          <p>sobald der shop offen ist, siehst du es hier.</p>
+        </Chapter>
+      </Pair>
 
-      <Chapter nr="02" eyebrow="wann" title="wenn es fertig ist.">
-        <p>ein datum nennen wir erst, wenn es feststeht.</p>
-        <p>mit-glieder bekommen 48 stunden vorher eine mail. danach ist der shop für alle offen.</p>
-      </Chapter>
-
-      <JoinBlock
-        nr="03"
-        title="wenn der shop aufmacht, schreiben wir dir."
-        lead="eine mail, zwei tage vorher. sonst nichts."
-        turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-      />
-
-      <Chapter nr="04" eyebrow="die karte" title="die karte gibt es schon.">
+      <Chapter
+        title="die karte gibt es schon."
+        aside={
+          <KarteFilm alt="eine mit-glied-karte im hochformat. auf dem plakat steht „mit-glied. auch ohne-glied.“, darauf kleben der clubname schiefer-schwengel und „seit 24. juni 2026“, oben steht @smallpclub." />
+        }
+      >
         <p>
-          jedes mit-glied kann seine mit-glied-karte herunterladen, a6 quer, zum ausdrucken. bis
+          jedes mit-glied hat seine eigene karte: als bild, als video und in a6 zum ausdrucken. bis
           der shop öffnet, ist sie das einzige, was man in der hand halten kann.
         </p>
       </Chapter>
+
+      <Beitritt lead="dabei sein geht auch ohne sticker. heute schon, und es kostet nichts." />
     </Page>
   );
 }

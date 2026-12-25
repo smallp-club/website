@@ -44,7 +44,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         n: 15521,
         doi: '10.1111/bju.13010',
         shows:
-          'die weltweite referenz: im schnitt 13,12 cm erigiert, rechnerisch liegen 95 % aller männer zwischen rund 9,9 und 16,4 cm. nur von fachpersonal gemessene werte, keine selbstangaben.',
+          'im schnitt 13,12 cm erigiert, gemessen von fachpersonal. neuere auswertungen kommen auf 13,8 bis 13,9 cm. rechnerisch liegen 95 von 100 männern in einem bereich, der über sechs zentimeter breit ist.',
         limit: 'die erigierte länge beruht auf 692 männern, nicht auf allen 15.521. sie beschreibt maße, nicht zufriedenheit oder sex.',
       },
       {
@@ -54,7 +54,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         n: 36883,
         doi: '10.5152/tud.2025.24038',
         shows:
-          '33 studien zusammengefasst, im schnitt 13,84 cm erigiert. bei der erigierten länge kein belastbarer unterschied zwischen den weltregionen, innerhalb jeder region viel streuung.',
+          '33 studien zusammengefasst, im schnitt 13,84 cm erigiert. bei der erigierten länge kein belastbarer unterschied zwischen den weltregionen. eine auswertung von 2023 fand welche.',
         limit: 'der erigierte wert beruht auf 5.669 messungen. verglichen werden who-regionen, keine einzelnen länder.',
       },
       {
@@ -64,7 +64,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         n: 104,
         doi: '10.1046/j.1464-410x.2002.02974.x',
         shows: 'zwischen schuhgröße und penislänge gibt es keinen statistisch belastbaren zusammenhang.',
-        limit: 'kleine stichprobe, aber das ergebnis deckt sich mit der späteren forschung.',
+        limit: 'kleine stichprobe. eine neuere studie mit 1.160 männern kam bei der länge zum selben ergebnis, beim umfang fand sie einen schwachen zusammenhang.',
       },
       {
         author: 'Reece et al.',
@@ -72,8 +72,8 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2007,
         n: 178,
         doi: '10.1136/sti.2007.026484',
-        shows: 'kondome passen in alle richtungen nicht: 21 % finden sie zu eng, 10 % zu locker, 18 % zu kurz, 7 % zu lang.',
-        limit: 'kleine stichprobe aus atlanta. die größere folgestudie (2009, n=1.661) bestätigt das bild nur qualitativ.',
+        shows: 'den meisten passten kondome im allgemeinen. 21 % fanden sie zu eng, 18 % zu kurz, 10 % zu locker, 7 % zu lang.',
+        limit: 'befragt wurden 178 schwarze männer in atlanta, die sex mit männern haben. für andere männer können die zahlen anders aussehen.',
       },
       {
         author: 'Reece, Herbenick & Dodge',
@@ -81,7 +81,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2009,
         n: 1661,
         doi: '10.1136/sti.2008.033050',
-        shows: 'männer aus allen us-bundesstaaten: probleme mit der passform gibt es in alle richtungen.',
+        shows: 'männer aus allen us-bundesstaaten: probleme mit der passform gibt es in alle richtungen, und viele hatten gar keine.',
         limit: 'gefragt wurde nach dem gefühl beim tragen, gemessen haben die männer selbst.',
       },
     ],
@@ -97,7 +97,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         n: 52031,
         doi: '10.1037/1524-9220.7.3.129',
         shows:
-          '85 % der partnerinnen sind mit der penisgröße ihres partners zufrieden, aber nur 55 % der männer mit ihrer eigenen. die lücke sitzt im kopf.',
+          '85 % der frauen waren mit der penisgröße ihres partners zufrieden, von den männern 55 % mit ihrer eigenen.',
         limit: 'online-befragung mit selbstauskunft, also keine repräsentative stichprobe.',
       },
       {
@@ -115,7 +115,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2015,
         n: 90,
         shows:
-          '21 von 57 männern mit sorge um ihre größe hatten versucht, ihren penis zu vergrößern. von viel erfolg berichteten sie bei keiner methode.',
+          '21 von 57 männern mit sorge um ihre größe hatten versucht, an größe oder form etwas zu ändern. der erfolg war nach eigener aussage gering.',
         limit: 'kleine stichprobe mit selbstauskunft, kein test einzelner methoden.',
       },
       {
@@ -123,7 +123,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         publication: 'The Aging Male',
         year: 2024,
         n: 75,
-        shows: 'unzufriedenheit mit der eigenen größe geht mit mehr depression und angst einher.',
+        shows: 'bei 75 patienten einer männerklinik ging ein schlechtes bild vom eigenen genital mit mehr depression und angst einher.',
         limit: 'kleine stichprobe, und ein zusammenhang ist noch keine ursache.',
       },
       {
@@ -132,7 +132,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2017,
         n: 66,
         doi: '10.1177/1557988317723406',
-        shows: 'wurde der körper von männern vor anderen bewertet, waren körperscham und das stresshormon cortisol danach höher als in der vergleichsgruppe.',
+        shows: 'wurde der körper von männern bewertet, stiegen körperscham und das stresshormon cortisol stärker als in der vergleichsgruppe. in einer zweiten studie war das nach 30 minuten ruhe wieder weg.',
         limit: 'laborsituation, nur studenten. es geht um den körper allgemein, nicht um penisgröße.',
       },
       {
@@ -141,7 +141,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2003,
         doi: '10.1016/S0092-6566(02)00534-2',
         shows:
-          'humor auf eigene kosten („self-defeating humor“) hängt mit niedrigerem selbstwert, mehr depression und mehr angst zusammen. der witz zuerst kann ein schutzschild sein.',
+          'wer oft witze auf eigene kosten macht („self-defeating humor“), hat im schnitt weniger selbstwert und ist öfter niedergeschlagen. dass der witz ein schutzschild sein kann, ist unsere lesart.',
         limit: 'ein fragebogen zu humorstilen allgemein, nicht speziell zum körper.',
       },
     ],
@@ -155,7 +155,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         publication: 'International Journal of Impotence Research',
         year: 2023,
         doi: '10.1038/s41443-022-00636-7',
-        shows: 'die literatur liefert keinen robusten beleg, dass größe die sexuelle zufriedenheit der partner bestimmt.',
+        shows: 'die studien zu größe und zufriedenheit der partner sind zu klein und zu lückenhaft, um etwas sicher zu sagen, in keine richtung.',
         limit: 'eine kurze übersicht, keine metaanalyse. sie sagt selbst, dass die studienlage schwach ist.',
       },
       {
@@ -165,7 +165,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         n: 38747,
         doi: '10.1080/00224499.2015.1137854',
         shows: 'wer mit dem sex zufrieden ist, redet darüber, schafft stimmung und probiert abwechslung.',
-        limit: 'befragung von paaren in den usa, zeigt zusammenhänge, keine ursachen.',
+        limit: 'online-umfrage in den usa unter menschen, die seit mindestens drei jahren zusammen sind. zeigt zusammenhänge, keine ursachen.',
       },
       {
         author: 'Skoda & Pedersen',
@@ -173,8 +173,8 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         year: 2019,
         doi: '10.1177/2158244019857341',
         shows:
-          'nach dem betrachten von porno-bildern war das körper- und genital-selbstwertgefühl von männern messbar niedriger. eine der wenigen experimentellen studien dazu.',
-        limit: 'kurzzeiteffekt im experiment, langfristige folgen misst sie nicht.',
+          'nach dem betrachten von porno-bildern war das körper- und genital-selbstwertgefühl von männern messbar niedriger. ein zweites experiment aus demselben jahr, mit einem video und anderen teilnehmern, fand keinen effekt.',
+        limit: 'kurzzeiteffekt im experiment. eine niederländische studie über längere zeit fand mehr unzufriedenheit mit dem körper, aber nicht mit der penisgröße.',
       },
       {
         author: 'Sharp & Oates',
@@ -183,7 +183,7 @@ export const KELLER_GROUPS: readonly KellerGroup[] = [
         n: 6,
         doi: '10.1093/asj/sjz154',
         shows:
-          'keiner der sechs befragten männer hatte je einen direkten negativen kommentar zu seiner größe bekommen. dass darüber gespottet wird, kannten sie aus witzen in den medien.',
+          'keiner der sechs befragten männer hatte je einen direkten negativen kommentar zu seiner größe bekommen. den spott kannten sie aus den medien. in einer größeren studie war das anders: dort berichteten männer mit dieser sorge öfter von hänseleien.',
         limit: 'sechs interviews, alle mit männern, die schon eine vergrößerung hatten.',
       },
     ],

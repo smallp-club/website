@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import styles from './Footer.module.css';
 import { PaperSkin } from '../PaperSkin';
+import { Aushang } from '../Papier';
 
 export interface FooterProps {
   /** Aktuelle Memberzahl, kommt gecacht aus Supabase. */
@@ -12,8 +13,8 @@ const ROOMS = [
   { href: '/club', label: 'club' },
   { href: '/mythen', label: 'mythen' },
   { href: '/magazin', label: 'magazin' },
-  { href: '/partner', label: 'partner' },
   { href: '/stimmen', label: 'stimmen' },
+  { href: '/partner', label: 'für organisationen' },
 ] as const;
 
 const SMALL_PRINT = [
@@ -28,70 +29,102 @@ function memberLine(count: number): string {
   return `${count.toLocaleString('de-DE')} ${noun}. auch ohne-glied.`;
 }
 
-function PrintContent({ memberCount }: FooterProps) {
+function Kopf({ memberCount }: FooterProps) {
   return (
-    <>
-      <div className={styles.printHead}>
-        <p className={styles.members}>{memberLine(memberCount)}</p>
-        <Image
-          src="/brand/smallpclub-mark-turquoise.svg"
-          alt=""
-          width={44}
-          height={46}
-          className={styles.mark}
-        />
-      </div>
-
-      <p className={styles.tagline}>
-        <span>no measure,</span>
-        <span>no pressure.</span>
-      </p>
-
-      <div className={styles.printFoot}>
-        <p className={styles.manifesto}>ja, wir reden hier über penisse.</p>
-        <p className={styles.signoff}>wir sind ein club. ohne uns zu messen.</p>
-      </div>
-    </>
+    <div className={styles.printHead}>
+      <p className={styles.members}>{memberLine(memberCount)}</p>
+      <Image
+        src="/brand/smallpclub-mark-turquoise.svg"
+        alt=""
+        loading="eager"
+        width={44}
+        height={46}
+        className={styles.mark}
+      />
+    </div>
   );
 }
 
+function Tagline() {
+  return (
+    <p className={styles.tagline}>
+      <span>no measure,</span>
+      <span>no pressure.</span>
+    </p>
+  );
+}
+
+function Fuss() {
+  return (
+    <div className={styles.printFoot} data-line="">
+      <p className={styles.manifesto}>ja, wir reden hier über penisse.</p>
+      <p className={styles.signoff}>wir sind ein club. ohne uns zu messen.</p>
+    </div>
+  );
+}
+
+/** Startwerte der Bögen, damit jeder anders knittert. */
+const BAHNEN = [2, 13, 24] as const;
+
 /**
- * Footer V2 „Großplakat“. Server-Komponente, kein JS im Browser.
+ * Footer V2 „Großplakat“. Server-Komponente.
  *
- * Jede Seite beginnt an der Nachtwand, also endet sie auch dort: ein letztes
- * Großplakat aus drei geklebten Bahnen, die Tagline läuft über die Nähte.
- * Darunter auf der Wand die Räume, das Verb-Pärchen und der Druckvermerk mit
- * dem Kleingedruckten, wie unten auf jedem echten Plakat.
+ * Jede Seite endet an derselben Plakatwand: ein letztes Großplakat, in drei
+ * Bahnen abgerollt, die Tagline läuft über die Stöße. Geklebt ist es von Hand,
+ * jede Bahn sitzt ein paar Millimeter anders. Am Handy hängen die drei Bögen
+ * untereinander, dort liegen die Stöße zwischen den Zeilen. Darunter auf dem Beton
+ * die Räume, das Verb-Pärchen und der Druckvermerk mit dem Kleingedruckten, wie
+ * unten auf jedem echten Plakat. Das Papier ist 3D (`Aushang`) und lädt erst,
+ * wenn der Fuß näher kommt.
  * Die Bildmarke steht hier als Druck auf dem Plakat (einziger erlaubter Ort).
  */
 export function Footer({ memberCount }: FooterProps) {
   return (
     <footer className={styles.footer}>
       <h2 className="sr-only">fußzeile</h2>
-      <span className={styles.relief} aria-hidden="true" />
 
-      <div className={styles.billboard}>
-        {/* Der echte Text, unsichtbar, gibt Größe und Inhalt für Screenreader vor */}
-        <div className={`${styles.print} ${styles.printSource}`}>
-          <PrintContent memberCount={memberCount} />
-        </div>
-
-        {/* Drei Bahnen, jede mit ihrem Teil des Drucks, leicht schief und
-            versetzt geklebt. Deshalb läuft die Schrift an den Stößen nicht
-            ganz glatt durch, wie bei einer echten Plakatwand. */}
-        {[0, 1, 2].map((i) => (
-          <div key={i} className={styles.panel} aria-hidden="true" data-poster="">
-            <div className={styles.paste}>
-              <span className={styles.paper} />
-              <div className={styles.print}>
-                <PrintContent memberCount={memberCount} />
+      <Aushang className={styles.billboard} art="abrollen" dicht shade={0.75}>
+        <div className={styles.breit}>
+          {BAHNEN.map((saat, i) => (
+            <div
+              key={saat}
+              className={styles.bahn}
+              data-poster=""
+              data-papier-ersatz=""
+              data-saat={saat}
+              // Jede Bahn trägt denselben Druck und zeigt ihren Teil. Vorgelesen wird er einmal.
+              aria-hidden={i > 0 || undefined}
+            >
+              <div className={styles.schnitt}>
+                <div className={styles.print}>
+                  <Kopf memberCount={memberCount} />
+                  <Tagline />
+                  <Fuss />
+                </div>
               </div>
-              <PaperSkin variant={i === 1 ? "b" : "a"} />
-              <span className={styles.wear} />
+              <PaperSkin seed={saat} />
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+        <div className={styles.hoch}>
+          {[
+            <Kopf key="kopf" memberCount={memberCount} />,
+            <Tagline key="tagline" />,
+            <Fuss key="fuss" />,
+          ].map((teil, i) => (
+            <div
+              key={BAHNEN[i]}
+              className={styles.bahn}
+              data-poster=""
+              data-papier-ersatz=""
+              data-saat={BAHNEN[i]}
+            >
+              <div className={styles.print}>{teil}</div>
+              <PaperSkin seed={BAHNEN[i]!} />
+            </div>
+          ))}
+        </div>
+      </Aushang>
 
       <div className={styles.below}>
         <nav aria-label="räume">

@@ -53,9 +53,9 @@ export default async function ErfahrungNeuPage({
       <MemberPage>
         <PageHead
           eyebrow="neuer bericht"
-          size="compact"
+          size="klein"
           title="dein text. ein satzanfang, der rest bist du."
-          lead="zwischen 80 und 1500 zeichen. dein ausgedachter name steht darunter, das alter ist freiwillig. kethe liest jeden text."
+          lead="zwischen 80 und 1500 zeichen. dein clubname steht darunter, das alter ist freiwillig. kethe liest jeden text. wenn er erscheint, kann ihn jeder lesen, und er bleibt stehen, auch wenn du dein konto löschst."
         />
         <StoryForm pseudonym={profile.pseudonym} initialPrompt={initialPrompt} />
       </MemberPage>
@@ -72,7 +72,7 @@ function CooldownNotice({ session, allowedAt }: { session: MemberSession; allowe
       <MemberPage>
         <PageHead
           eyebrow="noch nicht"
-          size="compact"
+          size="klein"
           title="kurz raum, anzukommen."
           lead={
             <>

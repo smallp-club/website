@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import { Tape } from '@/components/v2/Tape';
 import styles from "./MythOverlay.module.css";
 
 /**
@@ -68,9 +69,10 @@ export function MythOverlay({
             <span className={styles.mark} aria-hidden="true" />
           </button>
         </div>
-        <span className={styles.tape} aria-hidden="true" />
         <div className={styles.body}>{children}</div>
       </div>
+      {/* Außerhalb des Blatts, weil das Blatt scrollt: Der Streifen hält es oben an der Wand. */}
+      <Tape seed="overlay" className={styles.tape} />
     </dialog>
   );
 }

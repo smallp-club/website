@@ -37,7 +37,10 @@ function isMemberAppRoute(pathname: string | null): boolean {
     return false;
   }
   // Alles andere unter /mit-glied/* nutzt MemberShell → SiteNav weg.
+  // Die Vorschau zeigt denselben Bereich mit Musterdaten.
   return (
-    pathname.startsWith('/mit-glied/') || pathname.startsWith('/en/member/')
+    pathname.startsWith('/mit-glied/') ||
+    pathname.startsWith('/en/member/') ||
+    pathname === '/preview/mitglied'
   );
 }

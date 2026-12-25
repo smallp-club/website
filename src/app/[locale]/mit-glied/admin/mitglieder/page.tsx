@@ -74,8 +74,7 @@ export default async function AdminMembersPage() {
           eyebrow="mit-glieder"
           title="wer dabei ist."
           lead="pseudonym, beitritt, berichte. keine mail-adressen, kein „zuletzt aktiv“. mehr brauchst du hier nicht."
-          size="compact"
-          wall="night"
+          size="klein"
         />
 
         <div className={anton.variable}>

@@ -9,8 +9,9 @@
  * Sonst fragt die Seite „ja, das war ich" ab. Der Knopf bleibt immer als Rückfall.
  */
 
-import { Page, PageHead, pageStyles } from '@/components/v2/Page';
+import { Page, PageHead } from '@/components/v2/Page';
 import { Button } from '@/components/primitives/Button';
+import { LinkButton } from '@/components/primitives/LinkButton';
 import { cookies } from 'next/headers';
 import { LOGIN_PENDING_COOKIE } from '@/lib/members/login-pending';
 import { AutoSubmitForm } from './AutoSubmitForm';
@@ -32,32 +33,40 @@ export default async function EinloggenPage({ searchParams }: PageProps) {
   // Hat dieser Browser den Link angefordert? Nur dann automatisch einlösen.
   const requestedHere = (await cookies()).has(LOGIN_PENDING_COOKIE);
 
-  const title = !valid ? 'der link ist unvollständig.' : requestedHere ? 'du kommst rein.' : 'nur ein klick.';
+  const title = !valid
+    ? 'der link ist unvoll\u00adständig.'
+    : requestedHere
+      ? 'du kommst rein.'
+      : 'nur ein klick.';
   const lead = !valid
-    ? 'fordere einfach einen neuen an, das dauert eine minute.'
+    ? 'fordere einfach einen neuen an.'
     : requestedHere
       ? 'einen moment. falls nichts passiert, drück den knopf.'
       : 'hast du diesen link gerade selbst angefordert? dann drück den knopf. wenn nicht, schließ die seite einfach.';
 
   return (
     <Page>
-      <PageHead eyebrow="einloggen" title={title} size="compact" lead={lead}>
-        {valid ? (
-          <AutoSubmitForm auto={requestedHere} className={styles.actions}>
-            <input type="hidden" name="token_hash" value={tokenHash} />
-            <input type="hidden" name="type" value={type} />
-            <Button type="submit" variant="accent">
-              {requestedHere ? 'jetzt einloggen' : 'ja, das war ich'}
-            </Button>
-          </AutoSubmitForm>
-        ) : (
-          <p>
-            <a href="/mit-glied" className={pageStyles.link}>
-              neuen link anfordern
-            </a>
-          </p>
-        )}
-      </PageHead>
+      <PageHead
+        eyebrow="einloggen"
+        title={title}
+        place="klingel"
+        lead={lead}
+        action={
+          valid ? (
+            <AutoSubmitForm auto={requestedHere} className={styles.actions}>
+              <input type="hidden" name="token_hash" value={tokenHash} />
+              <input type="hidden" name="type" value={type} />
+              <Button type="submit" variant="accent">
+                {requestedHere ? 'jetzt einloggen' : 'ja, das war ich'}
+              </Button>
+            </AutoSubmitForm>
+          ) : (
+            <LinkButton href="/mit-glied" variant="accent">
+              neuen link holen
+            </LinkButton>
+          )
+        }
+      />
     </Page>
   );
 }

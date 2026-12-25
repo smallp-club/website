@@ -1,0 +1,199 @@
+/* 404. Dieselbe Putzwand wie beim Beitritt, ein Plakat, davor das Maßband. */
+
+.root {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin-top: -56px;
+  background: var(--v2-paper) url('/imagery/plakat/putz.webp') 0 0 / 570px;
+  color: var(--spc-black);
+}
+
+.inner {
+  max-width: var(--v2-max);
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(3.5rem + var(--v2-raum-2)) var(--v2-rand) var(--v2-raum-3);
+  display: grid;
+  align-content: center;
+  align-items: center;
+  gap: var(--v2-raum-2);
+}
+
+@media (min-width: 60rem) {
+  .inner {
+    grid-template-columns: var(--v2-spalten);
+  }
+}
+
+.poster {
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
+  position: relative;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  background-color: var(--v2-poster-paper);
+  box-shadow: var(--v2-shadow-glued);
+  transform: rotate(-0.8deg);
+  container-type: inline-size;
+}
+
+.glyphs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  height: 44cqi;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 50cqi;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: clamp(1.25rem, 2.6vw, 2rem) 0 0;
+  padding-top: 0.625rem;
+  max-width: none;
+  border-top: 1.5px solid currentColor;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+/* Liegt auf dem Papier, nicht im Papier */
+.housing {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: calc(clamp(1.25rem, 3vw, 2.25rem) + 22cqi);
+  width: 35cqi;
+  aspect-ratio: 1;
+  margin: -17.5cqi 0 0 -17.5cqi;
+  filter: drop-shadow(1px 2px 2px rgb(20 20 16 / 0.22))
+    drop-shadow(8px 14px 16px rgb(20 20 16 / 0.24));
+}
+
+.housing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.coil {
+  fill: #f3eee0;
+  stroke: #cfc8b6;
+  stroke-width: 0.7;
+}
+
+.caseText {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 5.4px;
+  fill: #0f3334;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--v2-titel-2);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.voice {
+  margin: var(--v2-raum-1) 0 0;
+  /* zwei Zeilen, damit die Knöpfe beim Ziehen nicht springen */
+  min-height: 3em;
+  max-width: 28ch;
+  font-size: var(--v2-lead);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: var(--v2-raum-1);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tape {
+  filter: drop-shadow(3px 6px 5px rgb(20 20 16 / 0.22));
+}
+
+.print {
+  fill: var(--spc-black);
+}
+
+.print text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  dominant-baseline: central;
+}
+
+.printHer,
+.tape[data-flip='true'] .printHin {
+  display: none;
+}
+
+.tape[data-flip='true'] .printHer {
+  display: inline;
+}
+
+.tab {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  width: 5rem;
+  height: 5rem;
+  margin: -2.5rem 0 0 -2.5rem;
+  border-radius: 50%;
+  transform: translate(var(--hook-x, -200px), var(--hook-y, -200px));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.root[data-dragging] .tab {
+  cursor: grabbing;
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--v2-deep);
+  outline-offset: -8px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .root {
+    margin-top: 0;
+  }
+
+  .inner {
+    align-content: start;
+    padding-top: 5.5rem;
+  }
+}

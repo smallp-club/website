@@ -36,9 +36,9 @@ export const VALID_PROMPT_KEYS: ReadonlySet<PromptKey> = new Set(
 /** Alter-Optionen. Optional — User darf auch keine Angabe machen. */
 export const AGE_OPTIONS: ReadonlyArray<{ key: AgeRange; label: string }> = [
   { key: 'unter_20', label: 'unter 20' },
-  { key: '20_29', label: '20–29' },
-  { key: '30_39', label: '30–39' },
-  { key: '40_49', label: '40–49' },
+  { key: '20_29', label: '20 bis 29' },
+  { key: '30_39', label: '30 bis 39' },
+  { key: '40_49', label: '40 bis 49' },
   { key: '50_plus', label: '50+' },
 ];
 

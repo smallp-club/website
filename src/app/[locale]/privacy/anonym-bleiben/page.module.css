@@ -1,10 +1,5 @@
 /* Lokale Ergänzungen zum V2-Kapitel. */
 
-.intro {
-  font-size: var(--v2-lead);
-  line-height: 1.55;
-}
-
 .buttonRow {
   margin: 1.5rem 0;
 }

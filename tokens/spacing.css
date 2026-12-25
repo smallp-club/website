@@ -53,7 +53,9 @@
   --shadow-sm: 0 2px 8px rgba(10, 10, 10, 0.05);
   --shadow-md: 0 8px 24px rgba(10, 10, 10, 0.06);
   --shadow-lg: 0 18px 48px rgba(10, 10, 10, 0.08);
-  --shadow-focus: 0 0 0 3px rgba(29, 85, 86, 0.35);
+  /* Hell, dunkel, hell: Der Ring ist auf Papier genauso zu sehen wie auf der Ziegelwand. */
+  --shadow-focus:
+    0 0 0 2px var(--v2-paper), 0 0 0 4px var(--v2-deep), 0 0 0 6px var(--v2-paper);
 
   /* ---- Motion — calm, no bounce. Ease, fade, gentle. ---- */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);  /* @kind other */

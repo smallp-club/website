@@ -16,6 +16,7 @@
 }
 
 .link {
+  padding-block: 0.35rem;
   color: var(--spc-slate);
   text-decoration: underline;
   text-decoration-thickness: 1px;

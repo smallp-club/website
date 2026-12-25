@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { loosenCorner, makeSheet, makeWall } from './materials';
 import { drawClaim } from './poster-canvas';
-import { FOV, PX, lerp, smooth, span, type SceneFactory } from './stage';
+import { FIRST_READ, LIGHT_OFF, LIGHT_ON, TOTAL, locate } from './plan';
+import { PX, lerp, smooth, span, type SceneFactory } from './stage';
 
 /** Lichtfleck: weich als Hof um die Lampe, mit Rand als unscharfe Laterne in der Ferne. */
 function disc(bokeh: boolean): THREE.CanvasTexture {
@@ -151,17 +152,22 @@ const walk: SceneFactory = (s) => {
   const camY = layout.shift / PX;
   const small = w < 1.6;
   const n = s.posters.length;
-  const d = s.distance;
-  const T = d + 0.85; // Breite des Tunnels: Platz zum Lesen plus Schulter
+  // Ein Blickwinkel für den ganzen Weg, wie bei einem Auge. Zoomt die Kamera beim
+  // Umdrehen mit, dehnt sich der Raum, und das sieht falsch aus.
+  const fov = small ? 64 : 50;
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+  // Leseabstand: Ein Pixel des Plakats ist ein Pixel der Seite. Der Bogen liegt 15 mm vor der Wand.
+  const d = layout.vh / PX / 2 / Math.tan((fov * Math.PI) / 360) + 0.015;
+  const T = d + (small ? 1.15 : 2); // Breite des Tunnels: Platz zum Lesen plus Schulter
   const axis = T / 2;
-  const gap = small ? w * 0.62 + 1.0 : w * 0.6 + 1.05;
+  const gap = small ? w * 0.62 + 1.7 : w * 0.6 + 2;
   const xs = s.posters.map((_, i) => i * gap);
   const mid = xs[n - 1]! / 2;
   const L = xs[n - 1]! + w + (small ? 8 : 9);
   const ground = -h / 2 - 0.5;
   const top = h / 2 + 0.85;
   const H = top - ground;
-  const wide = small ? 72 : 56;
 
   scene.background = new THREE.Color(0x0b0b0d);
   scene.fog = new THREE.Fog(0x120f0e, 7, 26);
@@ -295,7 +301,7 @@ const walk: SceneFactory = (s) => {
     light.shadow.camera.far = 7;
     light.shadow.bias = -0.002;
     light.shadow.normalBias = 0.014;
-    light.shadow.radius = 3;
+    light.shadow.radius = 5;
     scene.add(light, light.target);
     return { sheet, lamp, light };
   });
@@ -307,7 +313,7 @@ const walk: SceneFactory = (s) => {
   endWall.mesh.position.y = (top + ground) / 2;
   const cw = small ? 1.55 : T * 0.84;
   const ch = small ? 1.75 : Math.min(H * 0.66, cw * 0.62);
-  const claimMap = new THREE.CanvasTexture(drawClaim(cw / ch, s.fonts));
+  const claimMap = new THREE.CanvasTexture(drawClaim(cw / ch, s.font));
   claimMap.colorSpace = THREE.SRGBColorSpace;
   claimMap.anisotropy = 8;
   const claim = makeSheet(claimMap, cw, ch, tex, { seed: 31.3, segments: 60, time, crease: 0.5, relief: 0, matte: true });
@@ -344,8 +350,7 @@ const walk: SceneFactory = (s) => {
   scene.environmentIntensity = 0.26;
 
   // Vorhang: deckt alles außer dem gelesenen Plakat mit der Seitenfarbe ab.
-  // Zusammen mit dem Plakat als reinem Druck sieht das aus wie eine normale,
-  // flache Webseite, bis das Licht angeht.
+  // So hängt das Plakat erst einmal ganz normal auf der Seite, bis das Licht angeht.
   const veil = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({
@@ -364,8 +369,7 @@ const walk: SceneFactory = (s) => {
   const veilA = (veil.material as THREE.ShaderMaterial).uniforms.uA!;
   // Über dem Vorhang muss das Plakat durchsichtig einsortiert sein, sonst nicht:
   // Als deckende Fläche verdeckt es die Wand dahinter und spart deren Berechnung.
-  const covers3d = [0, n - 1].map((i) => {
-    const mesh = lamps[i]!.sheet.mesh;
+  const covers3d = lamps.map(({ sheet: { mesh } }, i) => {
     const solid = mesh.material as THREE.MeshLambertMaterial;
     const over = solid.clone();
     over.transparent = true;
@@ -381,68 +385,78 @@ const walk: SceneFactory = (s) => {
   lamps.forEach((l) => { l.light.shadow.autoUpdate = false; });
   let lead = -1;
 
-  // Scrollplan: flach lesen, Licht an, durch den Tunnel, am Ende wieder flach.
-  const READ = [1.15, 0.8, 0.8, 1.25];
-  const TURN = [2.7, 2.1, 2.1];
-  const total = READ.reduce((a, b) => a + b, 0) + TURN.reduce((a, b) => a + b, 0);
-  const LIGHT_ON = 0.8;
-  const LIGHT_OFF = total - 0.8;
+  // Flach auf der Seite sieht der Bogen aus wie sein HTML: fast nur Druck, ein Rest Papier.
+  const DRUCK = 0.7;
 
-  interface Pose { x: number; y: number; z: number; yaw: number; fov: number }
-  const reading = (i: number): Pose => ({ x: xs[i]!, y: camY, z: i % 2 ? T - d : d, yaw: i % 2 ? -Math.PI : 0, fov: FOV });
-  const inside = (i: number): Pose => ({
-    x: i === 0 ? xs[0]! - w * 0.5 - (small ? 1.3 : 0.9) : xs[i]! - w * 0.35,
-    y: camY - 0.1,
-    z: axis + (i % 2 ? -0.25 : 0.25),
-    yaw: -Math.PI / 2 + (i % 2 ? -1 : 1) * (small ? 0.2 : 0.1),
-    fov: wide,
-  });
-  const blend = (a: Pose, b: Pose, e: number): Pose => ({
-    x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: lerp(a.z, b.z, e), yaw: lerp(a.yaw, b.yaw, e), fov: lerp(a.fov, b.fov, e),
-  });
+  // Beim Lesen steht niemand ganz still: ein paar Zentimeter am Plakat entlang.
+  const sway = small ? 0.025 : 0.05;
+  const smoother = (v: number) => v * v * v * (v * (v * 6 - 15) + 10);
+  const wallZ = (i: number) => (i % 2 ? T : 0);
+  const standZ = (i: number) => (i % 2 ? T - d : d);
+  /** Blickrichtung von einem Standpunkt auf die Mitte von Plakat i. */
+  const facing = (i: number, x: number, z: number) => (i % 2 ? -Math.PI : 0) + (i % 2 ? 1 : -1) * Math.atan2(xs[i]! - x, Math.abs(wallZ(i) - z));
+
+  /** Vor dem Plakat. Am Anfang und am Ende genau in der Mitte, damit es sich mit der flachen Seite deckt. */
+  const stand = (i: number, read: number) => {
+    const off = i === 0 ? smooth(span(read, 0.45, 1)) : i === n - 1 ? smooth(span(read, 0, 0.5)) - 1 : read * 2 - 1;
+    const x = xs[i]! + off * sway;
+    return { x, z: standZ(i), yaw: facing(i, x, standZ(i)) };
+  };
+  /**
+   * Der Weg zum nächsten Plakat in einem Zug: Erst geht der Blick weg vom Plakat
+   * in den Gang, dann folgt der Körper. Unterwegs findet das Auge das nächste
+   * Plakat und hält es fest, bis man davorsteht.
+   */
+  const walkTo = (i: number, q: number) => {
+    const from = stand(i, 1);
+    const to = stand(i + 1, 0);
+    const go = smoother(span(q, 0.05, 1));
+    const x = lerp(from.x, to.x, go);
+    const z = lerp(from.z, to.z, go);
+    const found = smooth(span(q, 0.3, 0.86));
+    const ahead = lerp(-Math.PI / 2, facing(i + 1, x, z), found);
+    return { x, z, yaw: lerp(facing(i, from.x, from.z), ahead, smoother(span(q, 0, 0.46))) };
+  };
 
   camera.rotation.order = 'YXZ';
   let flat = 1;
   let before = 0;
+  // Das Licht geht gerade an einem Plakat an, das bis eben flach auf der Seite hing.
+  let waking = 0;
+  let front = 0;
   return {
-    update(progress, now, pointer, look) {
-      const t = progress * total;
-      let rest = t;
-      let i = 0;
-      while (i < n - 1 && rest > READ[i]! + TURN[i]!) rest -= READ[i]! + TURN[i++]!;
-      const q = i < n - 1 ? span(rest, READ[i]!, READ[i]! + TURN[i]!) : 0;
-      let pose = reading(i);
-      let motion = 0;
-      if (q > 0) {
-        // Raus in den Gang, ein paar Schritte, dann zur Wand gegenüber.
-        const a = inside(i);
-        const b = { ...a, x: a.x + (small ? 0.35 : 0.6) };
-        if (q < 0.42) {
-          motion = smooth(q / 0.42);
-          pose = blend(pose, a, motion);
-        } else if (q < 0.6) {
-          motion = 1;
-          pose = blend(a, b, smooth((q - 0.42) / 0.18));
-        } else {
-          const e = smooth((q - 0.6) / 0.4);
-          motion = 1 - e;
-          pose = blend(b, reading(i + 1), e);
-        }
-      }
+    update(progress, now, pointer, look, hold) {
+      const t = progress * TOTAL;
+      const at = locate(progress);
+      const i = hold ?? at.i;
+      const q = hold === undefined ? at.walk : 0;
+      const pose = hold !== undefined ? { x: xs[i]!, z: standZ(i), yaw: i % 2 ? -Math.PI : 0 } : q > 0 ? walkTo(i, q) : stand(i, at.read);
+      const motion = Math.min(1, 4 * q * (1 - q) * 1.15);
 
       // Der Lichtschalter läuft in Zeit, nicht am Scrollrad: Er überrascht.
       const dt = Math.min(0.1, Math.max(0, now - before));
       before = now;
-      const wantFlat = t < LIGHT_ON || t > LIGHT_OFF ? 1 : 0;
-      const far = t > READ[0]! && t < LIGHT_OFF - 0.45;
+      const wantFlat = hold !== undefined || t < LIGHT_ON || t > LIGHT_OFF ? 1 : 0;
+      if (hold !== undefined) {
+        flat = 1;
+        front = hold;
+        waking = 1;
+      } else if (flat === 0) waking = 0;
+      if (!waking) front = t < TOTAL / 2 ? 0 : n - 1;
+      const far = !waking && t > FIRST_READ && t < LIGHT_OFF - 0.45;
       flat = far ? 0 : flat + (wantFlat - flat) * (1 - Math.exp(-dt * (wantFlat ? 6 : 9)));
       if (Math.abs(flat - wantFlat) < 0.004) flat = wantFlat;
+      // Flach wirft die Ecke keinen Schatten mehr. Das muss einmal neu gerechnet werden.
+      if (flat === 1 && lead !== -1) {
+        lamps[front]!.light.shadow.needsUpdate = true;
+        lead = -1;
+      }
       veilA.value = flat;
       veil.visible = flat > 0;
       camera.layers.set(flat === 1 ? 1 : 0);
       mirror.visible = wetReady && flat < 1 && (floorInRead || q > 0 || Math.abs(look.yaw) + Math.abs(look.pitch) > 0.01);
       covers3d.forEach((c) => {
-        const on = flat > 0 && c.i === (t < total / 2 ? 0 : n - 1);
+        const on = flat > 0 && c.i === front;
         c.mesh.material = on ? c.over : c.solid;
         c.mesh.renderOrder = on ? 20 : 0;
         if (flat === 1) c.mesh.visible = on;
@@ -457,23 +471,14 @@ const walk: SceneFactory = (s) => {
       }
 
       const lean = 1 - flat;
-      const step = motion * 0.014;
-      const mx = pointer.x * 0.1 * lean;
-      camera.position.set(pose.x + mx * Math.cos(pose.yaw), pose.y + Math.sin(pose.x * 7) * step + pointer.y * 0.06 * lean, pose.z - mx * Math.sin(pose.yaw));
+      const mx = pointer.x * 0.07 * lean;
+      camera.position.set(pose.x + mx * Math.cos(pose.yaw), camY + pointer.y * 0.045 * lean, pose.z - mx * Math.sin(pose.yaw));
       camera.rotation.set((look.pitch - pointer.y * 0.012) * lean, pose.yaw + (look.yaw + pointer.x * 0.02) * lean, 0);
-      // Wer sich beim Lesen umdreht, bekommt mehr Raum ins Bild.
-      const turned = smooth(span(Math.abs(look.yaw), 0.15, 0.9)) * lean;
-      const fov = lerp(pose.fov, wide, turned);
-      if (Math.abs(camera.fov - fov) > 0.001) {
-        camera.fov = fov;
-        camera.updateProjectionMatrix();
-      }
 
-      const front = t < total / 2 ? 0 : n - 1;
       let lit = 0;
       lamps.forEach((l, j) => {
         // Beim ersten Blick in den Gang springt eine Röhre nach der anderen an.
-        const from = READ[0]! + 0.55 + j * 0.17;
+        const from = FIRST_READ + 0.32 + j * 0.13;
         const on = j === 0 ? 1 : smooth(span(t, from, from + 0.05)) * (1 - 0.6 * span(t, from + 0.05, from + 0.07) * (1 - span(t, from + 0.09, from + 0.12)));
         lit += on / n;
         const hum = 1 + Math.sin(now * 9 + j * 4) * 0.004;
@@ -481,7 +486,7 @@ const walk: SceneFactory = (s) => {
         l.lamp.glass.emissiveIntensity = 0.15 + 5 * on;
         l.lamp.glow.opacity = 0.55 * on;
         const f = j === front ? flat : 0;
-        l.sheet.u.uFlat.value = f;
+        l.sheet.u.uFlat.value = f * DRUCK;
         (l.sheet.mesh.parent as THREE.Group).rotation.z = (tilts[j] ?? 0) * (1 - f);
         const breeze = 0.03 * Math.sin(now * 0.8 + j);
         l.sheet.u.uCorner.value

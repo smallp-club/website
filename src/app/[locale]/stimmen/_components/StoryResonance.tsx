@@ -19,6 +19,7 @@ import {
 import type { ReactionKind } from '@/lib/supabase/types';
 import { submitCommentAction, toggleReactionAction } from '../resonance-actions';
 import { initialCommentFormState, type CommentFormState } from '../resonance-types';
+import { SuicideHelpStrip } from '@/app/[locale]/_components/SuicideHelpStrip';
 import styles from './StoryResonance.module.css';
 
 const REACTION_META: Record<ReactionKind, { label: string; Icon: typeof HandshakeThin }> = {
@@ -73,6 +74,7 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
   // Der Server erzwingt dasselbe (Action + Unique-Index, Migration 0012).
   const hasPending = comments.some((c) => c.pending);
   const [justPosted, setJustPosted] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
 
   function toggle(next: Panel) {
     setPanel((current) => (current === next ? 'none' : next));
@@ -200,12 +202,16 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
           {lockNote ? (
             <p className={styles.note}>{lockNote}</p>
           ) : hasPending ? (
-            <WaitingNotice focusOnMount={justPosted} />
+            <>
+              <WaitingNotice focusOnMount={justPosted} />
+              {showHelp && <SuicideHelpStrip />}
+            </>
           ) : (
             <CommentForm
               storyId={storyId}
-              onPosted={(c) => {
+              onPosted={(c, help) => {
                 setJustPosted(true);
+                setShowHelp(help);
                 setComments((list) => [...list, c]);
               }}
             />
@@ -244,11 +250,11 @@ function CommentForm({
   onPosted,
 }: {
   storyId: string;
-  onPosted: (comment: ResonanceComment) => void;
+  onPosted: (comment: ResonanceComment, showHelp: boolean) => void;
 }) {
   const [state, formAction, pending] = useActionState<CommentFormState, FormData>(
     submitCommentAction,
-    initialCommentFormState
+    initialCommentFormState,
   );
   const [length, setLength] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
@@ -258,7 +264,7 @@ function CommentForm({
   useEffect(() => {
     if (state.status === 'success' && handled.current !== state) {
       handled.current = state;
-      onPosted(state.comment);
+      onPosted(state.comment, state.showSuicideStrip);
       formRef.current?.reset();
       setLength(0);
     }
@@ -289,7 +295,7 @@ function CommentForm({
         </p>
       )}
       <button type="submit" className={styles.submit} disabled={pending}>
-        {pending ? 'schicke …' : 'abschicken'}
+        {pending ? 'einen moment' : 'abschicken'}
       </button>
     </form>
   );

@@ -1,113 +1,61 @@
 /**
- * Karte-Page V2 — Karte als geklebtes Plakat auf der Nachtwand,
- * darunter Druck-Aktion und Zettel. Print-CSS hidet alles außer der Karte
- * und neutralisiert Wand, Neigung und Klebeband.
+ * Karte-Seite: oben die Karte für Story und Status (components/v2/Karte), darunter die
+ * A6-Karte zum Ausdrucken. Beim Drucken bleibt nur die A6-Karte übrig.
  */
 
-.viewport {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(2rem, 5vw, 3.5rem);
+.druck {
+  display: grid;
+  gap: 2rem;
   max-width: var(--v2-max);
   margin-inline: auto;
-  padding: clamp(2rem, 5vw, 4rem) var(--v2-gutter) clamp(4rem, 8vw, 6rem);
+  padding: 0 var(--v2-gutter) clamp(4rem, 8vw, 6rem);
 }
 
-/* ─── Nachtwand ─────────────────────────────────────────────────── */
-
-.stage {
-  --rx: 0deg;
-  --ry: 0deg;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: clamp(3rem, 9vw, 6.5rem) clamp(1rem, 4vw, 3rem);
-  background-color: var(--v2-night-wall);
-  background-image: var(--v2-paper-noise-soft);
-  background-size: 240px;
-  perspective: 1100px;
-  overflow: hidden;
+.blatt {
+  justify-self: start;
+  align-self: start;
+  max-width: 100%;
+  rotate: -1.2deg;
 }
 
-.pasted {
-  position: relative;
-  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotate(-2deg);
-  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 34px 50px -28px rgba(0, 0, 0, 0.9), 0 6px 14px -8px rgba(0, 0, 0, 0.6);
-  animation: slap 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+.blatt > * {
+  box-shadow: var(--v2-shadow-glued);
 }
 
-.tape {
-  position: absolute;
-  z-index: 2;
-  top: -0.8rem;
-  left: 12%;
-  width: 5.5rem;
-  height: 1.6rem;
-  transform: rotate(-6deg);
-  background: rgba(240, 232, 210, 0.82);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-.tapeLow {
-  top: auto;
-  left: auto;
-  bottom: -0.7rem;
-  right: 10%;
-  transform: rotate(5deg);
-}
-
-@keyframes slap {
-  from {
-    opacity: 0;
-    transform: rotate(-7deg) scale(1.06) translateY(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: rotateX(0deg) rotateY(0deg) rotate(-2deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pasted {
-    animation: none;
-    transition: none;
-    transform: rotate(-2deg);
-  }
-}
-
-/* ─── Unter der Wand ────────────────────────────────────────────── */
-
-.below {
+.worte {
   display: grid;
-  gap: 2.5rem;
-}
-
-@media (min-width: 48rem) {
-  .below {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-  }
-}
-
-.actionCol {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  justify-items: start;
   gap: 1rem;
+  max-width: 30rem;
+  font-family: var(--font-body);
+  line-height: 1.55;
 }
 
-.hint {
-  max-width: 30rem;
+.worte p {
   margin: 0;
 }
 
-.wohinLabel {
-  margin: 0 0 1.25rem;
+.titel {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--v2-titel-3, 1.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.worte .wohin {
+  margin-top: 1rem;
   font-family: var(--font-display);
   font-weight: var(--weight-bold);
-  font-size: var(--text-heading-md);
-  letter-spacing: -0.01em;
+}
+
+@media (min-width: 64rem) {
+  .druck {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
 }
 
 .notes {
@@ -120,16 +68,17 @@
 }
 
 .note {
+  composes: paper from '@/components/v2/PaperSkin/PaperSkin.module.css';
   padding: 0.85rem 1.1rem;
   background-color: var(--v2-note-white);
-  background-image: var(--v2-paper-noise-soft);
-  background-size: 240px;
   color: var(--v2-note-ink);
   font-family: var(--font-display);
   font-weight: var(--weight-medium);
   font-size: var(--text-body-md);
-  box-shadow: 0 10px 18px -14px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--v2-shadow-glued);
   transform: rotate(-1.5deg);
+  --skin-wear: 0.3;
+  --skin-crease: 0.7;
 }
 
 .note:nth-child(2) {
@@ -153,43 +102,30 @@
 /* ─── Druck ─────────────────────────────────────────────────────── */
 
 @media print {
-  :global(body) {
-    background: white !important;
+  /* Weg mit allem, was die Karte weder enthält noch zu ihr gehört. */
+  :global(body) *:not(:has(.blatt)):not(.blatt):not(.blatt *) {
+    display: none !important;
+  }
+  /* Was drumherum liegt, darf keinen Platz mehr nehmen, sonst käme ein leeres Blatt dazu. */
+  :global(html):has(.blatt),
+  :global(html) *:has(.blatt) {
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
-  }
-  :global(body > .skip-link) {
-    display: none !important;
-  }
-  :global(header):has(~ .viewport),
-  .below,
-  .tape {
-    display: none !important;
-  }
-  :global(div):has(> .viewport) {
-    margin: 0 !important;
     background: none !important;
   }
-  .viewport {
-    gap: 0;
-    padding: 0;
-    max-width: none;
+  .blatt {
+    rotate: none;
   }
-  .stage {
-    display: block;
-    padding: 0;
-    background: none;
-    perspective: none;
-    overflow: visible;
-  }
-  .pasted {
-    transform: none !important;
-    animation: none !important;
+  .blatt > * {
     box-shadow: none;
   }
 }
 
 @page {
-  size: A6 landscape;
+  /* A6 quer in Zahlen: das Wort „A6“ kennt CSS hier nicht, dann druckt es auf A4. */
+  size: 148mm 105mm;
   margin: 0;
 }

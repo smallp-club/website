@@ -90,8 +90,7 @@ export default async function AdminAuditPage() {
         eyebrow="audit-log"
         title="wer was wann gemacht hat."
         lead={`${rows.length} aktion${rows.length === 1 ? '' : 'en'} sichtbar, neueste zuerst. hartes limit 200.`}
-        size="compact"
-        wall="night"
+        size="klein"
       />
 
       <Wide label="chronologisch">

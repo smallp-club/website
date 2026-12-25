@@ -1,0 +1,75 @@
+.track {
+  position: relative;
+  height: 520svh;
+  background: var(--v2-dusk-wall);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.wall {
+  object-fit: cover;
+  filter: brightness(0.62) saturate(0.85);
+}
+
+.slot {
+  position: absolute;
+  inset: 5.5rem 0 5rem;
+  width: min(70rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.layer,
+.paper {
+  position: absolute;
+  inset: 0;
+}
+
+/* Jede Bahn sitzt etwas anders, darunter bleiben Kanten stehen. */
+.layer[data-i='0'] { rotate: -0.8deg; }
+.layer[data-i='1'] { translate: 0.5rem 0.4rem; rotate: 0.5deg; }
+.layer[data-i='2'] { translate: -0.4rem -0.3rem; rotate: -0.4deg; }
+.layer[data-i='3'] { translate: 0.2rem 0.5rem; rotate: 0.6deg; }
+
+.wet {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.55) 48%, transparent 76%);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.brush {
+  position: absolute;
+  width: clamp(120px, 20vw, 290px);
+  aspect-ratio: 700 / 527;
+  margin: calc(clamp(120px, 20vw, 290px) * -0.43) 0 0 calc(clamp(120px, 20vw, 290px) * -0.45);
+  transform-origin: 45% 58%;
+  filter: drop-shadow(18px 24px 16px rgb(0 0 0 / 0.42));
+  pointer-events: none;
+  z-index: 3;
+}
+
+.contain {
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce), (max-height: 38rem) {
+  .track { height: auto; }
+  .stage { position: relative; height: auto; }
+  .slot {
+    position: relative;
+    inset: auto;
+    display: grid;
+    gap: 2rem;
+    padding-block: 4rem 6rem;
+  }
+  .layer,
+  .paper { position: relative; clip-path: none !important; }
+  .brush,
+  .wet { display: none; }
+}

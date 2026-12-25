@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { caveat } from './fonts';
 import styles from './Plakat.module.css';
 import { PaperSkin } from '../PaperSkin';
+import { Tape } from '../Tape';
 
 export type VoiceNote =
   | { kind: 'story'; id: string; body: string; pseudonym: string }
@@ -23,7 +24,6 @@ const SPRING = { type: 'spring', stiffness: 160, damping: 24 } as const;
  * Prompts die Wand. Es werden nie Stimmen erfunden (keine Fake-Testimonials).
  */
 export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
-  const firstPrompt = notes.findIndex((n) => n.kind === 'prompt');
   const wall = useRef<HTMLUListElement>(null);
   // Zettel lassen sich nur mit Maus/Trackpad verschieben. Auf Touch würde
   // Ziehen das Scrollen blockieren. Erst nach dem Mount entschieden, damit
@@ -40,8 +40,8 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
           stimmen.
         </h2>
         <p className={styles.body}>
-          mit-glieder schreiben hier, was sie sonst keinem sagen. unter ausgedachtem namen, gelesen
-          von uns, bevor es an die wand kommt.
+          mit-glieder schreiben hier, was sie sonst keinem sagen. unter ihrem clubnamen. kethe liest
+          jeden text, bevor er an die wand kommt.
         </p>
       </div>
 
@@ -50,7 +50,11 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
           <motion.li
             key={n.id}
             className={`${styles.note} ${styles[PAPERS[i % PAPERS.length]!]}`}
-            initial={{ y: -40, scale: 0.94, rotate: TILTS[i % TILTS.length]! * 3 }}
+            initial={{
+              y: -40,
+              scale: 0.94,
+              rotate: TILTS[i % TILTS.length]! * 3,
+            }}
             whileInView={{ y: 0, scale: 1, rotate: TILTS[i % TILTS.length]! }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ ...SPRING, delay: i * 0.08 }}
@@ -58,35 +62,38 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
             dragConstraints={wall}
             dragElastic={0.15}
             dragMomentum={false}
-            whileDrag={{ scale: 1.05, rotate: 0, zIndex: 6, cursor: 'grabbing' }}
+            whileDrag={{
+              scale: 1.05,
+              rotate: 0,
+              zIndex: 6,
+              cursor: 'grabbing',
+            }}
             data-draggable={(canDrag && n.kind === 'story') || undefined}
           >
-            <span className={styles.tape} aria-hidden="true" />
+            <Tape seed={i + 2} />
             {n.kind === 'story' ? (
               <figure className={styles.noteFigure}>
                 <blockquote className={styles.noteHand}>{n.body}</blockquote>
                 <figcaption className={styles.noteName}>{n.pseudonym}</figcaption>
               </figure>
             ) : (
-              // Leerer Zettel = Einladung. Führt zum Beitritt, dort geht das Schreiben los.
-              <Link href="/mit-glied" className={styles.notePrompt}>
-                <span className={styles.notePromptLabel}>{n.prompt}</span>
+              // Genau ein freier Zettel, voll beschriftet: eine Einladung, kein Ladefehler.
+              <a href="#beitritt" className={styles.notePrompt}>
+                <span className={styles.notePromptLabel}>hier ist platz für deinen bericht.</span>
                 <span className={styles.notePromptBlank}>
-                  {i === firstPrompt ? 'dein satz. unter ausgedachtem namen.' : '\u00a0'}
+                  fang zum beispiel so an: {n.prompt} schreiben kannst du ab dem zweiten tag als
+                  mit-glied.
                 </span>
-              </Link>
+              </a>
             )}
-            <PaperSkin variant={i % 2 ? "b" : "a"} sheen={false} />
+            <PaperSkin seed={81 + i} sheen={false} />
           </motion.li>
         ))}
       </ul>
 
       <div className={styles.voicesFoot}>
         <Link href="/stimmen" className={styles.inlineLinkDark}>
-          alle stimmen lesen <span aria-hidden="true">→</span>
-        </Link>
-        <Link href="/mit-glied" className={styles.inlineLinkDark}>
-          deine stimme dazukleben <span aria-hidden="true">→</span>
+          zu den stimmen <span aria-hidden="true">→</span>
         </Link>
       </div>
     </section>

@@ -8,6 +8,6 @@ export type ReactionResult =
 export type CommentFormState =
   | { status: 'idle' }
   | { status: 'error'; message: string }
-  | { status: 'success'; comment: ResonanceComment };
+  | { status: 'success'; comment: ResonanceComment; showSuicideStrip: boolean };
 
 export const initialCommentFormState: CommentFormState = { status: 'idle' };

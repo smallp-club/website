@@ -1,0 +1,55 @@
+/* Papierbühne: 3D-Fassung über HTML-Plakaten. Siehe usePapier.ts. */
+
+.buehne {
+  position: absolute;
+  inset: -5.5rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.buehne canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: da 0.34s linear both;
+}
+
+/* Platz nach unten für Bögen, die abfallen. */
+.tief {
+  bottom: -13rem;
+}
+
+/* Fallendes Papier verschwindet weich, statt an der Leinwandkante abgeschnitten zu werden. */
+.saum canvas {
+  mask-image: linear-gradient(180deg, transparent, #000 2rem calc(100% - 2.5rem), transparent);
+}
+
+@keyframes da {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Das HTML-Plakat bleibt anklickbar und lesbar für Screenreader, nur zu sehen ist es nicht mehr. */
+:global([data-papier='da']) :global([data-papier-ersatz]) {
+  opacity: 0 !important;
+}
+
+:global([data-papier='da']) .buehne canvas {
+  animation: none;
+}
+
+/* Zum Ausmessen: alles steht, dann alles flach. Davon wird nie ein Bild gezeichnet. */
+:global([data-mass]),
+:global([data-mass]) * {
+  animation: none !important;
+  transition: none !important;
+}
+
+:global([data-mass='flach']),
+:global([data-mass='flach']) * {
+  transform: none !important;
+  rotate: none !important;
+  translate: none !important;
+}

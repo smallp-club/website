@@ -6,8 +6,8 @@
 
 .bar {
   position: sticky;
-  /* Mobil klebt sie unter der dunklen Member-Leiste (44px + 2×12px). */
-  top: 4.25rem;
+  /* Mobil klebt sie genau unter der dunklen Member-Leiste. */
+  top: var(--leiste, 0);
   z-index: 20;
   margin-top: var(--space-5);
   background-color: color-mix(in srgb, var(--v2-paper) 92%, transparent);
@@ -86,7 +86,7 @@
 .shelf {
   padding-block: clamp(3rem, 8vw, 6.5rem);
   /* Sprung landet unter Mobil-Leiste + Regal-Leiste. */
-  scroll-margin-top: 8.5rem;
+  scroll-margin-top: calc(var(--leiste, 0px) + 4.5rem);
 }
 
 @media (min-width: 1024px) {
@@ -118,25 +118,6 @@
 
 .shelfText {
   min-width: 0;
-}
-
-.shelfNr {
-  margin: 0;
-  font-family: var(--font-plakat-number), var(--font-display);
-  font-size: clamp(4rem, 2.6rem + 6vw, 8rem);
-  line-height: 0.82;
-  margin-left: -0.05em;
-  color: var(--v2-deep);
-  font-variant-numeric: tabular-nums;
-}
-
-.shelfEyebrow {
-  margin: var(--space-4) 0 var(--space-2);
-  font-family: var(--font-display);
-  font-weight: var(--weight-light);
-  font-size: 0.875rem;
-  letter-spacing: 0.01em;
-  color: var(--v2-deep);
 }
 
 .shelfTitle {
@@ -211,19 +192,24 @@
 }
 
 .card {
+  composes: paper from '@/components/v2/PaperSkin/PaperSkin.module.css';
   display: flex;
   flex-direction: column;
   padding: var(--space-5);
   background-color: var(--v2-note-white);
-  background-image: var(--v2-paper-noise-soft);
-  background-size: 240px;
-  background-blend-mode: multiply;
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.05),
-    0 14px 26px -20px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--v2-shadow-glued);
   color: var(--v2-note-ink);
-  /* Karteikarten-Kopflinie */
-  border-top: 3px solid var(--v2-deep);
+  --skin-wear: 0;
+  --skin-crease: 0.6;
+}
+
+/* Karteikarten-Kopflinie, gedruckt statt als Rand: Der Rand ist nie ganz gerade. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0.625rem 0 auto;
+  height: 2px;
+  background: var(--v2-deep);
 }
 
 @media (min-width: 48rem) {

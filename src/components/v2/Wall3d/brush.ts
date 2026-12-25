@@ -39,6 +39,40 @@ function wornLacquer(): THREE.CanvasTexture {
   return t;
 }
 
+/** Helles Buchenholz, an den Kanten dunkel vom Anfassen, ein paar Spritzer Kleister. */
+function beech(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 320;
+  const g = c.getContext('2d');
+  if (g) {
+    g.fillStyle = '#c79c64';
+    g.fillRect(0, 0, 1024, 320);
+    for (let i = 0; i < 520; i++) {
+      g.fillStyle = `rgba(${Math.random() > 0.55 ? '238,208,158' : '104,64,28'},${0.05 + Math.random() * 0.13})`;
+      g.fillRect(Math.random() * 1200 - 200, Math.random() * 320, 120 + Math.random() * 620, 0.7 + Math.random() * 2.2);
+    }
+    const rim = g.createRadialGradient(512, 160, 120, 512, 160, 560);
+    rim.addColorStop(0, 'rgba(70,40,16,0)');
+    rim.addColorStop(1, 'rgba(70,40,16,.42)');
+    g.fillStyle = rim;
+    g.fillRect(0, 0, 1024, 320);
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = `rgba(240,236,222,${0.3 + Math.random() * 0.4})`;
+      const r = Math.random() ** 3 * 9 + 1;
+      g.beginPath();
+      g.ellipse(Math.random() * 1024, 200 + Math.random() * 120, r, r * 0.8, 0, 0, 7);
+      g.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1 / 0.5, 1 / 0.15);
+  t.offset.set(0.5, 0.5);
+  return t;
+}
+
 /**
  * Kleisterquast am Stiel, wie ihn Plakatierer benutzen. Der Stiel läuft nach
  * unten aus dem Bild, darum fehlt keine Hand. Die Borsten biegen sich gegen
@@ -50,7 +84,7 @@ export function makeBrush(n: number) {
   group.add(head);
 
   const lacquer = new THREE.MeshPhysicalMaterial({ map: wornLacquer(), roughness: 0.5, clearcoat: 0.6, clearcoatRoughness: 0.3 });
-  const block = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.15, 0.055, 4, 0.012), lacquer);
+  const block: THREE.Mesh<THREE.BufferGeometry, THREE.Material> = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.15, 0.055, 4, 0.012), lacquer);
   const bp = block.geometry.getAttribute('position');
   const buv = block.geometry.getAttribute('uv');
   for (let i = 0; i < bp.count; i++) buv.setXY(i, bp.getX(i), bp.getY(i));
@@ -145,11 +179,17 @@ export function makeBrush(n: number) {
   pole.position.z = 0.2;
   group.add(pole);
 
+  let grip: THREE.MeshStandardMaterial | undefined;
   const down = new THREE.Vector3(0, -1, 0);
   const dir = new THREE.Vector3();
   return {
     group,
     head,
+    /** Mit Stiel: der schwarze Kleisterquast. Ohne: eine Tapezierbürste aus Holz für die Hand. */
+    onPole(on: boolean) {
+      pole.visible = on;
+      block.material = on ? lacquer : (grip ??= new THREE.MeshStandardMaterial({ map: beech(), roughness: 0.62 }));
+    },
     /** Stiel zeigt auf den Punkt, an dem der Plakatierer steht (im Raum der Gruppe). */
     aim(x: number, y: number, z: number) {
       dir.set(x, y, z).normalize();

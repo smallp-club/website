@@ -1,0 +1,297 @@
+/* Der Ort hinter dem Titelplakat. Das Standbild hat denselben Maßstab und
+   Nullpunkt wie die 3D-Fassung (Mitte der Oberkante), darum springt beim
+   Wechsel nichts. Nach jeder Änderung an der Szene
+   neu aufnehmen: öffentliche Bilder `public/3d/orte/*-breit|schmal.webp`. */
+
+.place {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ort-farbe) var(--ort-bild, none) top center / auto no-repeat;
+}
+
+.place[data-place='rollladen'] {
+  --ort-bild: url('/3d/orte/rollladen-breit.webp');
+  --ort-farbe: #1f5d5f;
+}
+
+.place[data-place='kacheln'] {
+  --ort-bild: url('/3d/orte/kacheln-breit.webp');
+  --ort-farbe: #cfe3dc;
+}
+
+.place[data-place='holz'] {
+  --ort-bild: url('/3d/orte/holz-breit.webp');
+  --ort-farbe: #dcb489;
+}
+
+.place[data-place='briefkasten'] {
+  --ort-bild: url('/3d/orte/briefkasten-breit.webp');
+  --ort-farbe: #e6dccb;
+}
+
+.place[data-place='klingel'] {
+  --ort-bild: url('/3d/orte/klingel-breit.webp');
+  --ort-farbe: #b4d6cb;
+}
+
+.place[data-place='kork'] {
+  --ort-bild: url('/3d/orte/kork-breit.webp');
+  --ort-farbe: #e2b88c;
+}
+
+.place[data-place='tafel'] {
+  --ort-bild: url('/3d/orte/tafel-breit.webp');
+  --ort-farbe: #1f4a42;
+}
+
+.place[data-place='riffelglas'] {
+  --ort-bild: url('/3d/orte/riffelglas-breit.webp');
+  --ort-farbe: #dcebe5;
+}
+
+.place[data-place='rahmen'] {
+  --ort-bild: url('/3d/orte/rahmen-breit.webp');
+  --ort-farbe: #e9e7e0;
+}
+
+.place[data-place='kuehlschrank'] {
+  --ort-bild: url('/3d/orte/kuehlschrank-breit.webp');
+  --ort-farbe: #ece6d8;
+}
+
+.place[data-place='leine'] {
+  --ort-bild: url('/3d/orte/leine-breit.webp');
+  --ort-farbe: #d9e6e0;
+}
+
+.place[data-place='beton'] {
+  --ort-bild: url('/3d/orte/beton-breit.webp');
+  --ort-farbe: #dcdad3;
+}
+
+.mount {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s linear;
+}
+
+.mount canvas {
+  display: block;
+}
+
+:global(header[data-live]) .mount {
+  opacity: 1;
+}
+
+/* Freie Stelle, an der die Wand einmal vormacht, was sie kann. Steht dort ein
+   Ding (`data-ding`), ist das zugleich der Platz dafür. */
+.spot {
+  position: absolute;
+  left: 52%;
+  top: 8rem;
+}
+
+.place[data-place='rollladen'] .spot {
+  left: 78%;
+  top: 55%;
+}
+
+.place[data-place='kork'] .spot,
+.place[data-place='tafel'] .spot,
+.place[data-place='kuehlschrank'] .spot,
+.place[data-place='beton'] .spot {
+  left: 74%;
+  top: 23rem;
+}
+
+.place[data-ding] .spot {
+  left: auto;
+  right: max(var(--v2-gutter), calc(50% - var(--v2-max) / 2 + var(--v2-gutter)));
+  top: 8.5rem;
+  width: clamp(12rem, 22vw, 18rem);
+  height: min(24rem, calc(100% - 13rem));
+}
+
+/* Steht wie eine Bildunterschrift neben dieser Stelle */
+.hint {
+  position: absolute;
+  right: calc(48% + 4.75rem);
+  top: 7.25rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--v2-small);
+  opacity: 0;
+  transition: opacity 0.6s var(--v2-ease);
+}
+
+.place[data-place='rollladen'] .hint,
+.place[data-place='kork'] .hint,
+.place[data-place='tafel'] .hint,
+.place[data-place='kuehlschrank'] .hint,
+.place[data-place='leine'] .hint,
+.place[data-place='beton'] .hint,
+.place[data-ding] .hint {
+  right: max(var(--v2-gutter), calc(50% - var(--v2-max) / 2 + var(--v2-gutter)));
+}
+
+.place[data-place='rollladen'] .hint {
+  top: auto;
+  bottom: 1.5rem;
+}
+
+.place[data-ding] .hint {
+  top: calc(9rem + min(24rem, 100% - 13rem));
+}
+
+.place[data-place='leine'] .hint {
+  top: 25rem;
+}
+
+/* Unter den Magnetbuchstaben */
+.place[data-place='kuehlschrank'] .hint {
+  top: 26.5rem;
+}
+
+/* Rechts neben dem Plakat ist kein Platz mehr: die Buchstaben rutschen darunter. */
+@media (max-width: 1399px) {
+  .place[data-place='kuehlschrank'] .spot {
+    left: 87%;
+    top: 29rem;
+  }
+
+  .place[data-place='kuehlschrank'] .hint {
+    top: 33rem;
+  }
+}
+
+:global(header[data-live]) .hint {
+  opacity: 1;
+  transition-delay: 2.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(header[data-live]) .hint {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 759px) {
+  .place[data-place='rollladen'] {
+    --ort-bild: url('/3d/orte/rollladen-schmal.webp');
+  }
+
+  .place[data-place='kacheln'] {
+    --ort-bild: url('/3d/orte/kacheln-schmal.webp');
+  }
+
+  .place[data-place='holz'] {
+    --ort-bild: url('/3d/orte/holz-schmal.webp');
+  }
+
+  .place[data-place='briefkasten'] {
+    --ort-bild: url('/3d/orte/briefkasten-schmal.webp');
+  }
+
+  .place[data-place='klingel'] {
+    --ort-bild: url('/3d/orte/klingel-schmal.webp');
+  }
+
+  .place[data-place='kork'] {
+    --ort-bild: url('/3d/orte/kork-schmal.webp');
+  }
+
+  .place[data-place='tafel'] {
+    --ort-bild: url('/3d/orte/tafel-schmal.webp');
+  }
+
+  .place[data-place='riffelglas'] {
+    --ort-bild: url('/3d/orte/riffelglas-schmal.webp');
+  }
+
+  .place[data-place='rahmen'] {
+    --ort-bild: url('/3d/orte/rahmen-schmal.webp');
+  }
+
+  .place[data-place='kuehlschrank'] {
+    --ort-bild: url('/3d/orte/kuehlschrank-schmal.webp');
+  }
+
+  .place[data-place='leine'] {
+    --ort-bild: url('/3d/orte/leine-schmal.webp');
+  }
+
+  .place[data-place='beton'] {
+    --ort-bild: url('/3d/orte/beton-schmal.webp');
+  }
+}
+
+/* Bis zum Tablet steht nichts neben dem Plakat, sondern alles darunter. */
+@media (max-width: 1023px) {
+  .spot {
+    left: 76%;
+    top: 3rem;
+  }
+
+  .place[data-place='rollladen'] .spot {
+    left: 50%;
+    top: 74%;
+  }
+
+  .place[data-place='kork'] .spot,
+  .place[data-place='tafel'] .spot,
+  .place[data-place='beton'] .spot {
+    left: 50%;
+    top: auto;
+    bottom: 8rem;
+  }
+
+  .place[data-place='kuehlschrank'] .spot {
+    left: 74%;
+    top: 3.25rem;
+  }
+
+  /* Unter dem Text, in der Fläche, die der Kopf dafür freihält */
+  .place[data-ding] .spot {
+    right: var(--v2-gutter);
+    top: auto;
+    bottom: 1.75rem;
+    width: min(48%, 20rem);
+    height: 15rem;
+  }
+
+  .place[data-place='leine'] .spot {
+    width: min(100% - 2 * var(--v2-gutter), 32rem);
+  }
+
+  /* Auf der Zeile über dem Plakat, rechts gegenüber dem Seitennamen */
+  .hint {
+    right: var(--v2-rand);
+    top: calc(3.5rem + var(--v2-raum-2));
+  }
+
+  .place[data-place='kork'] .hint,
+  .place[data-place='tafel'] .hint,
+  .place[data-place='beton'] .hint,
+  .place[data-place='kuehlschrank'] .hint,
+  .place[data-ding] .hint {
+    right: auto;
+    top: auto;
+    left: var(--v2-gutter);
+    bottom: 1.75rem;
+    max-width: 9rem;
+  }
+
+  .place[data-place='leine'] .hint {
+    top: auto;
+  }
+}
+
+/* Breiter als das Standbild: lieber eine Spur größer als ein Streifen Farbe */
+@media (min-width: 2200px) {
+  .place {
+    background-size: cover;
+  }
+}

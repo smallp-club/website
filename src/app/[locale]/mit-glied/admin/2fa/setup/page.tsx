@@ -47,8 +47,7 @@ export default async function TotpSetupPage() {
         eyebrow="admin · 2fa"
         title="zwei-faktor einrichten."
         lead="einmal scannen, sechs ziffern eingeben, fertig. ab dann brauchst du beim admin-login einen code aus deiner authenticator-app."
-        size="compact"
-        wall="night"
+        size="klein"
       >
         <TotpSetupForm
           qrCodeSvg={enrollment.qrCodeSvg}

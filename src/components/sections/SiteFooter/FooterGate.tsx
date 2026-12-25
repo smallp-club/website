@@ -42,6 +42,8 @@ function isLoggedInArea(pathname: string): boolean {
   // Pattern: /mit-glied/* AUSSER pre-login (willkommen/loeschen fängt isMemberFlow vorher ab)
   if (pathname === '/mit-glied' || pathname === '/en/member') return false;
   return (
-    pathname.startsWith('/mit-glied/') || pathname.startsWith('/en/member/')
+    pathname.startsWith('/mit-glied/') ||
+    pathname.startsWith('/en/member/') ||
+    pathname === '/preview/mitglied'
   );
 }

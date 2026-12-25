@@ -1,15 +1,14 @@
 import { MYTHS } from '@/content/data/myths';
-import { getCachedMemberCount } from '@/lib/members/cached-count';
-import { memberCountVoice } from '@/lib/members/count';
+import { Beitritt } from '../Beitritt';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { PROMPT_OPTIONS } from '@/app/[locale]/mit-glied/erfahrungen/neu/story-types';
 import { Gap } from './Gap';
 import { Hero } from './Hero';
-import { Join } from './Join';
 import { MythPaste } from './MythPaste';
-import { Recognition } from './Recognition';
-import { Stickers } from './Stickers';
+import { OpenCards } from './OpenCards';
+import { PartnerWall } from './PartnerWall';
 import { Voices, type VoiceNote } from './Voices';
+import { Who } from './Who';
 import styles from './Plakat.module.css';
 
 const NOTE_COUNT = 6;
@@ -23,7 +22,7 @@ function trim(body: string): string {
   return `${cut.slice(0, cut.lastIndexOf(' '))} …`;
 }
 
-/** Freigegebene Berichte, aufgefüllt mit leeren Prompt-Zetteln. Nie erfunden. */
+/** Freigegebene Berichte plus ein freier Zettel. Nie erfunden. */
 async function loadNotes(): Promise<VoiceNote[]> {
   const notes: VoiceNote[] = [];
   try {
@@ -41,38 +40,36 @@ async function loadNotes(): Promise<VoiceNote[]> {
   } catch {
     // Ohne Supabase-Config rendert die Wand nur Prompt-Zettel.
   }
-  // Höchstens zwei leere Zettel als Einladung, sonst liest sich die Wand
-  // wie ein unausgefülltes Formular. Mindestens drei Zettel hängen immer.
-  let prompts = 0;
-  for (const p of PROMPT_OPTIONS) {
-    if (notes.length >= NOTE_COUNT || (prompts >= 2 && notes.length >= 3)) break;
-    notes.push({ kind: 'prompt', id: p.key, prompt: p.label });
-    prompts += 1;
-  }
+  // Genau ein freier Zettel als Einladung. Mehrere sahen im Blindtest
+  // aus wie ein Ladefehler.
+  const invite = PROMPT_OPTIONS[0];
+  if (invite) notes.push({ kind: 'prompt', id: invite.key, prompt: invite.label });
   return notes;
 }
 
 /**
  * Plakatnacht — Startseite V2 (Branch v2-redesign).
  *
- * Eine Kampagne an der Wand: nachts wird gekleistert, tags bleibt einer
- * stehen, der Mythos wird überklebt, die Zahl hängt schwarz an der Wand,
- * Zettel mit Stimmen, das Beitrittsplakat, Sticker im Alltag.
+ * Eine Kampagne an der Wand, in der Reihenfolge der Fragen eines Fremden:
+ * worum geht es, wer seid ihr, stimmt das, was sagen andere, kann ich euch
+ * trauen, wie mache ich mit. Organisationen finden ihre Wand danach, damit
+ * nichts zwischen den offenen Karten und dem Formular steht.
  * Entscheidungsprotokoll: ~/.claude/team/projekte/smallp-v2/.
  */
-export async function Plakatnacht({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
+export async function Plakatnacht() {
   const myth = MYTHS[0]!;
-  const [notes, count] = await Promise.all([loadNotes(), getCachedMemberCount()]);
+  const notes = await loadNotes();
 
   return (
     <main id="main-content" className={styles.page}>
       <Hero />
-      <Recognition />
+      <Who />
       <MythPaste myth={myth.myth} fact={myth.fact} source={myth.sourceShort} href="/mythen" />
       <Gap />
       <Voices notes={notes} />
-      <Join turnstileSiteKey={turnstileSiteKey} countLine={memberCountVoice(count)} />
-      <Stickers />
+      <OpenCards />
+      <Beitritt lead="wir finden: den druck macht der vergleich, nicht dein penis. wenn du das auch so siehst, gehörst du dazu." />
+      <PartnerWall />
     </main>
   );
 }

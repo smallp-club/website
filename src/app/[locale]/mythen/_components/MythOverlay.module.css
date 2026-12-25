@@ -122,19 +122,15 @@
   padding-top: 4.75rem;
 }
 
-/* Klebeband oben mittig, wie auf den Quelle-Zetteln der Seiten. */
-/* Text bleibt gerade (schräger Text wird wellig), schräg sitzt nur das Band. */
+/* Klebeband halb auf dem Blatt, halb auf der Wand. Text bleibt gerade
+   (schräger Text wird wellig), schräg sitzt nur das Band. */
 .tape {
-  position: absolute;
-  top: 0.5rem;
-  left: 50%;
-  z-index: 4;
-  width: 6rem;
-  height: 1.5rem;
-  translate: -50% 0;
-  background: rgb(240 232 210 / 0.8);
-  rotate: -3deg;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  top: 0.15rem;
+  animation: hold 0.2s 0.3s both;
+}
+
+@keyframes hold {
+  from { opacity: 0; }
 }
 
 @keyframes slap {
@@ -152,10 +148,15 @@
     inset: 2.5rem 0 auto;
     max-height: calc(100dvh - 5rem);
   }
+
+  .tape {
+    top: 1.65rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet {
+  .sheet,
+  .tape {
     animation: none !important;
   }
 }

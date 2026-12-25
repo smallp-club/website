@@ -10,6 +10,8 @@
  */
 
 .shell {
+  /* Höhe der Mobil-Leiste: Zettel (44px) plus Innenabstände. Was darunter klebt, rechnet damit. */
+  --leiste: calc(44px + 2 * var(--space-1) + 2 * var(--space-3));
   /* App-Shell: nimmt den vollen Viewport (SiteNav ist auf diesen Routes via
      NavGate versteckt). Sidebar startet damit sofort am viewport-top und
      ist sticky funktional, ohne 80px-Hack oder weiße Lücke darüber. */
@@ -63,6 +65,7 @@
   appearance: none;
   background: transparent;
   border: 1px solid var(--v2-hairline-dark);
+  border-radius: var(--v2-pill);
   width: 44px;
   height: 44px;
   display: flex;

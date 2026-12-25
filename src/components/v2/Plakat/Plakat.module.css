@@ -6,8 +6,6 @@
    ============================================================ */
 
 .page {
-  --plakat-gutter: clamp(1rem, 4vw, 3.5rem);
-  --plakat-max: 1440px;
   --plakat-paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --plakat-paper-noise-soft: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27240%27 height=%27240%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.85%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E");
   background: var(--v2-paper);
@@ -26,71 +24,12 @@
 
 /* ---------- Plakat (Grundelement) ---------- */
 
-@property --peel {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
 .poster {
-  position: relative;
-  isolation: isolate;
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
+  background-color: var(--poster-bg);
   transform: rotate(var(--tilt, 0deg));
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.08),
-    0 14px 30px -18px rgba(0, 0, 0, 0.55);
-  --skin-x: var(--wrinkle-x, 30%);
-  --skin-y: var(--wrinkle-y, 40%);
-  --poster-clip: none;
+  box-shadow: var(--v2-shadow-glued);
 }
-
-/* Die Fläche: Farbe, Faser, Lichtstreifen. Eigene Ebene unter dem Druck,
-   damit die Ecke sich lösen kann, ohne den Schatten abzuschneiden. */
-.posterFace {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--poster-bg);
-  background-image: var(--plakat-paper-noise-soft);
-  background-size: 240px;
-  background-blend-mode: multiply;
-  clip-path: var(--poster-clip);
-  pointer-events: none;
-}
-
-/* Material über dem Druck. Bewusst ohne z-index und ohne clip-path, sonst
-   bildet die Ebene eine eigene Gruppe und die Mischmodi sehen den Druck nicht.
-   background-clip: text: die Ebene malt selbst nichts (sie hat keine Schrift),
-   vererbt aber die Plakatfarbe an den Abrieb. Größe exakt wie das Plakat. */
-.skinClip {
-  position: absolute;
-  inset: 0;
-  background-color: var(--poster-bg);
-  -webkit-background-clip: text;
-  background-clip: text;
-  pointer-events: none;
-}
-
-/* Ecke löst sich: Fläche und Material verlieren das Dreieck unten rechts,
-   die umgeklappte Lasche zeigt die Papier-Rückseite. */
-.peelable {
-  --poster-clip: polygon(0 0, 100% 0, 100% calc(100% - var(--peel)), calc(100% - var(--peel)) 100%, 0 100%);
-  transition: --peel 0.5s var(--v2-ease);
-}
-
-.peelFlap {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 4;
-  width: var(--peel);
-  height: var(--peel);
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-  background: linear-gradient(135deg, #cfc8b8 0%, #ece7db 38%, #f8f5ee 50%, #bdb5a4 100%);
-  box-shadow: inset 0 0 0.5rem rgba(0, 0, 0, 0.2);
-  pointer-events: none;
-}
-
 
 .poster_act { --poster-bg: var(--v2-act); color: var(--spc-black); }
 .poster_paper { --poster-bg: var(--v2-poster-paper); color: var(--spc-black); }
@@ -108,7 +47,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.5rem, 1.5rem + 4.2vw, 5.5rem);
+  font-size: var(--v2-titel-2);
   line-height: 0.95;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -193,8 +132,12 @@
   color: var(--v2-on-act);
 }
 
-.pillAct:hover { background: var(--v2-act-hover); transform: translateY(-1px); }
-.pillAct:active { background: var(--v2-act-press); transform: none; }
+.pillAct:hover { background: var(--v2-act-hover); }
+.pillAct:active { background: var(--v2-act-press); }
+
+/* Knöpfe geben unter dem Finger nach, überall gleich */
+.pillAct:active,
+.pillGhost:active { transform: scale(0.97); }
 
 .pillGhost {
   margin-top: 2rem;
@@ -211,6 +154,10 @@
   min-height: 100svh;
   /* zieht sich unter die sticky Nav (56px + Abstand) */
   margin-top: -56px;
+  /* Eine linke Kante für Plakate und Text. */
+  --hero-kante: var(--v2-aussen);
+  /* Platz für den Text darunter, auch auf flachen Laptops. */
+  --hero-text: max(40%, 24rem);
   background: var(--v2-night-wall);
   overflow: hidden;
   color: var(--v2-on-dark);
@@ -221,6 +168,12 @@
   inset: -4% 0 -4% 0;
 }
 
+/* Vor der Wand, hinter dem Mann */
+.hero .heroBuehne {
+  inset: 0;
+  z-index: 1;
+}
+
 .heroWall img {
   filter: brightness(0.82) contrast(1.05);
 }
@@ -229,7 +182,7 @@
   position: absolute;
   z-index: 1;
   isolation: isolate;
-  inset: 15% 15% 19% 15%;
+  inset: max(7.5rem, 14%) var(--hero-kante) var(--hero-text);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
@@ -248,34 +201,8 @@
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(0.75rem, 1.6vw, 1.75rem);
-  box-shadow:
-    -1px 0 0 rgba(0, 0, 0, 0.18),
-    0 18px 28px -16px rgba(0, 0, 0, 0.7);
-}
-
-/* Jede Bahn hat ihre eigenen Falten und eine eigene Macke an der Kante */
-.sheetSlot:nth-child(1) .sheet { --wrinkle-x: -40px; --wrinkle-y: -120px; clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%, 8% 96%, 3% 98%, 0 94%); }
-.sheetSlot:nth-child(2) .sheet { --wrinkle-x: -210px; --wrinkle-y: -30px; }
-.sheetSlot:nth-child(3) .sheet { --wrinkle-x: -330px; --wrinkle-y: -260px; clip-path: polygon(0 0, 78% 0, 82% 3%, 88% 1%, 94% 5%, 100% 4%, 100% 100%, 0 100%); }
-.sheetSlot:nth-child(4) .sheet { --wrinkle-x: -90px; --wrinkle-y: -380px; clip-path: polygon(0 0, 100% 0, 100% 62%, 96% 66%, 98% 72%, 94% 79%, 97% 86%, 93% 100%, 0 100%); }
-.sheetSlot:nth-child(5) .sheet { --wrinkle-x: -280px; --wrinkle-y: -190px; }
-.sheetSlot:nth-child(6) .sheet { --wrinkle-x: -150px; --wrinkle-y: -300px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 30%, 3% 26%, 1% 20%, 4% 14%); }
-.sheetSlot:nth-child(7) .sheet { --wrinkle-x: -400px; --wrinkle-y: -60px; }
-.sheetSlot:nth-child(8) .sheet { --wrinkle-x: -20px; --wrinkle-y: -230px; clip-path: polygon(0 0, 100% 0, 100% 80%, 90% 86%, 84% 100%, 0 100%); }
-
-
-/* Mauerfugen unter dem Papier: waagrecht jede Reihe, senkrecht versetzt */
-.relief {
-  position: absolute;
-  inset: -1.5% -2.5% -1.5% 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 calc(var(--brick-h) - 3px), rgba(0, 0, 0, 0.28) calc(var(--brick-h) - 3px), rgba(255, 255, 255, 0.35) calc(var(--brick-h) - 1px), transparent var(--brick-h)),
-    repeating-linear-gradient(90deg, transparent 0 calc(var(--brick-w) - 3px), rgba(0, 0, 0, 0.18) calc(var(--brick-w) - 3px), rgba(255, 255, 255, 0.22) calc(var(--brick-w) - 1px), transparent var(--brick-w));
-  mask-image: repeating-linear-gradient(180deg, #000 0 var(--brick-h), rgba(0, 0, 0, 0.35) var(--brick-h) calc(var(--brick-h) * 2));
-  mix-blend-mode: soft-light;
-  --brick-h: clamp(14px, 1.55vw, 24px);
-  --brick-w: clamp(44px, 4.9vw, 72px);
+  /* Klebt vollflächig: nur die feine Papierkante, kein Schlagschatten. */
+  box-shadow: -1px 0 0 rgba(0, 0, 0, 0.12);
 }
 
 /* Druckzeile unten auf jeder Bahn, wie auf einem echten Kampagnenplakat */
@@ -300,16 +227,10 @@
   letter-spacing: -0.03em;
 }
 
-.wet {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.55) 45%, transparent 70%);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-
 .heroMan {
   position: absolute;
+  /* Die Plakate hinter ihm lassen sich auch abreißen. */
+  pointer-events: none;
   bottom: 0;
   right: 27%;
   width: min(24vw, 360px);
@@ -321,106 +242,254 @@
 .heroScrim {
   position: absolute;
   inset: auto 0 0 0;
-  height: 34%;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.6) 45%, rgba(0, 0, 0, 0.88));
+  /* Beginnt erst unter den Plakaten, sonst sieht die Abdunklung aus wie ein Schatten darauf. */
+  height: var(--hero-text);
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72) 34%, rgba(0, 0, 0, 0.92));
   z-index: 3;
   pointer-events: none;
 }
 
 .heroFoot {
   position: absolute;
-  inset: auto var(--plakat-gutter) clamp(1.5rem, 4vh, 3rem) var(--plakat-gutter);
+  inset: auto var(--hero-kante) clamp(1.5rem, 4vh, 3rem);
   z-index: 4;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
 }
 
-.heroLine {
+.heroSay { max-width: 38rem; }
+
+/* Vier Zeilen plus Druckzeile passen immer auf die Bahn, auch auf flachen Bildschirmen. */
+@media (min-width: 1101px) {
+  .sheetSlot .sheetText { font-size: min(2.4vw, 4svh); }
+}
+
+.heroTitle {
   margin: 0;
-  max-width: 28ch;
+  color: var(--v2-on-dark);
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.125rem, 0.9rem + 0.9vw, 1.625rem);
-  line-height: 1.25;
+  font-weight: 700;
+  font-size: var(--v2-titel-2);
+  line-height: 1;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.heroFoot .pillAct {
-  background: var(--v2-paper);
-  color: var(--spc-black);
+.heroLine {
+  margin: 0.75rem 0 0;
+  max-width: 52ch;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
+  line-height: 1.35;
+  color: var(--v2-on-dark);
+  text-wrap: balance;
 }
 
-.heroFoot .pillAct:hover { background: var(--v2-paper-raised); }
-
-.heroLineSub {
-  display: block;
-  margin-top: 0.35rem;
-  font-weight: 400;
-  font-size: max(0.75em, var(--v2-small));
-  color: var(--v2-on-dark-muted);
+.heroActions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
 }
 
-/* Tablet: drei Bahnen breit, sonst bricht „measure,“ an die Kante */
-@media (min-width: 761px) and (max-width: 1100px) {
+.heroFoot .pillAct:focus-visible { outline-color: var(--v2-act); }
+
+.heroMore {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--v2-on-dark);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+/* Tablet: drei Bahnen breit, der Spruch passt in zwei Zeilen */
+@media (min-width: 769px) and (max-width: 1100px) {
   .heroSheets {
-    inset: 14% 8% 22% 8%;
+    inset: max(8rem, 14%) var(--hero-kante) 40%;
     grid-template-columns: repeat(3, 1fr);
   }
   .sheetSlot:nth-child(n + 7) { display: none; }
   .heroMan { right: 12%; width: min(30vw, 320px); }
-  .sheetText { width: min-content; font-size: clamp(2.125rem, 4.4vw, 2.75rem); }
+  .sheetText { font-size: min(4.2vw, 5svh); }
 }
 
-@media (max-width: 760px) {
-  .hero { margin-top: -68px; min-height: 92svh; }
+/* Handy und kleines Tablet, gleiche Grenze wie die Menüleiste unten.
+   Der Text hat immer seinen Platz, die Plakate nehmen, was übrig ist. */
+@media (max-width: 768px) {
+  .hero { margin-top: -68px; min-height: max(92svh, 34rem); }
   .heroWall img { object-position: 50% 50%; }
   .heroSheets {
-    inset: 13% 5% 30% 5%;
+    inset: 5.75rem var(--hero-kante) 20.25rem;
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(3, 1fr);
   }
   .sheetSlot:nth-child(n + 7) { display: none; }
-  .sheetText { font-size: clamp(1.25rem, 5.6vw, 1.75rem); }
-  .sheetFoot { font-size: 0.6875rem; }
-  .heroMan { right: 2%; width: 44vw; height: 62%; }
-  .heroFoot { flex-direction: column; align-items: flex-start; }
+  .sheetText { font-size: clamp(1.25rem, 5.6vw, 2.5rem); }
+  .sheetFoot { font-size: 0.6875rem; white-space: nowrap; }
+  .heroMan {
+    right: 0;
+    bottom: 15.5rem;
+    width: 34vw;
+    height: 42%;
+  }
+  /* Auf dem Bild, nicht auf der Box: sonst schneidet die Maske den Schatten eckig ab. */
+  .heroMan img {
+    -webkit-mask-image: linear-gradient(#000 72%, transparent 98%);
+    mask-image: linear-gradient(#000 72%, transparent 98%);
+  }
+  /* Hier steht die Überschrift direkt unter den Plakaten. */
+  .heroScrim {
+    height: 20.25rem;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.6) 12%, rgba(0, 0, 0, 0.76) 34%, rgba(0, 0, 0, 0.92));
+  }
+  .heroFoot { gap: 1.125rem; }
 }
 
-/* ---------- 2 · Recognition ---------- */
+@media (max-width: 380px) {
+  .heroSheets { bottom: 21.75rem; }
+  .heroScrim { height: 21.75rem; }
+  .heroMan { bottom: 17rem; }
+  .sheetFoot span + span { display: none; }
+}
 
-.recog {
+/* Flache Handys: zwei Reihen reichen, sonst werden die Plakate zu Streifen. */
+@media (max-width: 768px) and (max-height: 720px) {
+  .heroSheets { grid-template-rows: repeat(2, 1fr); }
+  .sheetSlot:nth-child(n + 5) { display: none; }
+  .heroMan { height: 34%; }
+}
+
+/* ---------- 2 · Wer wir sind, was wir machen ---------- */
+
+.who {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: var(--v2-spalten);
   align-items: center;
-  gap: clamp(2rem, 5vw, 6rem);
-  max-width: var(--plakat-max);
+  gap: var(--v2-raum-2);
+  max-width: var(--v2-max);
   margin-inline: auto;
-  padding: clamp(5rem, 12vw, 10rem) var(--plakat-gutter);
+  padding: var(--v2-raum-3) var(--v2-rand);
 }
 
-.recogFrame {
+.whoFrame {
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border-radius: 4px;
 }
 
-.recogImg {
-  position: absolute;
-  inset: -8% 0;
+.whoCaption {
+  margin: 0.625rem 0 0;
+  font-family: var(--font-body);
+  font-size: var(--v2-small);
+  line-height: 1.45;
+  color: var(--spc-black);
+}
+
+.whoBody {
+  margin: 1.25rem 0 0;
+  max-width: 42ch;
+  font-family: var(--font-body);
+  font-size: var(--v2-lead);
+  line-height: 1.5;
+  color: var(--spc-black);
+}
+
+.whoDoes { grid-column: 1 / -1; }
+
+.whoSub {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--v2-titel-3);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.whoNotes {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.who .whoNote { padding: 0; }
+.whoNote:nth-child(1) { --tilt: -0.8deg; }
+.whoNote:nth-child(2) { --tilt: 0.7deg; }
+.whoNote:nth-child(3) { --tilt: -0.5deg; }
+
+.whoLink {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  height: 100%;
+  padding: 1.75rem 1.5rem 1.25rem;
+  color: var(--v2-note-ink);
+  text-decoration: none;
+}
+
+.whoLink:focus-visible { outline: 2px solid var(--v2-deep); outline-offset: 4px; }
+
+.whoLinkText {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.whoLinkMore {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+.whoArrow { display: inline-block; transition: transform 200ms var(--ease-out); }
+.whoLink:hover .whoArrow { transform: translateX(4px); }
+
+.whoAside {
+  margin: 2rem 0 0;
+  max-width: 48ch;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--v2-lead);
+  line-height: 1.4;
 }
 
 @media (max-width: 900px) {
-  .recog { grid-template-columns: 1fr; }
+  /* Am Handy hat man die Plakatwand gerade gesehen. Hier spricht zuerst Kethe. */
+  .who { grid-template-columns: 1fr; }
+  .whoFigure { display: none; }
+  .whoNotes { grid-template-columns: 1fr; }
+  .whoNotes { margin-top: 1.5rem; gap: 0.75rem; }
+  .whoNote > :first-child { display: none; }
+  .whoLink { flex-direction: row; align-items: center; gap: 1rem; min-height: 72px; padding: 0.875rem 1.125rem; }
+  .whoLinkText { font-size: 1.1875rem; }
+  .whoLinkMore { flex: none; font-size: 1.375rem; text-decoration: none; }
+  .whoLinkWord { display: none; }
 }
 
 /* ---------- 3 · Mythos wird überklebt ---------- */
 
 .myth {
   position: relative;
-  height: 220vh;
+  height: 165vh;
   background: var(--v2-dusk-wall);
 }
 
@@ -428,14 +497,10 @@
   position: sticky;
   top: 0;
   height: 100svh;
+  isolation: isolate;
   overflow: hidden;
   display: grid;
   place-items: center;
-}
-
-.mythWall {
-  position: absolute;
-  inset: 0;
 }
 
 .mythShade {
@@ -449,14 +514,14 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+  font-size: var(--v2-titel-3);
   letter-spacing: -0.02em;
 }
 
 .eyebrowOnWall {
   position: absolute;
   top: clamp(5.5rem, 12vh, 7rem);
-  left: var(--plakat-gutter);
+  left: var(--v2-aussen);
   color: var(--v2-on-dark);
   z-index: 3;
 }
@@ -464,8 +529,9 @@
 .mythSlot {
   position: relative;
   z-index: 2;
-  width: min(88vw, 980px);
+  width: min(100% - 2 * var(--v2-rand), var(--v2-breite), (100svh - 17rem) * 16 / 9);
   aspect-ratio: 16 / 9;
+  margin-top: 3rem;
 }
 
 .mythPoster {
@@ -510,25 +576,10 @@
 .prefixMyth { color: var(--v2-myth); }
 .prefixFact { color: var(--v2-act); }
 
-/* Quast: die Borsten liegen an der Klebekante auf der Wand, der Stiel
-   steht schräg zum Betrachter und wirft seinen Schatten aufs Papier. */
-.mythBrush {
-  position: absolute;
-  width: clamp(150px, 20vw, 290px);
-  aspect-ratio: 700 / 527;
-  /* Die Mitte des Borstenblocks sitzt auf der Kleisterkante. */
-  transform: translate(-45%, -58%);
-  z-index: 3;
-  pointer-events: none;
-  perspective: 600px;
-}
-.mythBrushTilt {
-  position: absolute;
+/* Bühne so groß wie der Bildschirm: Der Stiel vom Quast läuft unten hinaus. */
+.mythSticky .mythBuehne {
   inset: 0;
-  /* Drehpunkt = Borsten an der Wand, der Griff schwenkt frei. */
-  transform-origin: 45% 58%;
-  /* Der Griff steht vor der Wand: weicher, weit versetzter Schatten plus Kontaktschatten. */
-  filter: drop-shadow(22px 30px 18px rgba(0, 0, 0, 0.42)) drop-shadow(3px 4px 3px rgba(0, 0, 0, 0.35));
+  z-index: 2;
 }
 
 .mythFootWall,
@@ -544,7 +595,7 @@
   position: absolute;
   inset: auto 0 0 0;
   z-index: 3;
-  padding: 4rem var(--plakat-gutter) clamp(1rem, 4vh, 2.5rem);
+  padding: 4rem var(--v2-aussen) clamp(1rem, 4vh, 2.5rem);
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.82) 55%);
   color: var(--v2-on-dark);
 }
@@ -560,12 +611,13 @@
 .mythFoot .inlineLink { color: var(--spc-black); }
 
 .mythStill {
-  max-width: var(--plakat-max);
+  max-width: var(--v2-max);
   margin-inline: auto;
-  padding: clamp(5rem, 10vw, 8rem) var(--plakat-gutter);
+  padding: var(--v2-raum-3) var(--v2-rand);
 }
 
 .mythStillGrid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: 2rem;
@@ -578,9 +630,10 @@
 }
 
 @media (max-width: 760px) {
-  .mythSlot { aspect-ratio: 3 / 4; width: 86vw; }
+  .mythSlot { aspect-ratio: 3 / 4; width: min(86vw, (100svh - 21rem) * 3 / 4); margin-top: -4rem; }
   .mythText, .factText { font-size: clamp(1.75rem, 8vw, 2.5rem); }
-  .mythBrush { width: clamp(110px, 30vw, 160px); }
+  /* Der Link steht über der schwebenden Menüleiste, nicht darunter. */
+  .mythFootWall { padding-bottom: calc(56px + 12px + 1rem + max(12px, env(safe-area-inset-bottom))); }
 }
 
 /* ---------- 4 · Die Lücke ---------- */
@@ -588,7 +641,7 @@
 .gap {
   background: var(--v2-ink);
   color: var(--v2-on-dark);
-  padding: clamp(5rem, 12vw, 10rem) var(--plakat-gutter) clamp(3rem, 6vw, 5rem);
+  padding: clamp(5rem, 12vw, 10rem) var(--v2-rand) clamp(3rem, 6vw, 5rem);
 }
 
 .gapRow {
@@ -596,7 +649,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: clamp(1rem, 3vw, 3rem);
-  max-width: 1200px;
+  max-width: var(--v2-breite);
   margin-inline: auto;
 }
 
@@ -634,22 +687,50 @@
 
 .gapLabelAct { color: var(--v2-act); }
 
-.gapLine {
+/* Drittes Plakat: der Satz und sein Beleg hängen auf demselben Papier */
+.gapRow,
+.gapProof { position: relative; }
+
+.gapProof {
+  width: 100%;
+  max-width: var(--v2-breite);
   margin: clamp(3rem, 6vw, 5rem) auto 0;
-  max-width: 24ch;
-  text-align: center;
+}
+
+.gapProofPoster {
+  padding: clamp(1.75rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+  color: var(--spc-black);
+}
+
+.gapProofText {
+  margin: 1.25rem 0 0;
+  max-width: 46ch;
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.gapProofSource {
+  margin: 1.5rem 0 0;
+  max-width: 60ch;
+  font-size: var(--v2-small);
+  opacity: 0.75;
+}
+
+.gapLine {
+  margin: 0;
+  max-width: 16ch;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
-  line-height: 1.15;
+  font-size: var(--v2-titel-2);
+  line-height: 1.05;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .gapSource {
   margin: clamp(2.5rem, 5vw, 4rem) auto 0;
-  max-width: 1200px;
-  text-align: center;
+  width: 100%;
+  max-width: var(--v2-breite);
   font-family: var(--font-body);
   font-size: var(--v2-small);
   color: var(--v2-on-dark-muted);
@@ -663,27 +744,19 @@
 /* ---------- 5 · Stimmen ---------- */
 
 .voices {
-  max-width: var(--plakat-max);
+  max-width: var(--v2-max);
   margin-inline: auto;
-  padding: clamp(5rem, 12vw, 10rem) var(--plakat-gutter);
+  padding: var(--v2-raum-3) var(--v2-rand);
 }
 
-.voicesHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 3rem;
-}
-
-.voicesHead .body { margin: 0; }
+.voicesHead .body { margin: 1rem 0 0; }
 
 .notes {
   list-style: none;
   margin: clamp(3rem, 6vw, 5rem) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
@@ -691,7 +764,7 @@
   position: relative;
   padding: 2.25rem 1.75rem 1.75rem;
   transform: rotate(var(--tilt, 0deg));
-  box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--v2-shadow-taped);
   background-image: var(--plakat-paper-noise-soft);
   background-size: 240px;
   background-blend-mode: multiply;
@@ -706,17 +779,6 @@
   background-image:
     repeating-linear-gradient(180deg, transparent 0 1.9rem, rgba(29, 85, 86, 0.22) 1.9rem calc(1.9rem + 1px)),
     var(--plakat-paper-noise-soft);
-}
-
-.tape {
-  position: absolute;
-  top: -0.75rem;
-  left: 50%;
-  width: 5.5rem;
-  height: 1.6rem;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgba(240, 232, 210, 0.78);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .noteFigure { margin: 0; }
@@ -775,7 +837,7 @@ a.notePrompt:focus-visible {
   border-top: 1.5px dashed rgba(10, 10, 10, 0.35);
   font-family: var(--font-body);
   font-size: var(--v2-small);
-  color: var(--v2-note-muted);
+  color: var(--v2-note-ink);
 }
 
 .voicesFoot {
@@ -785,74 +847,177 @@ a.notePrompt:focus-visible {
   margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
-/* ---------- 6 · Beitritt ---------- */
+/* ---------- 6 · Karten auf den Tisch ---------- */
 
-.join {
+.cards {
+  background: var(--v2-night);
+  color: var(--v2-on-dark);
+  padding: var(--v2-raum-3) var(--v2-rand);
+  overflow: hidden;
+}
+
+.cards .cardsTitle { max-width: var(--v2-breite); margin-inline: auto; color: var(--v2-on-dark); }
+
+.cardsTable { position: relative; max-width: var(--v2-breite); margin: clamp(2rem, 5vw, 4rem) auto 0; }
+
+.cards .cardsHelp {
+  /* gleiche linke Kante wie die Karten */
+  margin: var(--v2-raum-2) max(0px, (100% - var(--v2-breite)) / 2) 0;
+  color: var(--v2-on-dark);
+}
+
+.cardsNote {
+  max-width: var(--v2-breite);
+  margin: 0.75rem auto 0;
+  font-family: var(--font-body);
+  font-size: var(--v2-small);
+  line-height: 1.5;
+  color: var(--v2-on-dark);
+}
+
+.cardsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.cardCell { display: grid; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.375rem, 2.6vw, 2.25rem);
+}
+
+.cardMore { display: block; margin-top: 0.75rem; }
+
+.cardAsk {
+  margin: 0;
+  font-family: var(--font-plakat-hand), cursive;
+  font-weight: 600;
+  font-size: clamp(1.875rem, 1.6rem + 0.9vw, 2.375rem);
+  line-height: 1.05;
+  color: var(--v2-deep);
+}
+
+.cardAnswer {
+  margin: 0.75rem 0 1rem;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: var(--v2-body);
+  line-height: 1.55;
+  color: var(--spc-black);
+}
+
+.cardLink {
   position: relative;
-  background-color: var(--v2-poster-paper);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--spc-black);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+}
+
+.cardLink:focus-visible { outline: 2px solid var(--v2-deep); outline-offset: 3px; }
+
+/* ---------- 8 · Partnerwand ---------- */
+
+.partner {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--v2-paper);
   background-image: var(--plakat-paper-noise-soft);
   background-size: 240px;
   background-blend-mode: multiply;
   color: var(--spc-black);
-  padding: clamp(5rem, 10vw, 8rem) 0 clamp(4rem, 8vw, 6rem);
-  overflow: hidden;
-  scroll-margin-top: 0;
 }
 
-/* Titel sitzt auf derselben linken Kante wie der Abreißstreifen darunter */
-.joinTitle {
-  margin: 0 0 0 max(var(--plakat-gutter), (100% - 1080px) / 2);
+.partnerInner {
+  max-width: var(--v2-max);
+  margin-inline: auto;
+  padding: var(--v2-raum-3) var(--v2-rand);
+}
+
+.partnerText {
+  margin: 1.25rem 0 0;
+  max-width: 52ch;
+  font-family: var(--font-body);
+  font-size: var(--v2-lead);
+  line-height: 1.5;
+}
+
+.placesWall { position: relative; }
+
+.places {
+  list-style: none;
+  margin: clamp(1.75rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.placeCell { display: grid; }
+.placeCell + .placeCell { margin-left: -6px; }
+
+.place {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 200px;
+  padding: 1.5rem;
+}
+
+.placeKind {
   font-family: var(--font-display);
   font-weight: 700;
-  max-width: 14ch;
-  font-size: clamp(3rem, 1rem + 8vw, 9.5rem);
-  line-height: 0.88;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
+  font-size: clamp(1.375rem, 0.9rem + 1vw, 1.75rem);
+  letter-spacing: -0.02em;
 }
 
-.strip {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
+.placeFree {
+  font-family: var(--font-plakat-hand), cursive;
+  font-weight: 600;
+  font-size: 1.875rem;
+  line-height: 1;
+  color: var(--v2-deep);
+}
+
+.partnerFoot {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  width: min(100% - 2 * var(--plakat-gutter), 1080px);
-  margin: clamp(3rem, 7vw, 6rem) auto 0;
-  padding: clamp(1.75rem, 3.5vw, 3rem) clamp(1.5rem, 4vw, 3.5rem);
-  background: var(--v2-paper);
-  box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.45);
-  /* Abriss-Perforation links und rechts */
-  mask:
-    radial-gradient(circle at 0 50%, transparent 5px, #000 5.5px) left / 12px 14px repeat-y,
-    radial-gradient(circle at 100% 50%, transparent 5px, #000 5.5px) right / 12px 14px repeat-y,
-    linear-gradient(#000, #000) center / calc(100% - 24px) 100% no-repeat;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: clamp(1.75rem, 4vw, 3rem);
 }
 
-.stripList {
-  list-style: none;
+.partnerRule {
   margin: 0;
-  padding: 0 0 0 clamp(0rem, 3vw, 2.5rem);
-  border-left: 1.5px dashed rgba(10, 10, 10, 0.25);
-  display: grid;
-  gap: 0.75rem;
+  max-width: 44ch;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: var(--v2-body);
-}
-
-.joinCount {
-  margin: 2rem max(var(--plakat-gutter), (100% - 1080px) / 2) 0;
-  text-align: right;
-  font-family: var(--font-body);
-  font-size: var(--v2-small);
-  color: var(--v2-muted-on-paper);
+  font-size: 1.0625rem;
+  line-height: 1.4;
 }
 
 @media (max-width: 900px) {
-  .strip { grid-template-columns: 1fr; }
-  .stripList { border-left: 0; border-top: 1.5px dashed rgba(10, 10, 10, 0.25); padding: 1.5rem 0 0; }
-  .joinCount { text-align: left; }
+  .cardsList { grid-template-columns: 1fr; }
+  .places { grid-template-columns: 1fr; }
+  .placeCell + .placeCell { margin: -4px 0 0; }
+  .place { flex-direction: row; align-items: center; min-height: 64px; padding: 0.75rem 1.25rem; }
+  .partnerFoot { flex-direction: column; align-items: flex-start; }
 }
 
 /* ---------- 7 · Sticker ---------- */
@@ -862,9 +1027,9 @@ a.notePrompt:focus-visible {
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 6rem);
-  max-width: var(--plakat-max);
+  max-width: var(--v2-max);
   margin-inline: auto;
-  padding: clamp(5rem, 12vw, 10rem) var(--plakat-gutter);
+  padding: var(--v2-raum-3) var(--v2-rand);
 }
 
 .stickGrid {
@@ -963,29 +1128,17 @@ a.notePrompt:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .pillAct,
   .pillGhost { transition: none; }
-  .pillAct:hover { transform: none; }
 
   /* Framer Motion rendert serverseitig immer den Startzustand (gleiches HTML
      für alle). Hier wird er überschrieben: alles hängt sofort, nichts
      bewegt sich, auch keine Parallaxe. */
-  .heroWall,
-  .sheetSlot,
   .heroMan,
-  .heroFoot,
-  .recogImg,
-  .recogText,
-  .gapCell,
-  .note,
-  .joinTitle,
-  .strip,
-  .stickCell {
+  .voices .note,
+  .cardCell {
     clip-path: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
-
-  .strip { rotate: -0.6deg; }
-  .wet { display: none; }
 }
 
 /* Ausgeblendeter Knopf wird beim Tabben wieder sichtbar */
@@ -998,10 +1151,8 @@ a.notePrompt:focus-visible {
   }
 }
 
-/* ---------- Papier-Material (PaperSkin) für Zettel, Beitritt ---------- */
+/* ---------- Papier-Material (PaperSkin) für Zettel ---------- */
 .note { isolation: isolate; --skin-wear: 0.35; --skin-crease: 0.7; }
-.join { isolation: isolate; --skin-crease: 0.5; --skin-wear: 0.4; }
-.strip { isolation: isolate; z-index: 4; --skin-wear: 0; --skin-crease: 0.45; }
 
 /* ---------- Hero: Bahnen abreißen ---------- */
 .sheetFront {
@@ -1012,55 +1163,56 @@ a.notePrompt:focus-visible {
 
 .sheetSlot:nth-child(even) .sheetFront { transform-origin: 100% 0; }
 
-.sheetSlot { cursor: pointer; }
+.sheetSlot { cursor: grab; touch-action: pan-y; user-select: none; }
+.sheetSlot:active { cursor: grabbing; }
 .sheetSlot[data-torn] { cursor: default; }
 .sheetSlot[data-torn] .sheetFront { pointer-events: none; }
 
-.sheetUnder { box-shadow: none; }
-
 .sheetUnderText {
+  /* Oben hängt nach dem Reißen noch ein Rest. Die Zeile steht darunter. */
+  margin-top: auto;
+  margin-bottom: 0.7em;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.05rem, 0.5rem + 1.7vw, 2.3rem);
+  font-size: clamp(1.05rem, 0.5rem + 1.35vw, 2.1rem);
   line-height: 1;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
+/* Filzstift auf Kreppband, über die Kante der ersten Bahn geklebt */
 .tearHint {
   position: absolute;
-  top: -3.1rem;
-  left: 0.25rem;
+  top: -2.15rem;
+  left: 0.6rem;
   z-index: 4;
+  padding: 0.35em 1.15em 0.4em;
+  background: url('/imagery/plakat/tape-3.webp') center / 100% 100% no-repeat;
   font-family: var(--font-plakat-hand), cursive;
   font-weight: 600;
-  font-size: clamp(1.35rem, 1rem + 1vw, 1.9rem);
-  color: var(--v2-act);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+  font-size: clamp(1.35rem, 1rem + 0.8vw, 1.8rem);
+  line-height: 1;
+  color: var(--spc-black);
+  filter: drop-shadow(0.5px 1px 0.75px rgba(0, 0, 0, 0.35));
   pointer-events: none;
   white-space: nowrap;
 }
 
-.tearHint::after {
-  content: '';
-  display: inline-block;
-  width: 1.6em;
-  height: 1em;
-  margin-left: 0.3em;
-  vertical-align: -0.35em;
-  background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cpath d='M2 4c10 1 22 4 30 14m0 0-1-8m1 8-8-1' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 24'%3E%3Cpath d='M2 4c10 1 22 4 30 14m0 0-1-8m1 8-8-1' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+@media (max-width: 760px) {
+  .tearHint { top: -2rem; left: 3.1rem; font-size: 1.3rem; }
 }
 
-@media (max-width: 760px) {
-  .tearHint { top: -2.4rem; font-size: 1.3rem; }
+/* Kleine Handys: Hinweis und untere Zeile bleiben neben dem Papierrest lesbar. */
+@media (max-width: 380px) {
+  .tearHint { font-size: 1.1rem; }
+  .sheetUnder .sheetFoot { display: none; }
+  .sheetUnderText { margin-bottom: 0; font-size: 1rem; }
 }
 
 /* ---------- Stimmen: Zettel heben, verschieben ---------- */
 .note { transition: box-shadow 0.3s var(--v2-ease); }
 .note[data-draggable] { cursor: grab; touch-action: none; }
-.note[data-draggable]:active { cursor: grabbing; box-shadow: 0 34px 46px -20px rgba(0, 0, 0, 0.55); }
+.note[data-draggable]:active { cursor: grabbing; box-shadow: var(--v2-shadow-lifted); }
 
 @media (max-width: 900px) {
   .stickStage { margin-bottom: 2.2rem; }
@@ -1081,14 +1233,58 @@ a.notePrompt:focus-visible {
 }
 .gapRow {
   width: 100%;
-  max-width: min(1200px, calc((100svh - 19rem) * 2.67 + 3rem));
+  max-width: min(var(--v2-breite), calc((100svh - 19rem) * 2.67 + 3rem));
 }
 .gapPoster { aspect-ratio: 4 / 3; }
-.gapLine { margin-top: clamp(1.5rem, 3.5vh, 3rem); }
 .gapSource { margin-top: clamp(1rem, 2.5vh, 2rem); }
 
 @media (max-width: 760px) {
   .gapRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; max-width: none; }
   .gapPoster { aspect-ratio: 3 / 4; padding: 1rem; }
-  .gapLabel { font-size: 0.95rem; margin-top: 0.5rem; }
+  .gapNumber { font-size: 15vw; }
+  /* Beide Sätze beginnen auf derselben Höhe, direkt unter der Zahl */
+  .gapPoster { justify-content: flex-start; }
+  .gapLabel { font-size: 0.95rem; margin-top: 1.25rem; }
+}
+
+/* Rechner: Satz unter die Zahl, Beleg neben die Behauptung, damit nichts leer bleibt */
+@media (min-width: 761px) {
+  .gapPoster { justify-content: flex-start; aspect-ratio: 16 / 10; }
+  .gapLabel { max-width: 22ch; }
+}
+@media (min-width: 1000px) {
+  .gapProofPoster {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .gapLine { grid-row: 1 / 3; }
+  .gapProofText { margin-top: 0.5rem; }
+}
+
+/* ---------- Karten: Sticker kleben auf dem Tisch, nie auf Text ---------- */
+.cardDecal.decalRound { top: -6.75rem; right: 1.5rem; }
+.cardDecal.decalTape { left: auto; right: 4%; bottom: -1.1rem; }
+
+@media (max-width: 900px) {
+  .cardDecal.decalRound { top: -6.75rem; right: 0; width: 5.75rem; font-size: 0.75rem; padding: 0.7rem; }
+  .cardDecal.decalTape { right: 4%; bottom: -2.25rem; }
+  /* Der Sticker hängt unten über: Die Nummer der Telefonseelsorge bleibt frei. */
+  .cards .cardsHelp { margin-top: 5rem; }
+}
+
+@media (max-width: 760px) {
+  .voices,
+  .cards { padding-block: 3.5rem; }
+  .notes { margin-top: 2rem; }
+  .voicesFoot { margin-top: 1.75rem; }
+  .partnerInner { padding-block: 3.5rem; }
+  .gapProof { margin-top: 2.25rem; }
+  .gap { min-height: 0; padding-block: 3rem 2.5rem; }
+  .cards { padding-bottom: 3.5rem; }
+  /* Rechts daneben klebt der runde Sticker. */
+  .cards .cardsTitle { padding-right: 7.5rem; text-wrap: balance; }
+  .myth { height: 140vh; }
+  .cardAnswer { margin-bottom: 0.5rem; }
 }

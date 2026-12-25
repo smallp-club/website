@@ -76,9 +76,8 @@ export default async function AdminInboxDetailPage({ params, searchParams }: Pag
       <PageHead
         eyebrow="bericht prüfen"
         title={story.pseudonym}
-        lead={`${DATE_TIME_LONG.format(new Date(story.created_at))}${story.age_range ? ` · alter: ${story.age_range.replace('_', '–')}` : ''}`}
-        size="compact"
-        wall="night"
+        lead={`${DATE_TIME_LONG.format(new Date(story.created_at))}${story.age_range ? ` · alter: ${story.age_range.replace('_', ' bis ')}` : ''}`}
+        size="klein"
       >
         <ul className={ui.flags} role="list" aria-label="status und flags">
           <li>
@@ -117,13 +116,13 @@ export default async function AdminInboxDetailPage({ params, searchParams }: Pag
           <div className={styles.actionRow}>
             <form action={approveStoryAction}>
               <input type="hidden" name="story_id" value={story.id} />
-              <SubmitButton variant="accent" loadingLabel="lasse durch …">
+              <SubmitButton variant="accent" loadingLabel="einen moment">
                 durchlassen
               </SubmitButton>
             </form>
             <form action={rejectStoryAction}>
               <input type="hidden" name="story_id" value={story.id} />
-              <SubmitButton variant="destructive" loadingLabel="lehne ab …">
+              <SubmitButton variant="destructive" loadingLabel="einen moment">
                 nicht durch
               </SubmitButton>
             </form>
@@ -179,7 +178,7 @@ export default async function AdminInboxDetailPage({ params, searchParams }: Pag
                   authenticator-app sind die bewusste bestätigung.
                 </p>
                 <div>
-                  <SubmitButton variant="primary" loadingLabel="sperre …">
+                  <SubmitButton variant="primary" loadingLabel="einen moment">
                     account löschen + sperren
                   </SubmitButton>
                 </div>

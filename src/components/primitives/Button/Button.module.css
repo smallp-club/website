@@ -3,13 +3,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--touch-min);
-  padding: 0 var(--space-5);
+  min-height: 3.25rem;
+  padding: 0.5rem 1.75rem;
   border-radius: var(--radius-pill);
-  font-family: var(--font-body);
-  font-size: var(--text-body-md);
-  font-weight: var(--weight-medium);
-  line-height: 1;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0;
   text-decoration: none;
   white-space: nowrap;
@@ -22,11 +22,10 @@
   color: var(--text-strong);
   box-sizing: border-box;
   transition:
-    background-color var(--duration-base) var(--ease-standard),
-    border-color var(--duration-base) var(--ease-standard),
-    color var(--duration-base) var(--ease-standard),
-    transform var(--duration-base) var(--ease-standard),
-    box-shadow var(--duration-base) var(--ease-standard);
+    transform 160ms var(--v2-ease),
+    background-color 160ms var(--v2-ease),
+    border-color 160ms var(--v2-ease),
+    color 160ms var(--v2-ease);
 }
 
 .button[data-full-width='true'] {
@@ -50,94 +49,51 @@
   align-items: center;
 }
 
-/* ---- Variants ---- */
+/* ---- Varianten ----
+   Glatt, ohne Papier und ohne Schatten. Unter dem Finger geben alle gleich nach. */
 
-/* Primary */
 .button[data-variant='primary'] {
-  background-color: var(--text-strong);
-  color: var(--text-on-inverse);
-  border-color: var(--text-strong);
+  background-color: var(--spc-black);
+  color: var(--v2-paper);
 }
 
-.button[data-variant='primary']:hover:not(:disabled) {
-  background-color: var(--spc-ink);
-  border-color: var(--spc-ink);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.button[data-variant='primary']:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: none;
-}
-
-/* Accent — geht dunkler bei Hover, nicht heller */
 .button[data-variant='accent'] {
-  background-color: var(--spc-turquoise);
-  color: var(--spc-black);
-  border-color: var(--spc-turquoise);
+  background-color: var(--v2-act);
+  color: var(--v2-on-act);
 }
 
-.button[data-variant='accent']:hover:not(:disabled) {
-  background-color: var(--spc-turquoise-press);
-  border-color: var(--spc-turquoise-press);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.button[data-variant='accent']:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: none;
-}
-
-/* Ghost */
 .button[data-variant='ghost'] {
-  background-color: transparent;
-  color: var(--text-strong);
-  border-color: var(--text-strong);
+  border-color: currentColor;
 }
 
-.button[data-variant='ghost']:hover:not(:disabled) {
-  background-color: var(--surface-sunken);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
-}
-
-.button[data-variant='ghost']:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: none;
-}
-
-/* Destructive — nur Member-Bereich. Grund in Sienna-Press: Off-White darauf 5,61:1 (AA),
-   reines Sienna hätte nur 4,08:1. */
+/* Nur im Mit-glied- und Admin-Bereich. Sienna-Press: Off-White darauf 5,61:1. */
 .button[data-variant='destructive'] {
   background-color: var(--spc-sienna-press);
   color: var(--spc-offwhite);
-  border-color: var(--spc-sienna-press);
 }
 
-.button[data-variant='destructive']:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--spc-sienna-press) 88%, var(--spc-black));
-  border-color: color-mix(in srgb, var(--spc-sienna-press) 88%, var(--spc-black));
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) and (pointer: fine) {
+  .button[data-variant='primary']:hover:not(:disabled) {
+    background-color: var(--v2-deep);
+  }
+
+  .button[data-variant='accent']:hover:not(:disabled) {
+    background-color: var(--v2-act-hover);
+  }
+
+  .button[data-variant='ghost']:hover:not(:disabled) {
+    border-color: var(--spc-black);
+    background-color: var(--spc-black);
+    color: var(--v2-paper);
+  }
+
+  .button[data-variant='destructive']:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--spc-sienna-press) 88%, var(--spc-black));
+  }
 }
 
-.button[data-variant='destructive']:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: none;
-}
-
-/* Hover-IN nutzt --ease-out (premium-ankommen), Hover-OUT bleibt --ease-standard
-   aus der Base-Transition. Asymmetrie zwischen Ankunft und Abgang — subtile
-   Micro-Wahrnehmung, kein lautes Detail. */
-.button:hover:not(:disabled) {
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out),
-    color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
+.button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* Focus universal.
@@ -161,9 +117,12 @@
   cursor: progress;
 }
 
-/* Reduced-Motion: kein Hover-Lift, nur Color-Change */
 @media (prefers-reduced-motion: reduce) {
-  .button:hover:not(:disabled) {
+  .button {
+    transition: none;
+  }
+
+  .button:active:not(:disabled) {
     transform: none;
   }
 }

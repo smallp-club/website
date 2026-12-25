@@ -9,10 +9,7 @@ import {
   rollPseudonymsAction,
   completeOnboardingAndContinue,
 } from '../actions';
-import {
-  initialPseudonymFormState,
-  type PseudonymFormState,
-} from '../onboarding-types';
+import { initialPseudonymFormState, type PseudonymFormState } from '../onboarding-types';
 import styles from './OnboardingStepper.module.css';
 
 type Step = 1 | 2;
@@ -20,11 +17,14 @@ type Step = 1 | 2;
 interface OnboardingStepperProps {
   currentPseudonym: string;
   initialSuggestions: string[];
+  /** Der Name kommt vom Plakat, die Person hat ihn vor dem Anmelden selbst gewürfelt. */
+  rolled?: boolean;
 }
 
 export function OnboardingStepper({
   currentPseudonym,
   initialSuggestions,
+  rolled = false,
 }: OnboardingStepperProps) {
   const [step, setStep] = useState<Step>(1);
   const [pseudonym, setPseudonym] = useState(currentPseudonym);
@@ -35,6 +35,7 @@ export function OnboardingStepper({
         <PseudonymStep
           currentPseudonym={pseudonym}
           initialSuggestions={initialSuggestions}
+          rolled={rolled}
           onAdvance={(newName) => {
             if (newName) setPseudonym(newName);
             setStep(2);
@@ -52,12 +53,14 @@ export function OnboardingStepper({
 interface PseudonymStepProps {
   currentPseudonym: string;
   initialSuggestions: string[];
+  rolled: boolean;
   onAdvance: (newPseudonym?: string) => void;
 }
 
 function PseudonymStep({
   currentPseudonym,
   initialSuggestions,
+  rolled,
   onAdvance,
 }: PseudonymStepProps) {
   const [suggestions, setSuggestions] = useState(initialSuggestions);
@@ -65,7 +68,7 @@ function PseudonymStep({
   const [acceptingName, setAcceptingName] = useState<string | null>(null);
   const [state, formAction] = useActionState<PseudonymFormState, FormData>(
     acceptPseudonymAction,
-    initialPseudonymFormState
+    initialPseudonymFormState,
   );
 
   useEffect(() => {
@@ -95,21 +98,26 @@ function PseudonymStep({
   return (
     <PageHead
       eyebrow="schritt 1 von 2"
-      size="compact"
+      size="klein"
       poster="act"
       title="du bist drin."
       lead={
-        <>
-          ab jetzt mit-glied. auch ohne-glied. wir nennen dich erstmal{' '}
-          <strong>{currentPseudonym}</strong>. den
-          kannst du behalten, oder du würfelst was anderes. mehr als wählen
-          kannst du nicht, freitext gibt es nicht.
-        </>
+        rolled ? (
+          <>
+            ab jetzt mit-glied. auch ohne-glied. und du heißt <strong>{currentPseudonym}</strong>,
+            so wie du es gewürfelt hast. passt nicht mehr? dann nimm einen anderen.
+          </>
+        ) : (
+          <>
+            ab jetzt mit-glied. auch ohne-glied. wir nennen dich erstmal{' '}
+            <strong>{currentPseudonym}</strong>. den kannst du behalten, oder du würfelst was
+            anderes. mehr als wählen kannst du nicht, freitext gibt es nicht.
+          </>
+        )
       }
     >
       <p className={pageStyles.fine}>
-        würfel so oft du willst. der name, den du nimmst, bleibt. später
-        wechseln geht nicht.
+        würfel so oft du willst. der name, den du nimmst, bleibt. später wechseln geht nicht.
       </p>
 
       <ul className={styles.suggestionList} role="list">
@@ -121,7 +129,7 @@ function PseudonymStep({
               onClick={() => handleAccept(name)}
               disabled={acceptingName !== null || isRolling}
               data-loading={acceptingName === name || undefined}
-              aria-label={`pseudonym ${name} übernehmen`}
+              aria-label={`clubname ${name} übernehmen`}
             >
               {name}
             </button>
@@ -142,11 +150,11 @@ function PseudonymStep({
           onClick={handleRoll}
           disabled={isRolling || acceptingName !== null}
         >
-          {isRolling ? 'würfle …' : 'neu würfeln'}
+          {isRolling ? 'einen moment' : 'neu würfeln'}
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant={rolled ? 'accent' : 'ghost'}
           onClick={() => onAdvance()}
           disabled={acceptingName !== null || isRolling}
         >
@@ -165,9 +173,9 @@ function ShopPreviewStep() {
     <>
       <PageHead
         eyebrow="schritt 2 von 2"
-        size="compact"
-        title="bald zu haben."
-        lead="sticker, shirts, taschen. wenn der shop aufmacht, bekommst du eine mail."
+        size="klein"
+        title="noch nicht zu haben."
+        lead="sticker, shirts, taschen. das haben wir vor. ein datum gibt es noch nicht."
       />
 
       <Wide label="shop-vorschau">
@@ -178,11 +186,11 @@ function ShopPreviewStep() {
         </ul>
 
         <p className={[pageStyles.note, styles.tileNote].join(' ')}>
-          noch gibt es nichts zu kaufen. die fotos kommen mit dem shop.
+          noch gibt es nichts zu kaufen und nichts zu fotografieren.
         </p>
 
         <form action={completeOnboardingAndContinue} className={styles.finishRow}>
-          <SubmitButton variant="primary" loadingLabel="bringe dich rein …">
+          <SubmitButton variant="accent" loadingLabel="einen moment">
             alles klar. zum eingang.
           </SubmitButton>
         </form>
