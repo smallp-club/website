@@ -56,12 +56,17 @@
 
 .meta {
   margin: 1rem 0 0 !important;
-  font-size: var(--v2-caption);
+  font-size: var(--v2-small);
   color: var(--v2-muted-on-paper);
 }
 
 .full {
   margin: 2rem 0 0 !important;
+}
+
+.note .spuren {
+  margin: 1.25rem 0 0;
+  font-size: var(--v2-small);
 }
 
 .fullLink {

@@ -179,7 +179,10 @@ Ein Nein reicht, dann neu machen. Und unter die Bilder gehört ein Satz, dass ei
 | `plakat/kuechentisch.webp` | club | drei Freunde, der Anfang |
 | `plakat/schreibtisch.webp` | club | einer streicht einen Satz durch |
 | `plakat/stickerbogen.webp` | shop | ein Sticker geht vom Bogen ab |
-| `plakat/schwimmbad.webp` | keller | Sachen von vielen, keiner im Bild |
+| `plakat/schwimmbad.webp` | keller, magazin | Sachen von vielen, keiner im Bild |
+| `plakat/stuhlkreis.webp` | partner | Stuhlkreis, ein Platz ist türkis und noch frei |
+| `plakat/bettkante.webp` | keller, magazin | zwei Tassen, niemand im Bild |
+| `plakat/promenade.webp` | stimmen, keller | einer schreibt, der Hund wartet |
 
 Referenz für neue Motive ist `normal/tassen.webp`.
 

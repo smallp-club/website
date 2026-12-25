@@ -3,11 +3,13 @@
 import { useRef, useState, type RefObject } from 'react';
 import { Button } from '@/components/primitives/Button';
 import { SITE_URL } from '@/lib/seo';
+import { linkKopieren, linkTeilen, type TeilenStand } from '@/lib/teilen';
 import { Buehne, usePapier } from '../Papier';
 import { PaperSkin } from '../PaperSkin';
 import { random } from '../PaperSkin/papier';
 import { wegenDir } from './worte';
 import styles from './Einladung.module.css';
+import { MACHER } from '@/content/macher';
 
 const LINK = `${SITE_URL}/mit-glied`;
 const TEXT = 'ein club für alle, die beim längenvergleich nicht mehr mitmachen.';
@@ -28,7 +30,7 @@ export interface EinladungProps {
 export function Einladung({ zahl }: EinladungProps) {
   const [ab, setAb] = useState<ReadonlySet<number>>(new Set());
   const [aushang, setAushang] = useState(0);
-  const [stand, setStand] = useState<'' | 'kopiert' | 'geteilt' | 'ging-nicht'>('');
+  const [stand, setStand] = useState<TeilenStand>('');
   const reissen = useRef<((i: number) => void) | null>(null);
 
   const abreissen = (i = REIHE.find((n) => !ab.has(n))) => {
@@ -42,27 +44,13 @@ export function Einladung({ zahl }: EinladungProps) {
     }, 1400);
   };
 
-  const kopieren = async (i?: number) => {
-    try {
-      await navigator.clipboard.writeText(LINK);
-      abreissen(i);
-      setStand('kopiert');
-    } catch {
-      setStand('ging-nicht');
-    }
+  const fertig = (neu: TeilenStand, i?: number) => {
+    if (!neu) return;
+    if (neu !== 'ging-nicht') abreissen(i);
+    setStand(neu);
   };
-
-  const teilen = async () => {
-    if (!navigator.share) return kopieren();
-    try {
-      await navigator.share({ text: TEXT, url: LINK });
-      abreissen();
-      setStand('geteilt');
-    } catch (err) {
-      // Wer das Menü wieder zumacht, hat nichts falsch gemacht.
-      if (!(err instanceof DOMException && err.name === 'AbortError')) setStand('ging-nicht');
-    }
-  };
+  const kopieren = async (i?: number) => fertig(await linkKopieren(LINK), i);
+  const teilen = async () => fertig(await linkTeilen({ text: TEXT, url: LINK }));
 
   return (
     <section className={styles.wand} aria-labelledby="einladung-titel" id="einladen">
@@ -102,7 +90,7 @@ export function Einladung({ zahl }: EinladungProps) {
               ? 'wir zählen nicht mit und erfahren nicht, wem du den link schickst.'
               : zahl === 0
                 ? 'steht noch auf null. das sagt nichts über dich. gezählt wird nur, wer drinnen ja sagt, immer montags.'
-                : 'mitgezählt wird nur, wer das drinnen erlaubt hat. du siehst die zahl, nie einen namen. kethe sieht, welcher clubname wen geholt hat. neu gezählt wird montags.'}
+                : `mitgezählt wird nur, wer das drinnen erlaubt hat. du siehst die zahl, nie einen namen. ${MACHER} vom club sieht, welcher clubname wen geholt hat. neu gezählt wird montags.`}
           </p>
         </div>
       </div>

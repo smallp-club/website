@@ -1,4 +1,5 @@
 import type { FourPosters } from '@/components/v2/Wall3d/types';
+import { MACHER } from '@/content/macher';
 
 /** Kapitel 01 bis 04 von /club. Sie hängen als Plakate in der Unterführung. */
 export const CHAPTERS: FourPosters = [
@@ -7,7 +8,7 @@ export const CHAPTERS: FourPosters = [
     eyebrow: 'wie es anfing',
     title: 'drei freunde, ein abend.',
     text: [
-      'kethe saß mit zwei freunden zusammen. irgendwann ging es um penisse, um die größe und darum, dass nie einer drüber redet.',
+      `der mann hinter dem club heißt hier ${MACHER}. an dem abend saß er mit zwei freunden zusammen, und irgendwann ging es um penisse, um die größe und darum, dass nie einer drüber redet.`,
       'keiner hatte das vorher laut gesagt. alle drei kannten das gefühl seit der schule: umkleide, schwimmbad, später das erste mal mit jemandem.',
     ],
     tone: 'paper',
@@ -39,9 +40,9 @@ export const CHAPTERS: FourPosters = [
   {
     nr: '04',
     eyebrow: 'wer dahinter steht',
-    title: 'kethe. ruhrgebiet. bisher allein.',
+    title: `${MACHER}. ruhrgebiet. bisher allein.`,
     text: [
-      'kethe theermann ist designer und hat small p club angefangen. er schreibt die texte, baut die seite und liest jeden eingereichten bericht selbst.',
+      `${MACHER} ist ein clubname, so einen bekommt hier jeder. dahinter steckt ein designer. er schreibt die texte, baut die seite und liest jeden eingereichten bericht selbst.`,
       'ein ein-mann-club also, mit offener tür.',
     ],
     tone: 'paper',

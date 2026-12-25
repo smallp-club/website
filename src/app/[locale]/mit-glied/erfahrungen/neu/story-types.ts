@@ -9,6 +9,7 @@
  */
 
 import type { PromptKey, AgeRange, StoryStatus } from '@/lib/supabase/types';
+import { MACHER } from '@/content/macher';
 
 export type StoryFormState =
   | { status: 'idle' }
@@ -35,7 +36,7 @@ export const PROMPT_LABEL = Object.fromEntries(
 
 /** So heißt der Stand eines eigenen Berichts, überall gleich. */
 export const STATUS_LABEL: Record<StoryStatus, string> = {
-  pending: 'liegt bei kethe',
+  pending: `liegt bei ${MACHER}`,
   approved: 'erschienen',
   rejected: 'nicht durch',
 };

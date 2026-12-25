@@ -2,7 +2,9 @@ import { Chapter, Page, PageHead, Pair, Points, pageStyles } from '@/components/
 
 import styles from './page.module.css';
 import { ORG_ID, jsonLd, webPageNode, pageMetadata } from '@/lib/seo';
+import { HilfeBeimSchreiben } from '@/components/v2/Hilfe';
 import { Mail } from '@/components/v2/Mail';
+import { MACHER } from '@/content/macher';
 
 export const metadata = pageMetadata({
   path: '/kontakt',
@@ -31,7 +33,7 @@ export default function KontaktPage() {
       <PageHead
         eyebrow="service"
         title="kontakt"
-        lead="schreib uns. ja, auch über penisse. am anderen ende sitzt kethe, kein bot."
+        lead={`schreib uns. ja, auch über penisse. am anderen ende sitzt ein mensch, clubname ${MACHER}, kein bot.`}
         place="briefkasten"
       >
         <a href="mailto:hello@smallp.club" className={styles.mailto}>
@@ -41,34 +43,38 @@ export default function KontaktPage() {
           für alles: einen mythos vorschlagen, als organisation mitmachen, daten löschen lassen,
           einfach hallo sagen.
         </p>
+        <p className={styles.sheetNote}>
+          geht es dir gerade schlecht? <a href="#hilfe">hier ist schneller jemand da.</a>
+        </p>
       </PageHead>
 
       <Pair>
-        <Chapter title="was wir nicht haben">
-          <Points
-            items={[
-              {
-                lead: 'kein kontaktformular.',
-                text: "das wäre noch ein dienst, der deine daten weiterleitet. brauchen wir nicht, eine mail tut's auch.",
-              },
-              {
-                lead: 'keine telefonnummer.',
-                text: 'wir telefonieren nicht. mail funktioniert besser und ist nachlesbar.',
-              },
-              {
-                lead: 'keine social-media-dms.',
-                text: 'wenn du uns dort findest: schreib uns trotzdem per mail. dms gehen bei uns gern mal unter.',
-              },
-            ]}
-          />
+        <Chapter title="wie schnell wir antworten">
+          <p>
+            wir lesen jede mail. den club macht einer allein, deshalb können wir dir keine feste
+            zeit nennen. geht es um datenschutz oder sicherheit, schreib das in den betreff, dann
+            fällt es auf.
+          </p>
+          <HilfeBeimSchreiben id="hilfe" />
         </Chapter>
         <div>
-          <Chapter title="wie schnell wir antworten">
-            <p>
-              wir lesen jede mail. den club macht einer allein, deshalb können wir dir keine feste
-              zeit nennen. geht es um datenschutz oder sicherheit, schreib das in den betreff, dann
-              fällt es auf.
-            </p>
+          <Chapter title="was wir nicht haben">
+            <Points
+              items={[
+                {
+                  lead: 'kein kontaktformular.',
+                  text: 'das wäre noch ein dienst, der deine daten weiterleitet. brauchen wir nicht, eine mail tut’s auch.',
+                },
+                {
+                  lead: 'keine telefonnummer.',
+                  text: 'wir telefonieren nicht. mail funktioniert besser und ist nachlesbar.',
+                },
+                {
+                  lead: 'keine social-media-dms.',
+                  text: 'wenn du uns dort findest: schreib uns trotzdem per mail. dms gehen bei uns gern mal unter.',
+                },
+              ]}
+            />
           </Chapter>
           <Chapter title="für sicherheitsforscher">
             <p>

@@ -14,10 +14,12 @@ import {
   type StoryFormState,
 } from '../story-types';
 import { SuicideHelpStrip } from '@/app/[locale]/_components/SuicideHelpStrip';
+import { HilfeBeimSchreiben } from '@/components/v2/Hilfe';
 import { PaperSkin } from '@/components/v2/PaperSkin';
 import { Tape } from '@/components/v2/Tape';
 import styles from './StoryForm.module.css';
 import { Clubname } from '@/components/v2/Clubname';
+import { MACHER } from '@/content/macher';
 
 interface StoryFormProps {
   /** Vorausgewählter Satzanfang (aus ?prompt=, bereits validiert). */
@@ -44,7 +46,7 @@ export function StoryForm({ pseudonym, initialPrompt }: StoryFormProps) {
       <Chapter id="eingereicht" eyebrow="eingereicht" title={voice.heading}>
         <p>{voice.body}</p>
         <Note>
-          kethe schaut das an. kann ein paar tage dauern. kommt es durch, taucht es auf{' '}
+          {MACHER} schaut das an. kann ein paar tage dauern. kommt es durch, taucht es auf{' '}
           <strong>/stimmen</strong> auf, mit deinem clubnamen darunter.
         </Note>
 
@@ -233,6 +235,8 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
             ))}
           </div>
         </fieldset>
+
+        <HilfeBeimSchreiben />
 
         <div className={styles.actions}>
           <SubmitPill />

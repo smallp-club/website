@@ -48,7 +48,15 @@ export function Place({ name }: { name: PlaceName }) {
         const [{ createPlace }, { build }] = await Promise.all([import('./scene'), BUILD[name]()]);
         if (gone()) return;
         const phone = window.innerWidth < 760;
-        const place = await createPlace({ build, host, head, poster, tilt, phone });
+        const place = await createPlace({
+          build,
+          host,
+          head,
+          poster,
+          tilt,
+          phone,
+          calm: calm.matches,
+        });
         if (gone()) return place.dispose();
         place.update(0, 0, 0, 0);
         await place.compile();

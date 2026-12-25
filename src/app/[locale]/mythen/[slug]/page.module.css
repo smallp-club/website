@@ -4,3 +4,8 @@
   margin: var(--v2-raum-2) 0 0;
   font-size: var(--v2-body);
 }
+
+.spuren {
+  margin: var(--v2-raum-1) 0 0;
+  font-size: var(--v2-small);
+}

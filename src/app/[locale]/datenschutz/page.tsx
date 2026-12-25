@@ -160,12 +160,12 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               Schickst du einen Bericht oder Kommentar ab, sucht zuerst ein Programm nach bestimmten
               Wörtern und Mustern, zum Beispiel nach Beleidigungen, Drohungen, Kontaktdaten oder
               Hinweisen auf Suizid oder sexuelle Gewalt. Manche Texte lehnt es sofort ab, die
-              speichern wir nicht. Bei anderen speichert es einen Vermerk, damit Kethe genauer
-              hinschaut.
+              speichern wir nicht. Bei anderen speichert es einen Vermerk, damit wir genauer
+              hinschauen.
             </p>
             <p className={styles.providerDetail}>
               Aus Berichten bilden wir außerdem Prüfwerte, um doppelte Texte zu erkennen. Erscheinen
-              kann ein Text nur, wenn Kethe ihn gelesen und freigegeben hat.
+              kann ein Text nur, wenn wir ihn gelesen und freigegeben haben.
             </p>
             <p className={styles.providerDetail}>
               Meldest du einen Bericht, speichern wir deine Begründung, falls du eine schreibst, und

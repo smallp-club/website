@@ -28,8 +28,16 @@ const RIP_AT = /* glsl */ `
   // Der Riss läuft mit der Ablösekante mit: Wo der Bogen noch klebt, ist er heil.
   uniform vec3 uTear;
   float openAt(vec2 p){ return smoothstep(0., .05, dot(p, uTear.xy) - uTear.z); }
+  #ifdef RISS
+    // Fertige Risskante, dieselbe wie im HTML: rot die Kante, grün der helle Saum, in Metern.
+    uniform sampler2D uRiss;
+    vec2 rissAt(vec2 p){ return texture2D(uRiss, vec2(p.x / uSize.x + .5, .5)).xy; }
+  #endif
   float ripAt(vec2 p){
     float x = p.x / uSize.x;
+    #ifdef RISS
+      return p.y - uSize.y * .5 + uRip.x + rissAt(p).x;
+    #endif
     return p.y - uSize.y * .5 + uRip.x + uRip.y * x + uRip.z * (1. - 4. * x * x)
       + (fbm(vec2(p.x * 6. + uSeed, uSeed * 3.)) - .45) * .13 + (fbm(vec2(p.x * 42., uSeed)) - .45) * .022;
   }
@@ -243,7 +251,7 @@ export function makeSheet(
   w: number,
   h: number,
   tex: SheetTextures,
-  opt: { /** Lässt sich aufrollen, abziehen und zerreißen. */ peel?: boolean; /** Kann ein- und ausblenden. */ fade?: boolean; /** Ausschnitt des Knitterfotos, sonst liegt es mittig. */ grain?: THREE.Vector4; /** Versatz der Kachel in Metern. */ tileAt?: THREE.Vector2; /** So viele Punkte halten den Bogen, statt dass er klebt. */ pins?: number; /** Stärke des Kontaktschattens, 1 = wie im Tunnel, 0 = keiner. */ contact?: number; /** Größe einer Kachel des Untergrunds in Metern. */ tile?: THREE.Vector2; seed: number; paper?: 'a' | 'b'; torn?: number; segments?: number; time: THREE.IUniform<number>; crease?: number; relief?: number; /** -1, wenn die Wand gegenüber hängt */ side?: 1 | -1; /** Ohne Glanz: spart bei vielen Lampen den größten Teil der Rechnung. */ matte?: boolean },
+  opt: { /** Lässt sich aufrollen, abziehen und zerreißen. */ peel?: boolean; /** Feste Risskante statt einer gerechneten, nur mit `peel`. */ riss?: THREE.Texture; /** Kann ein- und ausblenden. */ fade?: boolean; /** Ausschnitt des Knitterfotos, sonst liegt es mittig. */ grain?: THREE.Vector4; /** Versatz der Kachel in Metern. */ tileAt?: THREE.Vector2; /** So viele Punkte halten den Bogen, statt dass er klebt. */ pins?: number; /** Stärke des Kontaktschattens, 1 = wie im Tunnel, 0 = keiner. */ contact?: number; /** Größe einer Kachel des Untergrunds in Metern. */ tile?: THREE.Vector2; seed: number; paper?: 'a' | 'b'; torn?: number; segments?: number; time: THREE.IUniform<number>; crease?: number; relief?: number; /** -1, wenn die Wand gegenüber hängt */ side?: 1 | -1; /** Ohne Glanz: spart bei vielen Lampen den größten Teil der Rechnung. */ matte?: boolean },
 ): Sheet3D {
   const u: PaperUniforms = {
     uSize: { value: new THREE.Vector2(w, h) },
@@ -272,6 +280,10 @@ export function makeSheet(
   const defines: Record<string, number> = {};
   if (opt.pins) defines.PINS = opt.pins;
   if (opt.peel) defines.PEEL = 1;
+  if (opt.riss) {
+    defines.RISS = 1;
+    u.uRiss = { value: opt.riss };
+  }
   const extra = {
     uPaper: { value: opt.paper === 'b' ? tex.paperB : tex.paperA },
     uBrickN: { value: tex.brickN },
@@ -326,6 +338,9 @@ export function makeSheet(
              if (rd < 0.) discard;
              // Beim Reißen bleibt der Papierkern stehen: heller, faseriger Saum, mal schmal, mal breit.
              float hem = uRip.w > 0. ? .004 + .05 * vn(vec2(vP.x * 11., uSeed * 2.)) * vn(vec2(vP.x * 31. + 5., uSeed)) : .004;
+             #ifdef RISS
+               hem = rissAt(vP).y;
+             #endif
              hem *= .7 + .6 * vn(vP * 120.);
              ink = mix(ink, vec3(.9, .88, .82) * (.9 + .14 * vn(vP * 210.)), smoothstep(hem, hem * .72, rd) * openAt(vP));
            }

@@ -19,6 +19,7 @@ import { PaperSkin } from '@/components/v2/PaperSkin';
 import { Tape } from '@/components/v2/Tape';
 import styles from './erfahrungen.module.css';
 import { Clubname } from '@/components/v2/Clubname';
+import { MACHER } from '@/content/macher';
 
 export const metadata = {
   title: 'berichte.',
@@ -49,7 +50,7 @@ export default async function ErfahrungenListePage() {
           title={SCHREIBEN_OFFEN ? "schreib's auf. einer liest mit." : 'deine berichte.'}
           lead={
             SCHREIBEN_OFFEN
-              ? 'ein satzanfang, dein text, dein clubname. kethe liest jeden bericht, bevor er auf /stimmen erscheint. deine mail-adresse steht nirgends.'
+              ? `ein satzanfang, dein text, dein clubname. ${MACHER} vom club liest jeden bericht, bevor er auf /stimmen erscheint. deine mail-adresse steht nirgends.`
               : SCHREIBEN_ZU
           }
         />

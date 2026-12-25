@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { Beitritt } from '@/components/v2/Beitritt';
 import { Page, Wide, pageStyles } from '@/components/v2/Page';
 import { MythList } from '@/components/v2/MythList';
+import { Spuren } from '@/components/v2/Spuren';
 import { Link } from '@/i18n/navigation';
 import {
   OG_IMAGE,
@@ -143,6 +144,7 @@ export default async function MythosDetailPage({ params }: PageProps) {
               alle {MYTH_COUNT_WORD} mythen
             </Link>
           </p>
+          <Spuren className={styles.spuren} linkClassName={pageStyles.link} />
         </Wide>
       )}
     </Page>

@@ -36,3 +36,19 @@
   line-height: 1.6;
   color: var(--spc-black);
 }
+
+.sheetNote a {
+  position: relative;
+  padding-block: 0.625rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.sheetNote a:focus-visible {
+  outline: 2px solid var(--spc-turquoise-deep);
+  outline-offset: 2px;
+  border-radius: 3px;
+}

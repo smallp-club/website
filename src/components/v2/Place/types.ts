@@ -11,6 +11,8 @@ export interface Box {
 
 export interface Poster extends Sheet3D {
   g: THREE.Group;
+  /** Was von einem älteren Bogen darüber noch hängt. */
+  rest?: Sheet3D;
   /** Dreht zusätzlich um einen Punkt des Bogens und rückt ihn, etwa beim Pendeln. */
   pose(rot: number, px: number, py: number, dy?: number, dz?: number, swing?: number): void;
 }
@@ -35,6 +37,8 @@ export interface Ctx {
   vw: number;
   vh: number;
   phone: boolean;
+  /** Weniger Bewegung gewünscht: Es wird genau ein Bild gezeichnet, ohne Vormachen. */
+  calm: boolean;
   /** Schrift der Plakate, für alles Gedruckte. */
   font: string;
   /** Freie Stelle neben oder unter dem Text. */

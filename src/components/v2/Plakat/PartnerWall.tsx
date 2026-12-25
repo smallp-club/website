@@ -25,8 +25,8 @@ export function PartnerWall() {
           hier ist noch platz.
         </h2>
         <p className={styles.partnerText}>
-          für organisationen, die seit jahren mit jungen und männern arbeiten. noch klebt hier
-          niemand. wer zusagt, hängt hier mit logo und einem satz.
+          für alle, die mit jungen und männern arbeiten: vereine, beratungen, schulen, praxen. noch
+          klebt hier niemand. wer zusagt, hängt hier mit logo und einem satz. flyer fürs wartezimmer sind geplant.
         </p>
         <Aushang className={styles.placesWall} shade={0.16}>
         <ul className={styles.places} role="list">

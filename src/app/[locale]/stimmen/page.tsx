@@ -31,6 +31,7 @@ import { PROMPT_LABEL, PROMPT_OPTIONS } from '../mit-glied/erfahrungen/neu/story
 import { ReportForm } from './_components/ReportForm';
 import styles from './stimmen.module.css';
 import { pageMetadata } from '@/lib/seo';
+import { MACHER } from '@/content/macher';
 
 export const metadata = pageMetadata({
   path: '/stimmen',
@@ -112,7 +113,7 @@ export default async function StimmenPage() {
       </ul>
       <Note>
         {SCHREIBEN_OFFEN
-          ? 'kein feed, kein ranking. mit-glieder können reagieren und kommentieren, kethe liest jeden kommentar vorher.'
+          ? `kein feed, kein ranking. mit-glieder können reagieren und kommentieren, ${MACHER} vom club liest jeden kommentar vorher.`
           : 'kein feed, kein ranking. mit-glieder können reagieren. kommentieren geht gerade nicht.'}
       </Note>
     </div>
@@ -170,21 +171,24 @@ export default async function StimmenPage() {
         place="kacheln"
         eyebrow="stimmen"
         title={kopfTitel(rows.length)}
-        lead="mit-glieder schreiben über penisse, den vergleich und was das mit ihnen macht. kethe liest jeden bericht, bevor er hier steht."
+        lead={`mit-glieder schreiben über penisse, den vergleich und was das mit ihnen macht. wer den club macht, heißt hier ${MACHER} und liest jeden bericht, bevor er erscheint.`}
         aside={
-          <Snapshot
-            src="/imagery/plakat/parkbank.webp"
-            ratio="4/5"
-            tilt={1.8}
-            alt="ein mann auf einer parkbank tippt in sein handy, das gesicht vom bild weg, neben ihm wartet ein hund an der leine."
-          />
+          <div>
+            <Snapshot
+              src="/imagery/plakat/promenade.webp"
+              ratio="4/5"
+              tilt={1.8}
+              alt="ein mann sitzt am wasser auf einer bank und tippt in sein handy, von hinten zu sehen. neben ihm wartet sein hund."
+            />
+            <Note>das foto hat eine ki gemacht.</Note>
+          </div>
         }
       />
 
       {rows.length === 0 ? (
         <Chapter title="hier steht noch kein bericht." aside={satzanfaenge}>
           <p>der club ist jung, und hier erscheint nur, was jemand selbst aufgeschrieben hat.</p>
-          {SCHREIBEN_OFFEN && <p>die ersten texte schreibt kethe, unter eigenem clubnamen.</p>}
+          {SCHREIBEN_OFFEN && <p>die ersten texte schreibt {MACHER} vom club.</p>}
         </Chapter>
       ) : rows.length < 3 ? (
         <Chapter

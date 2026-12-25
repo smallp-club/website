@@ -8,6 +8,7 @@ import { moderateStory, hasSuicideFlag } from '@/lib/members/moderation/check';
 import { extractShingles } from '@/lib/members/moderation/shingles';
 import { SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
 import type { PromptKey, AgeRange } from '@/lib/supabase/types';
+import { MACHER } from '@/content/macher';
 
 const BRIGADING_FLAG = 'flag_high:brigading_wave';
 import {
@@ -118,7 +119,7 @@ export async function submitStoryAction(
     return {
       status: 'error',
       message:
-        'dein bericht ist in unserer automatischen prüfung hängen geblieben. im text steht etwas, das sie nicht durchlässt, zum beispiel eine beleidigung oder drohung. das kann auch ein zitat sein. gespeichert haben wir den text nicht. war das ein irrtum, schick ihn uns an hello@smallp.club. dann liest kethe ihn selbst.',
+        `dein bericht ist in unserer automatischen prüfung hängen geblieben. im text steht etwas, das sie nicht durchlässt, zum beispiel eine beleidigung oder drohung. das kann auch ein zitat sein. gespeichert haben wir den text nicht. war das ein irrtum, schick ihn uns an hello@smallp.club. dann liest ${MACHER} ihn selbst.`,
     };
   }
 

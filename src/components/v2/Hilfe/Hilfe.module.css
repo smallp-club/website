@@ -3,13 +3,19 @@
   max-width: 38rem;
   font-family: var(--font-body);
   font-size: var(--v2-body);
-  line-height: 1.5;
+  line-height: 1.6;
   color: inherit;
 }
 
+.absaetze {
+  display: grid;
+  gap: 1rem;
+}
+
 p.hilfe a[href] {
-  /* auch mit dem Daumen gut zu treffen */
-  padding-block: 0.5rem;
+  /* auch mit dem Daumen gut zu treffen, der Absatz darunter liegt nicht darüber */
+  position: relative;
+  padding-block: 0.75rem;
   color: inherit;
   font-weight: 600;
   white-space: nowrap;

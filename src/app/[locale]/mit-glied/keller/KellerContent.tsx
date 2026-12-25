@@ -21,8 +21,8 @@ const SHELF_LOOK: Record<
     line: 'was gemessen wurde. mit lineal, nicht mit gefühl.',
   },
   psychologie: {
-    src: '/imagery/plakat/nachttisch.webp',
-    alt: 'ein nachttisch im morgenlicht mit aufgeschlagenem buch, brille und zwei tassen.',
+    src: '/imagery/plakat/bettkante.webp',
+    alt: 'ein weißer nachttisch neben einem ungemachten bett, darauf ein buch, eine brille und zwei tassen.',
     ratio: '3/2',
     tilt: 1.2,
     line: 'was im kopf passiert, wenn keiner hinschaut.',
@@ -35,8 +35,8 @@ const SHELF_LOOK: Record<
     line: 'was bildschirme zeigen und was im bett zählt.',
   },
   dach: {
-    src: '/imagery/plakat/parkbank.webp',
-    alt: 'ein mann auf einer parkbank im herbst, neben ihm sitzt sein hund.',
+    src: '/imagery/plakat/promenade.webp',
+    alt: 'ein mann sitzt am wasser auf einer bank, neben ihm sein hund mit türkiser leine.',
     ratio: '4/5',
     tilt: 1.6,
     line: 'was hierzulande gefragt wurde.',

@@ -120,14 +120,14 @@
   top: 23rem;
 }
 
+/* Mitte der freien Fläche neben dem Plakat */
 .place[data-place='nachtlicht'] {
-  --lampe: calc(max(var(--v2-gutter), 50% - var(--v2-max) / 2 + var(--v2-gutter)) + 7rem);
+  --lampe: calc(50% + clamp(17rem, 24vw, 22rem));
 }
 
 .place[data-place='nachtlicht'] .spot {
-  left: auto;
-  right: var(--lampe);
-  top: 13rem;
+  left: var(--lampe);
+  top: 15.5rem;
 }
 
 .place[data-ding] .spot {
@@ -175,8 +175,11 @@
 }
 
 .place[data-place='nachtlicht'] .hint {
-  right: max(1.25rem, calc(var(--lampe) - 10.5rem));
-  top: 23rem;
+  left: var(--lampe);
+  right: auto;
+  top: 26rem;
+  translate: -50%;
+  white-space: nowrap;
 }
 
 /* Unter den Magnetbuchstaben */
@@ -199,6 +202,11 @@
 :global(header[data-live]) .hint {
   opacity: 1;
   transition-delay: 2.6s;
+}
+
+/* Erst geht das Licht an, dann kommt der Satz dazu. */
+:global(header[data-live]) .place[data-place='nachtlicht'] .hint {
+  transition-delay: 3.4s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -321,14 +329,27 @@
     top: auto;
   }
 
+  .place[data-place='nachtlicht'] {
+    --lampe: 79%;
+  }
+
+  /* Zwischen Kugel und erster Textzeile */
+  .place[data-place='nachtlicht'] .hint {
+    top: 24rem;
+  }
+}
+
+/* Am Handy ist neben dem Plakat kein Platz, da hängt sie darüber. */
+@media (max-width: 759px) {
+  .place[data-place='nachtlicht'] {
+    --lampe: 62%;
+  }
+
   .place[data-place='nachtlicht'] .spot {
-    left: 78%;
-    right: auto;
     top: 3.2rem;
   }
 
   .place[data-place='nachtlicht'] .hint {
-    right: var(--v2-rand);
     top: calc(3.5rem + var(--v2-raum-2));
   }
 }

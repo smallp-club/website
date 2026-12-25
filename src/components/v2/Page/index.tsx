@@ -4,6 +4,7 @@ import styles from './Page.module.css';
 import { Aushang } from '../Papier';
 import { PaperSkin } from '../PaperSkin';
 import { toNumber } from '../PaperSkin/papier';
+import { rissVars } from '../PaperSkin/riss';
 import { Tape } from '../Tape';
 import { Place } from '../Place';
 import { PLACES, type PlaceName } from '../Place/places';
@@ -40,6 +41,9 @@ export function Nacht({ children }: { children: ReactNode }) {
 export interface PageHeadProps {
   eyebrow: string;
   title: ReactNode;
+  /** Der Satz vom Flyer, der hierher führt. Sein Plakat ist schon abgerissen: Oben hängt noch
+   *  der Streifen mit dem Satz, darunter steht `title` als Antwort. Ersetzt die kleine Zeile. */
+  frage?: string;
   lead?: ReactNode;
   /** Optional rechts neben dem Kopf, z. B. ein Snapshot. */
   aside?: ReactNode;
@@ -63,16 +67,31 @@ export interface PageHeadProps {
 /** Wo der ältere Bogen hinter dem Plakat hervorschaut. */
 const LOOKS = ['right', 'low'] as const;
 
+/** Was von einem Bogen noch hängt, den jemand abgerissen hat. */
+function Rest({ satz }: { satz: string }) {
+  return (
+    <span className={styles.rest} data-rest={satz} style={rissVars(satz)}>
+      <span className={styles.restKern} />
+      <span className={styles.restBogen}>
+        <span className={styles.restSatz}>{satz}</span>
+        <PaperSkin seed={`${satz} rest`} sheen={false} />
+      </span>
+    </span>
+  );
+}
+
 /** Titelplakat. Das Papier ergibt sich aus dem Seitennamen. */
 function TitlePoster({
   name,
   title,
+  frage,
   act,
   whole,
   still,
 }: {
   name: string;
   title: ReactNode;
+  frage?: string;
   act: boolean;
   /** Hängt an einem 3D-Ort, ohne alten Bogen dahinter. */
   whole: boolean;
@@ -87,7 +106,15 @@ function TitlePoster({
         data-poster=""
         data-papier-ersatz={whole || still ? undefined : ''}
       >
-        <h1 className={styles.title}>{title}</h1>
+        <h1 className={styles.title}>
+          {frage ? (
+            <>
+              <Rest satz={frage} /> <span className={styles.antwort}>{title}</span>
+            </>
+          ) : (
+            title
+          )}
+        </h1>
         <p className={styles.posterFoot} data-line="" aria-hidden="true">
           <span>no measure, no pressure.</span>
           <span>small p club</span>
@@ -116,6 +143,7 @@ function TitlePoster({
 export function PageHead({
   eyebrow,
   title,
+  frage,
   lead,
   aside,
   action,
@@ -142,13 +170,14 @@ export function PageHead({
       {place && <Place name={place} />}
       <div className={styles.headInner} data-inner="">
         <div className={styles.headMain}>
-          <p className={styles.eyebrow}>{eyebrow}</p>
+          {!frage && <p className={styles.eyebrow}>{eyebrow}</p>}
           {titleHidden ? (
             <h1 className={styles.srOnly}>{title}</h1>
           ) : (
             <TitlePoster
               name={eyebrow}
               title={title}
+              frage={frage}
               act={poster === 'act'}
               whole={place !== undefined}
               still={klein}

@@ -34,10 +34,10 @@ const ESSAYS = [
     teaser:
       'männer, die sich um das aussehen ihres penis sorgen, beobachten sich beim sex öfter selbst. was die forschung über dieses zuschauen weiß, und was nicht.',
     source: 'Wyatt & de Jong, Archives of Sexual Behavior, 2020, n=858',
-    img: 'nachttisch',
+    img: 'bettkante',
     tilt: 0.9,
     motif:
-      'zwei tassen auf einem nachttisch, die decke zurückgeschlagen, morgenlicht auf dem kissen, niemand im bild.',
+      'zwei tassen auf einem weißen nachttisch, daneben ein bett mit zurückgeschlagener decke, niemand im bild.',
     ratio: '3/2',
   },
   {
@@ -82,7 +82,8 @@ export default function MagazinPage() {
           ))}
         </ul>
         <Note>
-          wann der erste erscheint, wissen wir noch nicht. bis dahin können sich die titel ändern.
+          wann der erste text erscheint, wissen wir noch nicht. bis dahin können sich die titel
+          ändern. die fotos hat eine ki gemacht.
         </Note>
       </Wide>
 

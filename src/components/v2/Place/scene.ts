@@ -2,11 +2,28 @@ import * as THREE from 'three';
 import { makeSheet } from '../Wall3d/materials';
 import { calmShadows, softSun } from '../Wall3d/soft-shadow';
 import { PX } from '../Wall3d/stage';
+import { RISS_UEBER, riss } from '../PaperSkin/riss';
 import { makeDaylight, makeGobo } from './light';
 import { printPoster } from './print';
 import type { Build, Ctx, Poster } from './types';
 
 const DIR = '/3d/';
+
+/** Risskante als Bild, eine Zeile hoch: rot die Kante, grün der helle Saum, in Metern. */
+function rissBild(seed: string, breite: number) {
+  const { kante, saum } = riss(seed);
+  const n = 512;
+  const daten = new Uint16Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const x = ((i + 0.5) / n - 0.5) * breite;
+    daten[i * 4] = THREE.DataUtils.toHalfFloat(kante(x) / PX);
+    daten[i * 4 + 1] = THREE.DataUtils.toHalfFloat(saum(x) / PX);
+  }
+  const t = new THREE.DataTexture(daten, n, 1, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
 
 export interface PlaceOptions {
   build: Build;
@@ -17,10 +34,11 @@ export interface PlaceOptions {
   poster: HTMLElement;
   tilt: HTMLElement;
   phone: boolean;
+  calm: boolean;
 }
 
 /** Der Motor für alle Orte: Kamera, Sonne, Plakat. Was da ist und was hält, baut `build`. */
-export async function createPlace({ build, host, head, poster, tilt, phone }: PlaceOptions) {
+export async function createPlace({ build, host, head, poster, tilt, phone, calm }: PlaceOptions) {
   calmShadows();
   const vw = head.clientWidth;
   const vh = head.clientHeight;
@@ -71,11 +89,25 @@ export async function createPlace({ build, host, head, poster, tilt, phone }: Pl
   tilt.style.animation = 'none';
   const hr = head.getBoundingClientRect();
   const pr = poster.getBoundingClientRect();
-  const print = keep(new THREE.CanvasTexture(printPoster(poster, dpr)));
+  const druck = (el: HTMLElement) => {
+    const t = keep(new THREE.CanvasTexture(printPoster(el, dpr)));
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = phone ? 4 : 8;
+    return t;
+  };
+  const print = druck(poster);
+  const restEl = poster.querySelector<HTMLElement>('[data-rest]');
+  const measureRest = (el: HTMLElement) => {
+    const schief = (parseFloat(getComputedStyle(el).rotate) || 0) * (Math.PI / 180);
+    el.style.rotate = 'none';
+    const r = el.getBoundingClientRect();
+    const map = druck(el);
+    el.style.rotate = '';
+    return { r, map, schief, satz: el.dataset.rest ?? '' };
+  };
+  const rest = restEl && measureRest(restEl);
   tilt.style.cssText = before;
   const angle = -new DOMMatrix(getComputedStyle(tilt).transform).b;
-  print.colorSpace = THREE.SRGBColorSpace;
-  print.anisotropy = phone ? 4 : 8;
   const w = pr.width / PX;
   const h = pr.height / PX;
   const sr = head.querySelector('[data-spot]')?.getBoundingClientRect() ?? hr;
@@ -112,6 +144,7 @@ export async function createPlace({ build, host, head, poster, tilt, phone }: Pl
     vw,
     vh,
     phone,
+    calm,
     keep,
     load,
     font: getComputedStyle(poster.querySelector('h1') ?? poster).fontFamily,
@@ -148,9 +181,41 @@ export async function createPlace({ build, host, head, poster, tilt, phone }: Pl
       g.add(sheet.shadow, sheet.mesh);
       scene.add(g);
       hung = g;
+      let haengt: Poster['rest'];
+      if (rest) {
+        const { r } = rest;
+        haengt = makeSheet(
+          rest.map,
+          r.width / PX,
+          r.height / PX,
+          { brickN: relief, paperA: paper, paperB: paper },
+          {
+            seed: 7.9,
+            segments: phone ? 70 : 110,
+            time,
+            crease: 0.4,
+            contact: 0,
+            relief: press,
+            tile,
+            pins,
+            peel: true,
+            riss: keep(rissBild(rest.satz, r.width)),
+          },
+        );
+        haengt.u.uRip.value.set((r.height - RISS_UEBER) / PX, 0, 0, 1);
+        haengt.shadow.visible = false;
+        haengt.mesh.position.set(
+          (r.left + r.width / 2 - pr.left - pr.width / 2) / PX,
+          -(r.top + r.height / 2 - pr.top - pr.height / 2) / PX,
+          0.004,
+        );
+        haengt.mesh.rotation.z = -rest.schief;
+        g.add(haengt.mesh);
+      }
       return {
         ...sheet,
         g,
+        rest: haengt,
         pose(rot, px, py, dy = 0, dz = 0, swing = 0) {
           const a = angle + rot;
           const c = Math.cos(angle) - Math.cos(a);

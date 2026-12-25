@@ -9,6 +9,7 @@ import { PaperSkin } from '../PaperSkin';
 import { Tape } from '../Tape';
 import { Clubname } from '@/components/v2/Clubname';
 import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
+import { MACHER } from '@/content/macher';
 
 export type VoiceNote =
   | { kind: 'story'; id: string; body: string; pseudonym: string }
@@ -42,8 +43,8 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
           stimmen.
         </h2>
         <p className={styles.body}>
-          hier steht, was mit-glieder sonst keinem sagen. unter ihrem clubnamen. kethe liest jeden
-          text, bevor er an die wand kommt.
+          hier steht, was mit-glieder sonst keinem sagen. unter ihrem clubnamen. {MACHER} vom club
+          liest jeden text, bevor er an die wand kommt.
         </p>
       </div>
 

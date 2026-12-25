@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { PaperSkin } from '../PaperSkin';
 import { Tape } from '../Tape';
 import styles from './Plakat.module.css';
+import { MACHER } from '@/content/macher';
 
 /** Was der Club macht. Jeder Zettel ist als Ganzes der Link. */
 const DOES = [
@@ -61,8 +62,9 @@ export function Who() {
           gab es sticker, dann diesen club.
         </p>
         <p className={styles.whoBody}>
-          den mache ich, kethe, bisher allein. ich schreibe die texte, baue die seite und lese
-          selbst, was ihr mir schickt. die tür steht offen.
+          den mache ich, bisher allein. hier heiße ich {MACHER}, denn einen clubnamen bekommt jeder.
+          ich schreibe die texte, baue die seite und lese selbst, was ihr mir schickt. die tür steht
+          offen.
         </p>
       </div>
 

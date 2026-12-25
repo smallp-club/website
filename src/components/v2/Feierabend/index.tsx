@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { Button } from '@/components/primitives/Button';
 import { Link } from '@/i18n/navigation';
+import { Spuren } from '../Spuren';
 import styles from './Feierabend.module.css';
 
 /**
@@ -29,6 +30,7 @@ export function Feierabend({ links }: { links: { href: string; label: string }[]
           </span>
         ))}
       </p>
+      <Spuren className={styles.wach} />
       <dialog
         ref={nacht}
         className={styles.nacht}

@@ -25,8 +25,10 @@ import {
   PageHead,
   Pair,
   Wide,
+  pageStyles,
 } from '@/components/v2/Page';
 import { Snapshot } from '@/components/v2/Snapshot';
+import { Weitergeben } from '@/components/v2/Weitergeben';
 import { Link } from '@/i18n/navigation';
 import { jsonLd, pageMetadata, webPageNode } from '@/lib/seo';
 
@@ -97,15 +99,17 @@ export default function NormalPage() {
       />
       <PageHead
         eyebrow="bin ich normal?"
+        frage="bin ich normal?"
         title="fast immer ja."
         place="nachtlicht"
         lead={
           <>
-            159 männer gingen zum arzt, weil sie sich für zu klein hielten. gemessen galt in den
-            studien keiner als zu klein. die größen liegen weit auseinander, und das ist normal.
-            bist du <a href="#unter-18">unter 18</a> oder wurdest du{' '}
+            159 männer gingen zum arzt, weil sie sich für zu klein hielten. nach dem messen galt in
+            beiden studien keiner von ihnen als zu klein. die größen liegen weit auseinander, und
+            das ist normal. bist du <a href="#unter-18">unter 18</a> oder wurdest du{' '}
             <a href="#nach-op">an penis oder prostata operiert</a>, gilt das nicht ohne weiteres.
-            für dich steht weiter unten mehr.
+            für dich steht weiter unten mehr, genauso wenn du{' '}
+            <a href="#fuer-andere">für jemand anderen</a> fragst.
           </>
         }
       />
@@ -185,9 +189,11 @@ export default function NormalPage() {
                       ihres partners. die umfrage lief online, unter heterosexuellen männern und
                       frauen. repräsentativ war sie nicht.
                     </p>
-                    {QUELLEN.map((q) => (
-                      <Source key={q.doi} {...q} />
-                    ))}
+                    <div className={pageStyles.quellen}>
+                      {QUELLEN.map((q) => (
+                        <Source key={q.doi} {...q} />
+                      ))}
+                    </div>
                   </>
                 ),
               },
@@ -201,8 +207,8 @@ export default function NormalPage() {
             </p>
             <p>
               kleiner als die spanne kommt seltener vor. dass ein penis von geburt an zu klein ist,
-              stellen ärzte trotzdem nur sehr selten fest. klären lässt sich das mit einer
-              untersuchung, nicht mit einer zahl aus dem netz.
+              stellen ärzte trotzdem nur sehr selten fest. klären lässt sich das in einer
+              urologischen praxis, eine zahl aus dem netz reicht dafür nicht.
             </p>
             <p>
               und der sex?{' '}
@@ -220,23 +226,31 @@ export default function NormalPage() {
           </Chapter>
         </Pair>
         <Pair>
+          <Chapter id="unter-18" title="und wenn ich noch keine 18 bin?">
+            <p>
+              dann gelten die zahlen nicht für dich. die spanne kommt von männern ab 18, und du
+              wächst vielleicht noch. am stärksten wächst der penis ungefähr zwischen 12 und 16, bei
+              jedem in seinem tempo. auch danach kann noch was kommen.
+            </p>
+            <p>
+              du vergleichst dich{' '}
+              <Link href="/mythen/der-blick-in-der-umkleide">in der umkleide</Link>? schlaff verrät
+              ein penis nur grob, wie lang er steif wird.
+            </p>
+            <p>
+              machst du dir sorgen, ist eine urologische praxis auch für jugendliche da. bist du
+              jünger als 13, geh am besten zuerst in die kinderarztpraxis.
+            </p>
+            <Hilfe anlass="willst du erst mal nur mit jemandem reden" jung="zuerst" />
+          </Chapter>
           <div>
-            <Chapter id="unter-18" title="und wenn ich noch keine 18 bin?">
-              <p>
-                dann gelten die zahlen nicht für dich. die spanne kommt von männern ab 18, und du
-                wächst vielleicht noch. am stärksten wächst der penis ungefähr zwischen 12 und 16,
-                bei jedem in seinem tempo. auch danach kann noch was kommen.
-              </p>
-              <p>
-                du vergleichst dich{' '}
-                <Link href="/mythen/der-blick-in-der-umkleide">in der umkleide</Link>? schlaff
-                verrät ein penis nur grob, wie lang er steif wird.
-              </p>
-              <p>
-                machst du dir sorgen, ist eine urologische praxis auch für jugendliche da. bist du
-                jünger als 13, geh am besten zuerst in die kinderarztpraxis.
-              </p>
-            </Chapter>
+            <Snapshot
+              src="/imagery/normal/wartezimmer.webp"
+              alt="ein helles wartezimmer: jacken, ein kapuzenpulli und ein fahrradhelm hängen an runden haken, ein haken ist noch frei. auf der bank liegt ein türkises kissen."
+              ratio="4/5"
+              tilt={-1.2}
+              sizes="(max-width: 960px) 92vw, 28rem"
+            />
             <Chapter title="und was passiert beim arzt?">
               <p>
                 du brauchst keine schmerzen, um hinzugehen. dieser satz reicht: „ich mache mir
@@ -249,14 +263,36 @@ export default function NormalPage() {
               </p>
             </Chapter>
           </div>
-          <Snapshot
-            src="/imagery/normal/wartezimmer.webp"
-            alt="ein helles wartezimmer: jacken, ein kapuzenpulli und ein fahrradhelm hängen an runden haken, ein haken ist noch frei. auf der bank liegt ein türkises kissen."
-            ratio="4/5"
-            tilt={-1.2}
-            sizes="(max-width: 960px) 92vw, 28rem"
-          />
         </Pair>
+        <Chapter
+          id="fuer-andere"
+          title="und wenn es gar nicht um mich geht?"
+          aside={
+            <div className={pageStyles.prose}>
+              <p>
+                du kannst ihm diese seite schicken. in der vorschau stehen nur unser name und unser
+                spruch.
+              </p>
+              <Weitergeben pfad="/normal" label="seite weitergeben" />
+            </div>
+          }
+        >
+          <p>
+            dein freund, dein sohn oder ein kumpel macht sich sorgen um seine größe? „ist doch egal“
+            ist lieb gemeint, beendet das gespräch aber schnell. fang lieber so an: „mir ist
+            aufgefallen, dass dich was beschäftigt. magst du erzählen?“ und dann hör erst mal zu.
+          </p>
+          <p>
+            du musst ihm nichts ausreden. magst du ihn so, wie er ist, sag ihm genau das. will er
+            nicht reden, lass es für heute gut sein.
+          </p>
+          <p>
+            zieht er sich zurück oder denkt er ständig daran, kann eine psychotherapeutische praxis
+            helfen. ist dein kind noch keine 18, lies auch den{' '}
+            <a href="#unter-18">abschnitt für unter 18</a>. und wird es dir selbst zu viel, ist die
+            telefonseelsorge auch für dich da. die nummer steht weiter unten.
+          </p>
+        </Chapter>
         <Chapter
           title="du bist nicht allein damit."
           aside={

@@ -1,5 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
+import { kurzadresse } from './content/kurzadressen';
 import { routing } from './i18n/routing';
 import { refreshSupabaseSession } from './lib/supabase/middleware';
 
@@ -49,6 +50,10 @@ export default async function proxy(request: NextRequest) {
       return new NextResponse('Not Found', { status: 404 });
     }
   }
+
+  // Kurze Adresse vom Flyer: nur weiterleiten, 307, damit sich das Ziel ändern lässt.
+  const ziel = kurzadresse(request.nextUrl.pathname);
+  if (ziel) return NextResponse.redirect(new URL(ziel, request.url), 307);
 
   const nonce = generateNonce();
   const csp = buildCsp(nonce);

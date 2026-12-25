@@ -19,6 +19,7 @@ import { Beitritt } from '@/components/v2/Beitritt';
 import { KarteFilm } from '@/components/v2/Karte';
 import { Mail } from '@/components/v2/Mail';
 import { pageMetadata } from '@/lib/seo';
+import { MACHER } from '@/content/macher';
 
 export const metadata = pageMetadata({
   path: '/mit-glied',
@@ -114,7 +115,7 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
             SCHREIBEN_OFFEN
               ? {
                   lead: 'deine eigenen berichte.',
-                  text: 'ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. kethe liest den text, bevor er unter stimmen erscheint, mit deinem clubnamen. nicht jeder erscheint. kennt ein anderes mit-glied, was du beschreibst, kann es einen zettel an deinen bericht kleben.',
+                  text: `ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. wer den club macht, clubname ${MACHER}, liest den text. erst dann erscheint er unter stimmen, mit deinem clubnamen. nicht jeder kommt durch. kennt ein anderes mit-glied, was du beschreibst, kann es einen zettel an deinen bericht kleben.`,
                 }
               : {
                   lead: 'die stimmen.',

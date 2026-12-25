@@ -66,7 +66,14 @@ export function printPoster(el: HTMLElement, scale: number): HTMLCanvasElement {
     ctx.drawImage(img, r.left - box.left, r.top - box.top, r.width, r.height);
   });
 
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  // Der Rest eines abgerissenen Bogens ist ein eigenes Blatt und wird für sich gedruckt.
+  const fremd = (n: Node) => {
+    const rest = n.parentElement?.closest('[data-rest]');
+    return !!rest && rest !== el;
+  };
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (n) =>
+    fremd(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  );
   const range = document.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = node.textContent ?? '';

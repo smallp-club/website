@@ -1,12 +1,12 @@
 import { lerp, smooth, span } from '../../Wall3d/stage';
-import type { Poster } from '../types';
+import type { Sheet3D } from '../../Wall3d/materials';
 
 /** Gedämpftes Pendel ab Sekunde `at`. Beginnt bei null, damit nichts springt. */
 export const pendel = (t: number, at: number, size: number, speed: number, damp: number) =>
   t <= at ? 0 : size * Math.exp(-(t - at) * damp) * Math.sin((t - at) * speed);
 
 /** Oberkante gehalten, der Rest hängt frei: So bewegt sich ein Bogen, der nicht klebt. */
-export function hangFree(p: Poster, grip: number, belly: number) {
+export function hangFree(p: Sheet3D, grip: number, belly: number) {
   const pins = p.u.uPins.value;
   pins.forEach((v, i) =>
     v.set(

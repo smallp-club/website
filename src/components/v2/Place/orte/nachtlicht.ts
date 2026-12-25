@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { drehen, FARBE, lack, mesh, metall, schnur, zittern } from '../bau';
+import { smooth, span } from '../../Wall3d/stage';
+import { drehen, FARBE, lack, mesh, metall, schnur } from '../bau';
 import { hangFree } from '../halt/pendel';
 import { makeGround } from '../ground';
 import type { Build } from '../types';
@@ -50,7 +51,8 @@ function klammer(schwarz: THREE.Material, stahl: THREE.Material) {
   return o;
 }
 
-/** Wand bei Nacht. Eine Lampe hängt neben dem Plakat, wer an der Schnur zieht, macht sie aus. */
+/** Wand bei Nacht. Die Lampe neben dem Plakat ist erst aus. Einmal zieht die Schnur von selbst,
+ *  dann ist Licht. Danach gehört sie allen. */
 export const build: Build = async (c) => {
   const ground = await makeGround(c, 'putz', {
     tint: 0x4f7f80,
@@ -59,6 +61,7 @@ export const build: Build = async (c) => {
   });
   const p = c.hang({ ...ground, press: 0, contact: 0.8, pins: 2 });
   hangFree(p, 0.9, 0.12);
+  if (p.rest) hangFree(p.rest, 0.9, 0.12);
   const schwarz = lack(0x1b1f20, 0.42);
   const stahl = metall(0xd5d9da, 0.26);
   for (const s of [-1, 1]) {
@@ -143,28 +146,34 @@ export const build: Build = async (c) => {
   schein.position.set(1, 0.25, 0.42);
   c.scene.add(lampe, schein);
 
-  let an = true;
-  let hell = 1;
+  // Bei weniger Bewegung gibt es nur ein Bild: Da brennt sie schon.
+  let an = c.calm;
+  let hell = an ? 1 : 0;
+  /** Letzter Zug: Beginn und das Klicken im Schalter, in Sekunden der Szene. */
   let zug = -9;
-  let stoss = -9;
-  const ziehen = (now: number) => {
-    zug = stoss = now;
+  let klick = -9;
+  let tief = 0;
+  /** Ausschlag und Tempo: der Schirm am Kabel, die Kugel an der Schnur. Jeder Zug gibt neuen Schwung. */
+  const pendel = { x: 0, v: 0 };
+  const kordel = { x: 0, v: 0 };
+  const schwingen = (o: { x: number; v: number }, takt: number, ruhe: number, dt: number) => {
+    o.v -= (o.x * takt * takt + o.v * ruhe) * dt;
+    o.x += o.v * dt;
+  };
+  /** Die Kugel geht bis zum Klicken nach unten, dann schnellt sie zurück und das Licht schaltet. */
+  const ziehen = (now: number, dauer: number, weit: number) => {
+    zug = now;
+    klick = now + dauer;
+    tief = weit;
     an = !an;
   };
   const stellen = (t: number) => {
-    const e = t - zug;
-    const zieht = zug < 0 || e > 0.5 ? 0 : Math.sin(Math.min(1, e / 0.5) * Math.PI);
-    const s = t - stoss;
-    const schwung = stoss < 0 ? 0 : 0.05 * Math.exp(-s * 0.75) * Math.sin(s * 3.1);
-    lampe.rotation.set(schwung * 0.35, 0, schwung);
-    // Die Schnur hängt nach, die Kugel tanzt kurz.
-    const nach = stoss < 0 ? 0 : 0.03 * Math.exp(-s * 0.9) * Math.sin(s * 4.6 - 0.8);
-    unten.set(
-      oben.x + nach,
-      oben.y - SCHNUR - zieht * 0.05 + zittern(e - 0.5, 0.008, 40, 8),
-      oben.z,
-    );
-    faden.set(oben, unten, 0, nach * 0.4);
+    const s = Math.max(0, t - klick);
+    const zieht =
+      zug < 0 ? 0 : t < klick ? smooth(span(t, zug, klick)) : Math.exp(-s * 11) * Math.cos(s * 34);
+    lampe.rotation.set(pendel.x * 0.35, 0, pendel.x);
+    unten.set(oben.x + kordel.x, oben.y - SCHNUR - zieht * tief, oben.z);
+    faden.set(oben, unten, 0, kordel.x * 0.4);
     kugel.position.set(unten.x, unten.y - 0.014, unten.z);
     kegel.intensity = hell * (c.phone ? 1.7 : 4.2);
     schein.intensity = hell * (c.phone ? 0.6 : 1.25);
@@ -178,16 +187,26 @@ export const build: Build = async (c) => {
     touch(x, y, now) {
       // Nur an der Lampe und ihrer Schnur, sonst geht beim Lesen aus Versehen das Licht aus.
       if (Math.abs(x - spot.x) < 0.24 * G && y < spot.y + 0.26 * G && y > spot.y - 0.36 * G)
-        ziehen(now);
+        ziehen(now, 0.14, 0.05);
     },
     invite(_x, _y, now) {
-      stoss = now;
+      // Hat schon jemand gezogen, ist alles klar.
+      if (klick < 0) ziehen(now, 0.55, 0.085);
     },
     update(t, dt) {
-      const ist = an || t - zug < 0.24 ? (an && t - zug < 0.24 && zug > 0 ? 0 : 1) : 0;
+      const ist = t < klick !== an ? 1 : 0;
+      if (klick > 0 && t - dt < klick && t >= klick) {
+        pendel.v += 0.155;
+        kordel.v += 0.14;
+      }
+      // Beim Durchspulen ist dt groß, da schwingt nichts.
+      if (dt < 0.1) {
+        schwingen(pendel, 3.1, 1.5, dt);
+        schwingen(kordel, 4.6, 1.8, dt);
+      }
       hell += (ist - hell) * (1 - Math.exp(-dt * 16));
       stellen(t);
-      return (stoss >= 0 && t - stoss < 6) || Math.abs(ist - hell) > 0.01;
+      return (klick >= 0 && t - klick < 6) || Math.abs(ist - hell) > 0.01;
     },
   };
 };

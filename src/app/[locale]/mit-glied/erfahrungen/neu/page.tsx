@@ -13,6 +13,7 @@ import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
 import { StoryForm } from './_components/StoryForm';
 import { PROMPT_OPTIONS } from './story-types';
+import { MACHER } from '@/content/macher';
 
 export const metadata = {
   title: 'erfahrungsbericht schreiben.',
@@ -58,7 +59,7 @@ export default async function ErfahrungNeuPage({
           eyebrow="neuer bericht"
           size="klein"
           title="dein text. ein satzanfang, der rest bist du."
-          lead="zwischen 80 und 1500 zeichen. dein clubname steht darunter, das alter ist freiwillig. kethe liest jeden text. wenn er erscheint, kann ihn jeder lesen, und er bleibt stehen, auch wenn du dein konto löschst. soll er weg, schreib uns vorher."
+          lead={`zwischen 80 und 1500 zeichen. dein clubname steht darunter, das alter ist freiwillig. ${MACHER} vom club liest jeden text. erscheint deiner, kann ihn jeder lesen, und er bleibt stehen, auch wenn du dein konto löschst. soll er weg, schreib uns vorher.`}
         />
         <StoryForm pseudonym={profile.pseudonym} initialPrompt={initialPrompt} />
       </MemberPage>

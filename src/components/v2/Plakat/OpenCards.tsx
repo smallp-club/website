@@ -8,6 +8,7 @@ import { Hilfe } from '../Hilfe';
 import { caveat } from './fonts';
 import { Poster } from './Poster';
 import styles from './Plakat.module.css';
+import { MACHER } from '@/content/macher';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -26,7 +27,7 @@ interface Card {
 const CARDS: ReadonlyArray<Card> = [
   {
     ask: 'wer steckt dahinter?',
-    answer: 'kethe theermann, designer. bisher allein. keine praxis, keine therapie, keine pille.',
+    answer: `ein designer, bisher allein, clubname ${MACHER}. keine praxis, keine therapie, keine pille.`,
     link: { href: '/club', label: 'mehr über den club' },
     tilt: -0.7,
   },

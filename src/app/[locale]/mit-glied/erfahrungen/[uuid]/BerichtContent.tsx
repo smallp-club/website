@@ -9,6 +9,7 @@ import { Chapter, PageHead, Pair, pageStyles } from '@/components/v2/Page';
 import { StoryResonance } from '../../../stimmen/_components/StoryResonance';
 import { PROMPT_LABEL } from '../neu/story-types';
 import styles from '../erfahrungen.module.css';
+import { MACHER } from '@/content/macher';
 
 const TAG = new Intl.DateTimeFormat('de-DE', {
   day: 'numeric',
@@ -38,8 +39,8 @@ export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtC
           erschienen
             ? 'er steht unter stimmen. dort kann ihn jeder lesen, auch ohne konto.'
             : story.status === 'pending'
-              ? 'er liegt bei kethe. andere sehen ihn noch nicht.'
-              : 'kethe hat ihn nicht freigegeben. andere sehen ihn nicht.'
+              ? `er liegt bei ${MACHER} vom club. andere sehen ihn noch nicht.`
+              : `${MACHER} vom club hat ihn nicht freigegeben. andere sehen ihn nicht.`
         }
       />
 
@@ -64,7 +65,7 @@ export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtC
               {erschienen
                 ? 'reagiert ein mit-glied auf deinen bericht, klebt hier ein zettel. wer nur liest, hinterlässt nichts.'
                 : story.status === 'pending'
-                  ? 'kethe liest jeden bericht vorab. nicht jeder erscheint.'
+                  ? `${MACHER} liest jeden bericht vorab. nicht jeder erscheint.`
                   : `${SCHREIBEN_OFFEN ? 'du kannst einen neuen schreiben. ' : ''}der hier bleibt für dich gespeichert.`}
             </p>
           )}

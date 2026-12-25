@@ -1,5 +1,6 @@
 import { Source } from "@/components/primitives/Source";
 import { MYTHS_REVIEWED, type MythDetail } from "@/content/data/myths";
+import { Spuren } from "@/components/v2/Spuren";
 import { MythClips, SteiferTeil, formatDate } from "./MythArticle";
 import styles from "./MythNote.module.css";
 
@@ -70,6 +71,7 @@ export function MythNote({ myth, slug }: { myth: MythDetail; slug: string }) {
           ganze seite öffnen
         </a>
       </p>
+      <Spuren className={styles.spuren} linkClassName={styles.fullLink} />
     </article>
   );
 }

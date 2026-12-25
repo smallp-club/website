@@ -1,4 +1,4 @@
-import { Chapter, Page, PageHead, Pair, pageStyles } from '@/components/v2/Page';
+import { Chapter, Page, PageHead, Pair, Points, pageStyles } from '@/components/v2/Page';
 
 import { ClearSiteDataButton } from './ClearSiteDataButton';
 import styles from './page.module.css';
@@ -51,34 +51,66 @@ export default function AnonymBleibenPage() {
       </Pair>
 
       <Pair>
-        <Chapter title="inkognito-mode">
+        <Chapter id="privat" title="im privaten fenster lesen">
           <p>
             im privaten fenster merkt sich dein browser keinen verlauf. cookies löscht er, sobald du
             alle privaten fenster schließt. dein internetanbieter oder das netz deiner firma kann
             den aufruf trotzdem sehen.
           </p>
-          <p className={styles.detail}>
-            Tastenkürzel: <code>Cmd+Shift+N</code> (Mac) oder <code>Strg+Shift+N</code> (Windows) in
-            Chrome, Edge, Brave.
-            <br />
-            Safari: <code>Cmd+Shift+N</code>. Firefox: <code>Cmd+Shift+P</code>.
-          </p>
+          <Points
+            items={[
+              {
+                lead: 'iphone, safari:',
+                text: 'tipp auf die drei punkte, dann auf „Neuer privater Tab“. bis ios 17: tipp auf die tabs-taste und wisch zu den privaten tabs.',
+              },
+              {
+                lead: 'android, chrome:',
+                text: 'tipp auf die drei punkte, dann auf den eintrag mit „Inkognito“.',
+              },
+              {
+                lead: 'rechner:',
+                text: (
+                  <>
+                    <code>Cmd+Shift+N</code> am mac, <code>Strg+Shift+N</code> unter windows. in
+                    firefox mit <code>P</code> statt <code>N</code>.
+                  </>
+                ),
+              },
+            ]}
+          />
         </Chapter>
 
-        <Chapter title="browser-verlauf löschen">
+        <Chapter id="verlauf" title="uns aus dem verlauf löschen">
           <p>
-            du kannst die smallp-einträge gezielt aus dem verlauf entfernen, ohne den ganzen verlauf
-            zu löschen.
+            du kannst smallp.club einzeln aus dem verlauf nehmen. der rest bleibt stehen, und keiner
+            wundert sich über einen leeren verlauf. mach danach auch den tab zu.
           </p>
-          <p className={styles.detail}>
-            Chrome / Edge / Brave: <code>Cmd+Y</code> oder <code>Strg+H</code> → in der Suche
-            „smallp.club" → markieren → löschen.
-            <br />
-            Safari: Menü „Verlauf" → „Verlauf einblenden" → „smallp" suchen → löschen.
-            <br />
-            Firefox: <code>Cmd+Shift+H</code> oder <code>Strg+Shift+H</code> → „smallp" suchen →
-            löschen.
-          </p>
+          <Points
+            items={[
+              {
+                lead: 'iphone, safari:',
+                text: 'öffne die startseite von safari und tipp auf die uhr. dann auf die drei punkte und „Websites auswählen“. wähl smallp.club aus und tipp auf den papierkorb.',
+              },
+              {
+                lead: 'ipad, safari:',
+                text: 'öffne die seitenleiste und tipp auf „Verlauf“. über die drei punkte löschst du ihn für einen zeitraum. dort ist dann alles weg, auch andere seiten.',
+              },
+              {
+                lead: 'android, chrome:',
+                text: 'tipp auf die drei punkte, dann auf „Verlauf“. tipp neben jedem eintrag von uns auf „Entfernen“. ist chrome mit deinem google-konto abgeglichen, verschwinden die einträge auch auf deinen anderen geräten.',
+              },
+              {
+                lead: 'rechner:',
+                text: (
+                  <>
+                    <code>Cmd+Y</code> am mac, <code>Strg+H</code> unter windows. in firefox{' '}
+                    <code>Cmd+Shift+H</code> oder <code>Strg+Shift+H</code>. in safari im menü
+                    „Verlauf“ auf „Verlauf einblenden“. such nach smallp und lösch die einträge.
+                  </>
+                ),
+              },
+            ]}
+          />
         </Chapter>
       </Pair>
 
