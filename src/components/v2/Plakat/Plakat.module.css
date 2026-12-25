@@ -392,9 +392,8 @@
   .heroSheets {
     inset: 5.75rem var(--hero-kante) 20.25rem;
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(3, 1fr);
   }
-  .sheetSlot:nth-child(n + 7) { display: none; }
+  .sheetSlot:nth-child(n + 5) { display: none; }
   .sheetText { font-size: min(5.6vw, var(--passt)); }
   .sheetFoot { font-size: 0.6875rem; }
   .heroMan {
@@ -416,23 +415,55 @@
   .heroFoot { gap: 1.125rem; }
 }
 
-@media (max-width: 380px) {
-  .heroSheets { bottom: 21.75rem; }
-  .heroScrim { height: 21.75rem; }
-  .heroMan { bottom: 17rem; }
+/* Sein Pinsel ragt über das Ende der zweiten Bahn. */
+@media (max-width: 768px) {
+  .sheetSlot:nth-child(2) .sheetUnderText { max-width: 62cqi; }
 }
-/* Kleine Handys: Sein Arm liegt halb auf der vierten Bahn. Zwei kurze Zeilen passen daneben. */
-@media (max-width: 380px), (max-width: 768px) and (max-height: 720px) {
-  .sheet { padding-block: 0.5rem; }
-  .sheetFoot { padding-top: 0.2rem; line-height: 1.1; }
-  .sheetSlot:nth-child(4) .sheetUnderText { max-width: 3.9em; }
+@media (max-width: 768px) and (max-height: 720px) {
+  .heroMan { height: 34%; }
 }
 
-/* Flache Handys: zwei Reihen reichen, sonst werden die Plakate zu Streifen. */
-@media (max-width: 768px) and (max-height: 720px) {
-  .heroSheets { grid-template-rows: repeat(2, 1fr); }
-  .sheetSlot:nth-child(n + 5) { display: none; }
-  .heroMan { height: 34%; }
+/* Handy: zwei Plakate über die ganze Breite statt vieler kleiner. Der Kopf ist
+   nur so hoch wie sein Inhalt, damit man schnell weiterkommt. */
+@media (max-width: 520px) {
+  .hero { --hero-text: 17.25rem; min-height: clamp(34rem, 92svh, 42.5rem); }
+  .heroSheets {
+    inset: 4.75rem var(--hero-kante) var(--hero-text);
+    grid-template-columns: 1fr;
+  }
+  .sheetSlot:nth-child(n + 3) { display: none; }
+  .sheet { inset: -1% -0.5%; padding: 0.75rem 0.875rem; }
+  /* Rechts steht der Mann davor. */
+  .sheet .sheetFoot { text-align: left; }
+  /* Schmaler als die Bahn, damit auch der zweite Spruch neben dem Mann frei bleibt. */
+  .sheetText { font-size: min(6.2svh, 11.4cqi); }
+  .sheetSlot .sheetUnderText { margin-bottom: 0.4em; font-size: min(4.2svh, 7.6cqi); }
+  .heroScrim { height: var(--hero-text); }
+  .heroMan { bottom: calc(var(--hero-text) - 4.75rem); height: 42%; }
+  .heroActions { column-gap: 1.25rem; }
+}
+/* Niedrige Handys: Der Platz gehört der Zeile und dem Papierrest darüber. */
+@media (max-width: 520px) and (max-height: 720px) {
+  .sheet { padding-block: 0.5rem; }
+  .sheetFoot { padding-top: 0.2rem; line-height: 1.1; }
+  .sheetUnder .sheetFoot { display: none; }
+  .sheetSlot .sheetUnderText { margin-bottom: 0.1em; }
+}
+/* Knopf und „bin ich normal?“ bleiben nebeneinander. */
+@media (max-width: 380px) {
+  .hero { --hero-text: 18.25rem; }
+  .heroFoot { gap: 0.875rem; }
+  .heroLine { margin-top: 0.5rem; font-size: 1rem; }
+  .heroActions { column-gap: 0.75rem; }
+  .heroActions .pillAct { padding-inline: 1.125rem; }
+  .heroMore { font-size: 0.9375rem; }
+}
+/* Ganz schmal passen sie nur untereinander, dafür reicht ein Plakat. */
+@media (max-width: 340px) {
+  .hero { --hero-text: 21.5rem; }
+  .heroSheets { grid-template-rows: 1fr; }
+  .sheetSlot:nth-child(2) { display: none; }
+  .heroFoot { bottom: 2.75rem; }
 }
 
 /* ---------- 2 · Wer wir sind, was wir machen ---------- */
@@ -1229,9 +1260,6 @@ a.notePrompt:focus-visible {
   }
 }
 
-/* Ausgeblendeter Knopf wird beim Tabben wieder sichtbar */
-.heroFoot .pillAct:focus-visible { opacity: 1 !important; }
-
 /* Mobil sitzt die Nav unten: der Hero muss sich nicht mehr unter sie ziehen. */
 @media (max-width: 768px) {
   .hero {
@@ -1299,12 +1327,6 @@ a.notePrompt:focus-visible {
   .tearHint { top: -2rem; left: 3.1rem; font-size: 1.3rem; }
 }
 
-/* Kleine Handys: Hinweis und untere Zeile bleiben neben dem Papierrest lesbar. */
-@media (max-width: 380px) {
-  .tearHint { font-size: 1.1rem; }
-  .sheetUnder .sheetFoot { display: none; }
-  .sheetUnderText { margin-bottom: 0; font-size: 1rem; }
-}
 
 /* ---------- Stimmen: Zettel heben, verschieben ---------- */
 .note { transition: box-shadow 0.3s var(--v2-ease); }

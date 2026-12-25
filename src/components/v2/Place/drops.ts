@@ -9,7 +9,7 @@ interface Drop {
 const FALL = 0.75;
 
 /**
- * Dinge, die man mit einem Tipp an die Wand bringt: Zettel, Buchstaben, Blumen.
+ * Dinge, die man mit einem Tipp an die Wand bringt: Zettel, Buchstaben, Moos.
  * Von jeder Sorte steht eins hinter der Wand, so lädt beim ersten Tipp nichts nach.
  */
 export function makeDrops(
@@ -47,8 +47,11 @@ export function makeDrops(
       return count;
     },
     add(x: number, y: number, now: number, kind = count % kinds.length) {
-      const old = live.length >= max ? live.shift() : undefined;
-      if (old) ab(old, now);
+      if (live.length >= max) {
+        // Was klebt, bleibt. Es fällt der älteste, der nur steckt.
+        const alt = live.findIndex((d) => !d.o.userData.fest);
+        if (alt >= 0) ab(live.splice(alt, 1)[0]!, now);
+      }
       const o = kinds[kind]!.clone();
       o.position.set(x, y, 0);
       group.add(o);

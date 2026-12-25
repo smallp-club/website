@@ -21,7 +21,7 @@ import {
 } from '@/components/v2/Page';
 import { Tunnel } from '@/components/v2/Wall3d';
 import { CHAPTERS } from './chapters';
-import { ORG_ID, jsonLd, webPageNode, pageMetadata } from '@/lib/seo';
+import { INSTAGRAM, INSTAGRAM_URL, ORG_ID, jsonLd, webPageNode, pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   path: '/club',
@@ -90,13 +90,13 @@ export default async function ClubPage() {
           </p>
           <p>
             <a
-              href="https://www.instagram.com/smallpclub"
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               referrerPolicy="no-referrer"
               className={pageStyles.link}
             >
-              @smallpclub
+              {INSTAGRAM}
               <span className={pageStyles.srOnly}> auf instagram (öffnet neues fenster)</span>
             </a>
           </p>

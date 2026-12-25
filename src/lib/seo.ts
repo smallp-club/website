@@ -12,6 +12,11 @@ export const SITE_INDEXABLE = false;
 
 export const SITE_URL = 'https://smallp.club';
 export const SITE_NAME = 'small p club';
+
+/** Der Name auf Instagram ist die Domain, mit Punkt. Nur hier ändern. */
+export const INSTAGRAM = '@smallp.club';
+export const INSTAGRAM_URL = 'https://www.instagram.com/smallp.club/';
+
 export const SITE_TAGLINE = 'no measure, no pressure';
 export const SITE_DESCRIPTION =
   'Awareness-Bewegung gegen Scham und Vergleichsdruck rund um Männlichkeit, Körperbild und Penisgröße. Fakten mit Quelle, ohne Belehrung.';
@@ -101,7 +106,7 @@ export const siteGraph = {
       description: SITE_DESCRIPTION,
       slogan: SITE_TAGLINE,
       knowsAbout: ['Männlichkeit', 'Körperbild', 'Penisgröße', 'Körperscham', 'Vergleichsdruck'],
-      sameAs: ['https://www.instagram.com/smallpclub'],
+      sameAs: [INSTAGRAM_URL],
       contactPoint: {
         '@type': 'ContactPoint',
         email: 'hello@smallp.club',

@@ -32,7 +32,7 @@ const frei = (d: Haengt, x: number, y: number, s: Fertig) => {
     ([nx, ny]) => Math.abs(d.x + nx - x) > s.hw + 0.03 || Math.abs(d.y + ny - y) > s.hh + 0.03,
   );
 };
-const schief = (n: number) => Math.sin(n * 2.4) * 0.11;
+const schief = (n: number) => Math.sin(n * 2.4 - 0.4) * 0.11;
 
 /** Pinnwand im Hausflur. Jeder Tipp heftet einen Zettel an. */
 export const build: Build = async (c) => {
@@ -66,8 +66,13 @@ export const build: Build = async (c) => {
   const hand = caveat.style.fontFamily;
   await document.fonts.load(`600 40px ${hand}`).catch(() => {});
   const sorten = macheZettel(c.font, hand, c.phone ? 0.8 : 1, c.keep);
-  // Jeder Besuch fängt woanders an. Danach geht es reihum, so kommt keiner wieder, solange er noch hängt.
-  const folge = sorten.map((_, i) => i).sort(() => Math.random() - 0.5);
+  // Zuerst kommt der Aufkleber, und nur einmal, denn er bleibt kleben. Danach fängt jeder Besuch
+  // woanders an. Es geht reihum, so kommt kein Zettel wieder, solange er noch hängt.
+  const reihe = sorten
+    .map((_, i) => i)
+    .slice(1)
+    .sort(() => Math.random() - 0.5);
+  const sorte = (n: number) => (n ? reihe[(n - 1) % reihe.length]! : 0);
   const platz = Math.round((c.W * c.H) / 0.16);
   const drops = makeDrops(
     sorten.map((s) => s.o),
@@ -100,7 +105,7 @@ export const build: Build = async (c) => {
    * jeder Zettel lesbar bleibt. Gibt es keine, fallen die ab, die im Weg sind.
    */
   const pinne = (x: number, y: number, now: number, belegt?: Belegt) => {
-    const s = sorten[folge[gezaehlt % folge.length]!]!;
+    const s = sorten[sorte(gezaehlt)]!;
     const aufDerWand = (px: number, py: number) =>
       Math.abs(px) < c.W / 2 - s.hw - 0.02 &&
       py < -s.hh - kopf &&
@@ -118,7 +123,10 @@ export const build: Build = async (c) => {
     };
     const ort =
       suche((px, py) => aufDerWand(px, py) && haengt.every((d) => frei(d, px, py, s)), 0.5) ??
-      suche(aufDerWand, 2);
+      suche(
+        (px, py) => aufDerWand(px, py) && haengt.every((d) => !d.s.fest || frei(d, px, py, s)),
+        2,
+      );
     // Text und Plakat bleiben immer frei, notfalls kommt nichts dazu.
     if (!ort) return;
     const [px, py] = ort;
@@ -130,8 +138,9 @@ export const build: Build = async (c) => {
         ueber(d, px, py, s).every((v) => v > -0.03) ? Math.max(z, d.lage + d.s.hub + 0.004) : z,
       0,
     );
-    const o = drops.add(px, py, now, folge[gezaehlt++ % folge.length]!);
+    const o = drops.add(px, py, now, sorte(gezaehlt++));
     o.userData.lage = lage;
+    o.userData.fest = s.fest;
     haengt.push({ o, s, x: px, y: py, lage });
     for (let i = haengt.length - 1; i >= 0; i--) if (!drops.hat(haengt[i]!.o)) haengt.splice(i, 1);
   };

@@ -4,6 +4,7 @@
  * alle diese eine Fassung. Maße in Bildpunkten des fertigen Bildes.
  */
 
+import { INSTAGRAM } from '@/lib/seo';
 import { random } from '../PaperSkin/papier';
 
 export const BREIT = 1080;
@@ -108,7 +109,7 @@ export function setze(
     );
     // Kopfzeile: wo man uns findet, auf Instagram und im Netz.
     schrift(g, familie, 44);
-    g.fillText('@smallpclub', rand, kopf + 33);
+    g.fillText(INSTAGRAM, rand, kopf + 33);
     g.textAlign = 'right';
     g.fillText('smallp.club', pw - rand, kopf + 33);
   });

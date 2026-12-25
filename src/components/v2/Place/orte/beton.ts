@@ -1,56 +1,12 @@
 import * as THREE from 'three';
-import { lerp, smooth, span } from '../../Wall3d/stage';
+import { smooth, span } from '../../Wall3d/stage';
 import { drehen, FARBE, lack, mesh, metall, schnur, zittern } from '../bau';
 import { makeDrops } from '../drops';
 import { makeGround } from '../ground';
-import type { Build } from '../types';
+import type { Belegt, Build } from '../types';
+import { macheMoos } from './moos';
 
-/** Blume aus einem Riss: Stiel, zwei Blätter, Blüte. Wächst entlang ihres Stiels. */
-function blume(farbe: number, mitte: number, blattzahl: number, hoch: number) {
-  const o = new THREE.Group();
-  const gruen = lack(0x4c9a6d, 0.6);
-  const bogen = new THREE.QuadraticBezierCurve3(
-    new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(0.012, hoch * 0.5, 0.05),
-    new THREE.Vector3(-0.008, hoch, 0.075),
-  );
-  const stiel = mesh(new THREE.TubeGeometry(bogen, 16, 0.0038, 6), gruen);
-  stiel.name = 'stiel';
-  o.add(stiel);
-  const form = new THREE.SphereGeometry(1, 12, 8);
-  for (const s of [-1, 1]) {
-    const b = mesh(form, gruen);
-    const halter = new THREE.Group();
-    b.scale.set(0.036, 0.013, 0.003);
-    b.position.x = s * 0.034;
-    halter.add(b);
-    halter.name = 'blatt';
-    halter.position.copy(bogen.getPoint(s < 0 ? 0.3 : 0.45));
-    halter.rotation.z = s * 0.55;
-    o.add(halter);
-  }
-  const kopf = new THREE.Group();
-  kopf.name = 'kopf';
-  kopf.position.copy(bogen.getPoint(1));
-  kopf.rotation.set(-0.12, 0.1, 0);
-  const mat = lack(farbe, 0.62);
-  for (let i = 0; i < blattzahl; i++) {
-    const w = (i / blattzahl) * Math.PI * 2;
-    const b = mesh(form, mat);
-    b.scale.set(0.034, (0.034 * 3.1) / blattzahl + 0.004, 0.0045);
-    b.position.set(Math.cos(w) * 0.036, Math.sin(w) * 0.036, 0.002 + (i % 2) * 0.002);
-    b.rotation.set(0, 0, w);
-    kopf.add(b);
-  }
-  const auge = mesh(form, lack(mitte, 0.75));
-  auge.scale.set(0.017, 0.017, 0.01);
-  auge.position.z = 0.006;
-  kopf.add(auge);
-  o.add(kopf);
-  return o;
-}
-
-/** Heller Sichtbeton. Tippt man drauf, wächst etwas. */
+/** Heller Sichtbeton. Jeder Tipp pflanzt ein Moosbüschel, aus vielen wird eine Mooswand. */
 export const build: Build = async (c) => {
   const spalte = c.column;
   // Ankerlöcher wie im echten Betonbau, nur dort, wo kein Text steht.
@@ -110,30 +66,52 @@ export const build: Build = async (c) => {
   const von = new THREE.Vector3();
   const nach = new THREE.Vector3();
 
-  const KINDS = [
-    blume(FARBE.koralle, FARBE.gelb, 8, 0.17),
-    blume(FARBE.weiss, FARBE.gelb, 11, 0.21),
-    blume(FARBE.gelb, 0x7a4a26, 9, 0.15),
-    blume(0x3fae8a, FARBE.weiss, 6, 0.19),
-  ];
-  const G = c.phone ? 1.05 : 1.5;
-  const drops = makeDrops(KINDS, { max: 26, time: 1.25 }, (o, t, n) => {
-    const e = 1 - Math.pow(1 - Math.min(1, t / 0.72), 3);
-    const auf = span(t, 0.38, 1);
-    const feder = auf <= 0 ? 0 : 1 - Math.exp(-auf * 6) * Math.cos(auf * 9);
-    const groesse = G * (0.82 + ((n * 7) % 5) * 0.09);
-    o.scale.setScalar(groesse);
-    o.rotation.z = Math.sin(n * 2.1) * 0.24 + Math.sin(t * 9) * 0.05 * (1 - t);
-    for (const k of o.children) {
-      if (k.name === 'stiel') k.scale.set(1, Math.max(0.001, e), Math.max(0.001, e));
-      if (k.name === 'blatt') k.scale.setScalar(Math.max(0.001, smooth(span(t, 0.25, 0.7))));
-      if (k.name === 'kopf') {
-        k.scale.setScalar(Math.max(0.001, feder));
-        const h = (k.userData.h ??= k.position.y) as number;
-        k.position.y = h * e;
+  const sorten = macheMoos(c.phone);
+  const platz = Math.round((c.W * c.H) / 0.05);
+  const drops = makeDrops(
+    sorten.map((s) => s.o),
+    { max: Math.min(c.phone ? 24 : 44, Math.max(10, platz)), time: 1.5, faellt: true },
+    (o, t, n) => {
+      o.rotation.z = Math.sin(n * 2.1) * 0.7;
+      let i = 0;
+      for (const k of o.children) {
+        // Ein Kissen nach dem anderen quillt aus der Wand, zuletzt strecken sich die Kapseln.
+        const an = k.name === 'kissen' ? i++ * 0.13 : 0.5;
+        const e = 1 - Math.pow(1 - span(t, an, an + 0.48), 3);
+        const s = Math.max(0.001, e) * ((k.userData.s as number | undefined) ?? 1);
+        k.scale.set(s, s, s * (0.35 + 0.65 * smooth(span(t, an + 0.1, an + 0.5))));
       }
-    }
-  });
+    },
+  );
+  const steht: { o: THREE.Object3D; x: number; y: number }[] = [];
+  /** Am Rechner liegt oben die Leiste der Navigation über der Wand. */
+  const kopf = c.phone ? 0.02 : 0.2;
+  /**
+   * Wächst dort, wo der Finger hinzeigt. Steht da schon Moos, wächst es am Rand weiter,
+   * nie über Text oder Plakat.
+   */
+  const pflanze = (x: number, y: number, now: number, belegt?: Belegt) => {
+    const { r } = sorten[drops.count % sorten.length]!;
+    const frei = (px: number, py: number, eng: number) =>
+      Math.abs(px) < c.W / 2 - r * 0.4 &&
+      py < -r - kopf &&
+      py > -c.H + r * 0.5 &&
+      !belegt?.(px, py, r + 0.02, r + 0.02) &&
+      steht.every((d) => Math.hypot(d.x - px, d.y - py) > r * eng);
+    const suche = (eng: number) => {
+      for (let q = 0; q < 2; q += 0.025)
+        for (let i = 0; i < (q ? 16 : 1); i++) {
+          const w = i * 2.4 + q * 11;
+          const [px, py] = [x + Math.cos(w) * q, y + Math.sin(w) * q];
+          if (frei(px, py, eng)) return [px, py] as const;
+        }
+      return undefined;
+    };
+    const ort = suche(1.15) ?? suche(0);
+    if (!ort) return;
+    steht.push({ o: drops.add(...ort, now), x: ort[0], y: ort[1] });
+    for (let i = steht.length - 1; i >= 0; i--) if (!drops.hat(steht[i]!.o)) steht.splice(i, 1);
+  };
   c.scene.add(drops.group);
   return {
     halt: {
@@ -156,12 +134,11 @@ export const build: Build = async (c) => {
       },
     },
     light: { env: 0.6, sun: 3.2, gobo: 'laub' },
-    avoid: 0.13 * 380,
-    // Der Finger zeigt auf die Blüte, der Stiel fängt darunter an.
-    touch: (x, y, now) => drops.add(x, y - 0.12 * G, now),
-    invite(x, y, now) {
-      drops.add(x, y - 0.12, now);
-      drops.add(x + 0.17, y - 0.17, now + 0.35);
+    avoid: 50,
+    sucht: true,
+    touch: pflanze,
+    invite(x, y, now, belegt) {
+      for (let i = 0; i < 4; i++) pflanze(x, y, now + i * 0.3, belegt);
     },
     update: (t) => drops.update(t),
   };

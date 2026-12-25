@@ -214,7 +214,7 @@ Plus `llms-full.txt` mit den sechs Mythen-Texten im Volltext (Zielscore 85–90)
 | Reddit | **Absent** | Keine Erwähnung gefunden. Verwandte Communities existieren (r/smalldickproblems, seit 2012) |
 | YouTube | **Absent** | Keine Treffer |
 | LinkedIn | **Absent** | Keine Unternehmensseite gefunden |
-| Instagram | **Minimal** | `@smallpclub` existiert laut `sameAs` und Club-Seite, ist aber in der Websuche nicht auffindbar |
+| Instagram | **Minimal** | `@smallp.club` existiert laut `sameAs` und Club-Seite, ist aber in der Websuche nicht auffindbar |
 | Presse und Fachquellen | **Absent** | Websuche „small p club“ / „smallpclub“ / Tagline: keine Treffer. Es gibt Namensvettern („The Small Club“, Mallorca), die bei KI-Systemen zu Verwechslungen führen können |
 
 Rechnung: Wikipedia 0/30, Reddit 0/20, YouTube 0/15, LinkedIn 0/10, Branche 0/25, plus ~4 Punkte Kulanz für das bestehende Instagram-Profil und konsistentes `sameAs`.

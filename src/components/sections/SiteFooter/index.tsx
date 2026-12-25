@@ -43,7 +43,7 @@ const VOICE_LINKS = [
  * sollte Insta-Link nicht im omnipräsenten Footer haben.
  *
  * TODO Phase 4 (Club-Page-Build): Brand-Kanal-Block auf /club mit
- * Instagram-Verweis ("wir sind hier auch: @smallpclub").
+ * Instagram-Verweis ("wir sind hier auch: @smallp.club").
  */
 const SERVICE_LINKS = [
   { href: '/unterstuetzen', label: 'unterstützen' },

@@ -55,7 +55,7 @@ export default function ShopPage() {
       <Chapter
         title="die karte gibt es schon."
         aside={
-          <KarteFilm alt="eine mit-glied-karte im hochformat. auf dem plakat steht „mit-glied. auch ohne-glied.“, darauf kleben der clubname schiefer-schwengel und „seit 24. juni 2026“, oben steht @smallpclub." />
+          <KarteFilm alt="eine mit-glied-karte im hochformat. auf dem plakat steht „mit-glied. auch ohne-glied.“, darauf kleben der clubname schiefer-schwengel und „seit 24. juni 2026“, oben steht @smallp.club." />
         }
       >
         <p>

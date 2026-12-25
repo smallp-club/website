@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/primitives/Button';
+import { INSTAGRAM } from '@/lib/seo';
 import { alsBild, alsVideo, gib, kannVideo } from './abgabe';
 import { DAUER } from './dauer';
 import { BREIT, HOCH, flach, setze } from './motiv';
@@ -172,7 +173,7 @@ export function Karte({ titel, text, name, seit }: Props) {
           ref={feld}
           className={styles.feld}
           role="img"
-          aria-label={`deine karte: mit-glied. auch ohne-glied. ${anonym ? '' : `${name}, `}seit ${seit.toLowerCase()}. oben steht @smallpclub.`}
+          aria-label={`deine karte: mit-glied. auch ohne-glied. ${anonym ? '' : `${name}, `}seit ${seit.toLowerCase()}. oben steht ${INSTAGRAM}.`}
         >
           <canvas ref={flachRef} className={styles.flach} aria-hidden="true" />
         </div>

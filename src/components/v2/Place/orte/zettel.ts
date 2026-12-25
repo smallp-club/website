@@ -8,7 +8,7 @@ const M = 380;
 const FEIN = 3;
 
 type G = CanvasRenderingContext2D;
-type Halter = 'nadel' | 'zwei' | 'zwecke' | 'klebe';
+type Halter = 'nadel' | 'zwei' | 'zwecke' | 'klebe' | 'selbst';
 
 interface Zettel {
   w: number;
@@ -23,6 +23,8 @@ interface Zettel {
   /** Gerissene Kanten, Löcher und runde Formen: Was nicht bemalt ist, gibt es nicht. */
   aus?: boolean;
   rund?: boolean;
+  /** Folie statt Papier: glänzt und klebt von selbst. */
+  folie?: boolean;
   male(g: G, w: number, h: number): void;
 }
 
@@ -162,6 +164,28 @@ function sorten(druckSchrift: string, hand: string): Zettel[] {
   const jetzt = new Date();
 
   return [
+    {
+      // Der hängt immer zuerst, siehe `kork.ts`.
+      w: 202,
+      h: 110,
+      halt: 'selbst',
+      form: 'flach',
+      aus: true,
+      folie: true,
+      male(g, w, h) {
+        const feld = (rand: number, rund: number, farbe: string) => {
+          g.fillStyle = farbe;
+          g.beginPath();
+          g.roundRect(rand, rand, w - rand * 2, h - rand * 2, rund);
+          g.fill();
+        };
+        feld(0.5, 11, '#fdfcf8');
+        feld(4.5, 7.5, '#f5c83c');
+        setz(g, 'schön hier,', 18, 39, 26);
+        setz(g, 'aber waren sie schon mal', 18, 58.5, 12.8, FILZ, false, 600);
+        setz(g, 'im ruhrgebiet?', 18, 87, 22);
+      },
+    },
     {
       w: 100,
       h: 98,
@@ -663,6 +687,8 @@ export interface Fertig {
   halt: [number, number][];
   /** So weit steht das Papier höchstens ab. */
   hub: number;
+  /** Aufgeklebt: Er fällt nie ab. */
+  fest: boolean;
 }
 
 export function macheZettel(
@@ -703,7 +729,7 @@ export function macheZettel(
       geo,
       new THREE.MeshStandardMaterial({
         map,
-        roughness: 0.86,
+        roughness: z.folie ? 0.3 : 0.86,
         side: THREE.DoubleSide,
         ...(z.aus && { alphaTest: 0.6 }),
       }),
@@ -729,15 +755,17 @@ export function macheZettel(
     }
     const rand = z.oben
       ? z.oben / M
-      : { klebe: 0.006, zwei: 0.026, zwecke: 0.032, nadel: 0.034 }[z.halt];
+      : { klebe: 0.006, zwei: 0.026, zwecke: 0.032, nadel: 0.034, selbst: 0 }[z.halt];
     const oben = h / 2 - rand * gross;
     const stellen: [number, number][] =
-      z.halt === 'zwei'
-        ? [
-            [-w / 2 + 0.03 * gross, oben],
-            [w / 2 - 0.03 * gross, oben],
-          ]
-        : [[0, oben]];
+      z.halt === 'selbst'
+        ? []
+        : z.halt === 'zwei'
+          ? [
+              [-w / 2 + 0.03 * gross, oben],
+              [w / 2 - 0.03 * gross, oben],
+            ]
+          : [[0, oben]];
     for (const [x, y] of stellen) {
       const t = z.halt === 'zwecke' ? zwecke() : z.halt === 'klebe' ? klebe() : nadel(z.pin!);
       t.name = 'halt';
@@ -748,6 +776,13 @@ export function macheZettel(
       t.userData.kippt = z.halt === 'nadel' || z.halt === 'zwei';
       o.add(t);
     }
-    return { o, hw: w / 2, hh: h / 2, halt: z.halt === 'klebe' ? [] : stellen, hub };
+    return {
+      o,
+      hw: w / 2,
+      hh: h / 2,
+      halt: z.halt === 'klebe' ? [] : stellen,
+      hub,
+      fest: !!z.folie,
+    };
   });
 }

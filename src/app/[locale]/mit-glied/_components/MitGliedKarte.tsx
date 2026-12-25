@@ -8,6 +8,7 @@
 import type { CSSProperties } from 'react';
 import { PaperSkin } from '@/components/v2/PaperSkin';
 import { sheetVars } from '@/components/v2/PaperSkin/papier';
+import { INSTAGRAM } from '@/lib/seo';
 import styles from './MitGliedKarte.module.css';
 
 interface MitGliedKarteProps {
@@ -47,7 +48,7 @@ export function MitGliedKarte({ pseudonym, joinedDate }: MitGliedKarteProps) {
           <PaperSkin seed={`${pseudonym}-zettel`} sheen={false} />
         </p>
         <p className={styles.adresse}>
-          <span>@smallpclub</span>
+          <span>{INSTAGRAM}</span>
           <span>smallp.club</span>
         </p>
       </div>

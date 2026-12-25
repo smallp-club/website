@@ -262,12 +262,12 @@ export function Landing({ turnstileSiteKey }: LandingProps) {
               <CopyLink />
               <a
                 className={styles.ghost}
-                href="https://www.instagram.com/smallpclub"
+                href="https://www.instagram.com/smallp.club/"
                 target="_blank"
                 rel="noopener noreferrer"
                 referrerPolicy="no-referrer"
               >
-                @smallpclub auf instagram
+                @smallp.club auf instagram
                 <span className={styles.srOnly}> (öffnet neues fenster)</span>
               </a>
             </div>

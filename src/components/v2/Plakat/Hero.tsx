@@ -38,32 +38,18 @@ const UNDER: ReadonlyArray<string> = [
   'steh ich im weg?',
   'mit-glied werden. kostenlos.',
 ];
-/** Vor diesen Bahnen steht der Mann, am Handy vor einer anderen. Dort passt nur eine schmale Zeile neben ihn. */
+/** Vor diesen Bahnen steht der Mann, auf dem Tablet vor einer anderen. Dort passt nur eine schmale Zeile neben ihn. */
 const HINTER_IHM = 6;
-const HINTER_IHM_HANDY = 5;
+const HINTER_IHM_TABLET = 5;
 
-/**
- * Diese Bahn reißt einmal von selbst ab und zeigt damit, dass es geht. Sie fällt
- * neben der Überschrift herunter, am Handy hinter dem Mann.
- */
-const VORMACHEN = 1;
+/** Die erste Bahn reißt von selbst ab, sobald alles geladen ist, und zeigt damit, dass es geht. */
+const VORMACHEN = 0;
 /** So lange steht erst alles still, damit man den Satz lesen kann. */
-const RUHE = 2200;
+const RUHE = 1400;
 
 /** Das Wandfoto in 24 Pixeln, damit die Plakate nie vor Schwarz hängen. */
 const WAND_KLEIN =
   'data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAQBACdASoYAA0APt1cp0yopSOiMAgBEBuJZgCdABulMZiLJn8Vw1kHAAD+76hkGjrRMN24Pj+IBB8ZwpjRIOa+3nLQOfOvsR1Cd/OCkbrl7sZJKhweFtwUxM4AMmtlruk/m/XyP8FKdTzwjhWbr35Xt/Q8zzi4wUA/lghpNel0i9bcPOZuIt5tpHyoAA==';
-
-/** Einmal je Besuch. Merkt es sich gleich, ohne Speicher gilt jedes Laden als erstes Mal. */
-function schonGezeigt() {
-  try {
-    const da = sessionStorage.getItem('smallp-abriss') !== null;
-    sessionStorage.setItem('smallp-abriss', '1');
-    return da;
-  } catch {
-    return false;
-  }
-}
 
 type Side = 1 | -1;
 
@@ -117,8 +103,8 @@ function tearMotion(i: number) {
  * davor der Mann mit dem Pinsel. Die Plakate sind echtes HTML, darüber legt
  * sich die 3D-Fassung (`usePapier`).
  *
- * Bewegung: Zuerst geht einmal das Licht an (`useLicht`), dann hängt alles. Nach kurzer Ruhe reißt eine Bahn von selbst ab,
- * einmal je Besuch, dann sagt ein Klebestreifen, dass man es auch darf. Ziehen
+ * Bewegung: Zuerst geht einmal das Licht an (`useLicht`), dann hängt alles. Nach kurzer Ruhe reißt die erste
+ * Bahn von selbst ab, bei jedem Aufruf, dann sagt ein Klebestreifen, dass man es auch darf. Ziehen
  * löst die Bahn von der Ecke aus, weit genug gezogen oder angetippt reißt sie
  * ab. Oben bleibt ein Rest hängen, darunter steht die nächste Zeile. Hat man
  * verstanden, geht der Hinweis weg. Reduced Motion: nichts reißt von selbst, ein
@@ -135,22 +121,24 @@ export function Hero() {
     vorbei.current = true;
     setHint(text);
   };
-  // Wie viele Bahnen hängen, entscheidet das CSS (acht am Rechner, sechs am Handy).
+  // Wie viele Bahnen hängen, entscheidet das CSS (acht am Rechner, sechs auf dem Tablet, zwei am Handy).
   useEffect(() => {
     if (!torn.size || !wall.current) return;
     const hanging = [...wall.current.querySelectorAll<HTMLElement>('[data-sheet]')].filter((el) => el.offsetParent !== null);
     if (hanging.every((el) => el.dataset.torn)) setHint('so. aufgeräumt.');
   }, [torn]);
-  // Kommt kein 3D oder ist weniger Bewegung gewünscht, bleibt es beim Hinweis.
+  // Ist weniger Bewegung gewünscht, bleibt es beim Hinweis. Kommt kein 3D, fällt die HTML-Bahn.
   useEffect(() => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t = setTimeout(() => !vorbei.current && !griff.current && hinweis('reiß ruhig eins ab.'), calm ? 0 : 7000);
+    const t = setTimeout(() => {
+      if (vorbei.current || griff.current) return;
+      if (!calm) tear(VORMACHEN);
+      hinweis(calm ? 'reiß ruhig eins ab.' : 'reiß ruhig auch eins ab.');
+    }, calm ? 0 : 7000);
     return () => clearTimeout(t);
   }, []);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const manY = useTransform(scrollYProgress, [0, 1], [0, 140]);
-  // Der Beitritts-Knopf tritt zurück, bevor er unter die Nav-Pille „mit-glied“ rutscht.
-  const ctaOpacity = useTransform(scrollYProgress, [0.15, 0.4], [1, 0]);
 
   const licht = useLicht(ref);
   const griff = useRef<Griff | null>(null);
@@ -261,12 +249,15 @@ export function Hero() {
           else rest(i);
         },
       };
-      // Einmal vormachen, aber nur, wenn gerade jemand hinsieht und noch nichts angefasst hat.
+      // Vormachen, sobald jemand hinsieht, außer die erste Berührung war schneller.
       const vormachen = () => {
         if (vorbei.current) return;
+        if (v.calm) return hinweis('reiß ruhig eins ab.');
         const oben = ref.current!.getBoundingClientRect().top;
-        const zuschauer = !document.hidden && oben > -0.25 * window.innerHeight;
-        if (v.calm || !zuschauer || schonGezeigt()) return hinweis('reiß ruhig eins ab.');
+        if (document.hidden || oben < -0.25 * window.innerHeight) {
+          los = window.setTimeout(vormachen, 500);
+          return;
+        }
         vorbei.current = true;
         rip(VORMACHEN, 1, 1.5);
         nach = window.setTimeout(() => setHint((h) => h ?? 'reiß ruhig auch eins ab.'), 1900);
@@ -361,7 +352,7 @@ export function Hero() {
                 abhebt, und deckungsgleich, damit vor dem Reißen nichts hervorsieht. */}
             <Poster tone="deep" tilt={s.tilt} className={`${styles.sheet} ${styles.sheetUnder}`} seed={i + 17} ersatz="unten">
               <span className={styles.sheetUnderText}>
-                {i === HINTER_IHM_HANDY ? (
+                {i === HINTER_IHM_TABLET ? (
                   <>
                     <span className={styles.nurBreit}>{UNDER[i]}</span>
                     <span className={`${styles.nurSchmal} ${styles.schmaleZeile}`}>{UNDER[HINTER_IHM]}</span>
@@ -456,14 +447,14 @@ export function Hero() {
             wirklich heißt, fragen wir nicht.
           </p>
         </div>
-        <motion.div className={styles.heroActions} style={{ opacity: ctaOpacity }}>
+        <div className={styles.heroActions}>
           <a href="#beitritt" className={styles.pillAct}>
             mit-glied werden
           </a>
           <Link href="/normal" className={styles.heroMore}>
             bin ich normal?
           </Link>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

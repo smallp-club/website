@@ -50,7 +50,7 @@ Besser `about` als `Thing` mit `name`, optional `sameAs` (Wikipedia/Wikidata), p
 **M1. WebSite/Organization-Felder.**
 - `inLanguage: ["de","en"]`: EN ist nur vorbereitet; im HTML keine hreflang-Links. Nur `de` ausweisen, bis EN live ist (gleiches für `availableLanguage` im ContactPoint).
 - `logo` ist SVG der reinen Bildmarke (`smallpclub-mark-black.svg`). Für Google zulässig, aber quadratisches PNG ≥112×112 ist robuster; als `ImageObject` mit `width`/`height`/`contentUrl` angeben.
-- `sameAs`: nur Instagram (Annahme: Handle `smallpclub` existiert, vor Launch prüfen). Keine Wikidata/LinkedIn-Entität nötig, aber weitere echte Profile eintragen, falls vorhanden.
+- `sameAs`: nur Instagram (Annahme: Handle `smallp.club` existiert, vor Launch prüfen). Keine Wikidata/LinkedIn-Entität nötig, aber weitere echte Profile eintragen, falls vorhanden.
 - `contactPoint` ohne `areaServed`, mit E-Mail ok. Kein `foundingDate` (optional, Datum nur wenn bewusst öffentlich).
 - `knowsAbout` sind Strings, gemischt DE/EN; für GEO nützlicher als Objekte mit `Thing`+`sameAs`. Optional.
 - WebSite ohne `@id`, ohne `description`; `potentialAction` SearchAction nicht nötig (keine Suche).
@@ -112,7 +112,7 @@ Alle Nicht-Mythen-Seiten tragen nur Organization+WebSite (4 Script-Tags je Seite
       "description": "Deutschsprachige Awareness-Bewegung gegen Scham und Vergleichsdruck rund um Männlichkeit und Körperbild.",
       "slogan": "no measure, no pressure",
       "knowsAbout": ["Männlichkeit", "Körperbild", "Penisgröße", "Körperscham", "Spectatoring", "Körperdysmorphe Störung"],
-      "sameAs": ["https://www.instagram.com/smallpclub"],
+      "sameAs": ["https://www.instagram.com/smallp.club/"],
       "contactPoint": {
         "@type": "ContactPoint",
         "email": "hello@smallp.club",
