@@ -380,8 +380,13 @@
     --nav-height: 56px;
     --shell-gap: var(--space-2);
     --shell-padding-x: 0;
+    /* Was die Leiste neben dem Namen mindestens braucht */
+    --links: 232px;
 
     position: fixed;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+    height: auto;
     top: auto;
     left: 12px;
     right: 12px;
@@ -398,6 +403,7 @@
   .nav {
     flex: 1 1 auto;
     min-width: 0;
+    height: var(--nav-height);
     padding-inline: var(--space-1);
     --nav-bg-alpha: 0.97;
   }
@@ -417,7 +423,7 @@
   }
 
   .item {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     justify-content: center;
   }
 
@@ -425,7 +431,7 @@
     justify-content: center;
     width: 100%;
     font-size: 14px;
-    padding-inline: 2px;
+    padding-inline: 4px;
   }
 
   .link::after {
@@ -446,11 +452,17 @@
   }
 
   .memberPill {
-    max-width: 34vw;
+    height: var(--nav-height);
     padding-inline: var(--space-4);
     font-size: 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+
+  /* Ein Clubname bleibt in einer Zeile: erst wird die Schrift kleiner, bis 12px.
+     Reicht auch das nicht, rückt die Pille in eine eigene Zeile über der Leiste. */
+  .memberPill[data-name] {
+    min-width: 72px;
+    padding-inline: var(--space-3);
+    font-size: clamp(12px, calc((100vw - var(--links)) / var(--breite)), 14px);
   }
 
   .mobileHome {
@@ -485,10 +497,13 @@
 }
 
 @media (max-width: 360px) {
+  .navShell {
+    --links: 222px;
+  }
   .link {
     font-size: 13px;
   }
-  .memberPill {
+  .memberPill:not([data-name]) {
     padding-inline: var(--space-3);
     font-size: 13px;
   }

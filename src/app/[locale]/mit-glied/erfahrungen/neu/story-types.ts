@@ -8,7 +8,7 @@
  * MEMBER_SECURITY.md §8a (Submit-Confirm-Voice prompt-sensitiv).
  */
 
-import type { PromptKey, AgeRange } from '@/lib/supabase/types';
+import type { PromptKey, AgeRange, StoryStatus } from '@/lib/supabase/types';
 
 export type StoryFormState =
   | { status: 'idle' }
@@ -28,6 +28,26 @@ export const PROMPT_OPTIONS: ReadonlyArray<{ key: PromptKey; label: string }> = 
   { key: 'das_hab_ich_anderen_gesagt', label: 'das hab ich anderen gesagt.' },
   { key: 'das_wuensche_ich_mir', label: 'das wünsche ich mir.' },
 ];
+
+export const PROMPT_LABEL = Object.fromEntries(
+  PROMPT_OPTIONS.map((p) => [p.key, p.label])
+) as Record<PromptKey, string>;
+
+/** So heißt der Stand eines eigenen Berichts, überall gleich. */
+export const STATUS_LABEL: Record<StoryStatus, string> = {
+  pending: 'liegt bei kethe',
+  approved: 'erschienen',
+  rejected: 'nicht durch',
+};
+
+/** Der Anfang eines Berichts für Listen und kleine Blätter, nie mitten im Wort zu Ende. */
+export function excerpt(body: string, max = 140): string {
+  const flat = body.replace(/\s+/g, ' ').trim();
+  if (flat.length <= max) return flat;
+  const kurz = flat.slice(0, max + 1);
+  const ende = kurz.lastIndexOf(' ');
+  return `${kurz.slice(0, ende > max / 2 ? ende : max)} …`;
+}
 
 export const VALID_PROMPT_KEYS: ReadonlySet<PromptKey> = new Set(
   PROMPT_OPTIONS.map((p) => p.key)

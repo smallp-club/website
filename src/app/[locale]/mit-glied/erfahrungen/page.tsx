@@ -1,25 +1,28 @@
 import Link from 'next/link';
 import { requireMember } from '@/lib/members/auth';
-import { createSupabaseServiceClient } from '@/lib/supabase/service';
-import type { StoryRow } from '@/lib/supabase/types';
+import { loadEcho } from '@/lib/members/resonance';
+import { loadOwnStories } from '@/lib/members/stories';
+import { echoSaetze } from '@/components/v2/Bericht';
 import { Chapter, PageHead, pageStyles } from '@/components/v2/Page';
 import { ShellWrap } from '../_components/MemberShell';
 import { MemberPage } from '../_components/MemberPage';
-import { PROMPT_OPTIONS, STORY_BODY_MIN, STORY_BODY_MAX } from './neu/story-types';
+import {
+  excerpt,
+  PROMPT_LABEL,
+  PROMPT_OPTIONS,
+  STATUS_LABEL,
+  STORY_BODY_MAX,
+  STORY_BODY_MIN,
+} from './neu/story-types';
 import { PaperSkin } from '@/components/v2/PaperSkin';
 import { Tape } from '@/components/v2/Tape';
 import styles from './erfahrungen.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 export const metadata = {
   title: 'berichte.',
   description: 'deine eingereichten berichte.',
   robots: { index: false, follow: false },
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: 'liegt bei kethe',
-  approved: 'erschienen',
-  rejected: 'nicht durch',
 };
 
 const DATE_FORMAT = new Intl.DateTimeFormat('de-DE', {
@@ -29,34 +32,12 @@ const DATE_FORMAT = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin',
 });
 
-type OwnStory = Pick<StoryRow, 'id' | 'prompt_key' | 'status' | 'created_at' | 'body'>;
-
-async function loadOwnStories(userId: string): Promise<OwnStory[]> {
-  const service = createSupabaseServiceClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const stories = service.from('stories') as any;
-  const { data, error } = await stories
-    .select('id, prompt_key, status, created_at, body')
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-    .limit(50);
-  if (error) {
-    console.error('[erfahrungen] own stories failed:', error);
-    return [];
-  }
-  return (data as OwnStory[] | null) ?? [];
-}
-
-function excerpt(body: string): string {
-  const flat = body.replace(/\s+/g, ' ').trim();
-  return flat.length > 140 ? `${flat.slice(0, 140).trimEnd()} …` : flat;
-}
-
 export default async function ErfahrungenListePage() {
   const session = await requireMember();
   const { user, profile } = session;
   const stories = await loadOwnStories(user.id);
-  const promptLabel = new Map(PROMPT_OPTIONS.map((p, i) => [p.key as string, p.label]));
+  const erschienen = stories?.filter((s) => s.status === 'approved').map((s) => s.id) ?? [];
+  const echo = await loadEcho(session, erschienen);
 
   return (
     <ShellWrap session={session} pageLabel="berichte">
@@ -86,17 +67,27 @@ export default async function ErfahrungenListePage() {
               {STORY_BODY_MIN} bis {STORY_BODY_MAX} zeichen. ein paar sätze reichen.
             </li>
             <li>
-              darunter steht <strong>{profile.pseudonym}</strong>, sonst nichts.
+              darunter steht{' '}
+              <strong>
+                <Clubname name={profile.pseudonym} />
+              </strong>
+              , sonst nichts.
             </li>
             <li>kein bericht ist zu klein oder zu banal.</li>
           </ul>
         </Chapter>
 
-        <Chapter eyebrow="deine texte" title={stories.length ? 'was du geschrieben hast.' : 'noch nichts von dir.'} sunken>
-          {stories.length === 0 ? (
+        <Chapter
+          eyebrow="deine texte"
+          title={stories?.length === 0 ? 'noch nichts von dir.' : 'was du geschrieben hast.'}
+          sunken
+        >
+          {stories === null ? (
+            <p>deine berichte laden gerade nicht. weg sind sie nicht, schau gleich nochmal rein.</p>
+          ) : stories.length === 0 ? (
             <p>
-              der erste satz ist der schwerste. danach schreibt es sich fast von allein.
-              und wenn du erst lesen willst:{' '}
+              der erste satz ist der schwerste. danach schreibt es sich fast von allein. und wenn du
+              erst lesen willst:{' '}
               <Link href="/stimmen" className={pageStyles.link}>
                 was andere geschrieben haben
               </Link>
@@ -108,15 +99,18 @@ export default async function ErfahrungenListePage() {
                 <li key={s.id}>
                   <Link href={`/mit-glied/erfahrungen/${s.id}`} className={styles.ownItem}>
                     <span className={styles.ownHead}>
-                      <span className={styles.ownPrompt}>
-                        {promptLabel.get(s.prompt_key) ?? s.prompt_key}
-                      </span>
+                      <span className={styles.ownPrompt}>{PROMPT_LABEL[s.prompt_key]}</span>
                       <span className={styles.ownStatus} data-status={s.status}>
-                        {STATUS_LABEL[s.status] ?? s.status}
+                        {STATUS_LABEL[s.status]}
                       </span>
                     </span>
                     <span className={styles.ownBody}>{excerpt(s.body)}</span>
-                    <span className={styles.ownDate}>{DATE_FORMAT.format(new Date(s.created_at))}</span>
+                    {echo[s.id] && (
+                      <span className={styles.ownEcho}>{echoSaetze(echo[s.id]!).join(' ')}</span>
+                    )}
+                    <span className={styles.ownDate}>
+                      {DATE_FORMAT.format(new Date(s.created_at)).toLowerCase()}
+                    </span>
                   </Link>
                 </li>
               ))}

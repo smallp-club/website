@@ -91,11 +91,13 @@
 
 .account {
   composes: paper from '@/components/v2/PaperSkin/PaperSkin.module.css';
+  container-type: inline-size;
+  --platz: 103cqi; /* die Buchstaben stehen hier enger */
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   margin: var(--space-3) var(--space-1) var(--space-6);
-  padding: var(--space-5) var(--space-5) var(--space-4);
+  padding: var(--space-5) var(--space-4) var(--space-4);
   background-color: var(--v2-poster-paper);
   color: var(--v2-poster-ink);
   transform: rotate(-1.2deg);
@@ -116,7 +118,6 @@
   font-size: clamp(1.5rem, 1.2rem + 0.8vw, 1.85rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
 }
 
 .accountDate {

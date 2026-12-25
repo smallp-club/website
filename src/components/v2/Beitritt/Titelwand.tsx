@@ -6,6 +6,7 @@ import { useClubname } from '../JoinInline/clubname';
 import { Buehne, usePapier } from '../Papier';
 import { PaperSkin } from '../PaperSkin';
 import styles from './Beitritt.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 /** So viele Streifen gibt es. Drei liegen übereinander, der vierte ist der nächste. */
 const LAGEN = 4;
@@ -265,7 +266,10 @@ export function Titelwand({ words }: { words: ReadonlyArray<string> }) {
         <p className={styles.wuerfelText} data-stand={sent?.clubname?.stand} aria-live="polite">
           {sent?.clubname ? (
             <>
-              <strong>{sent.clubname.name}</strong> {STAND[sent.clubname.stand]}
+              <strong>
+                <Clubname name={sent.clubname.name} />
+              </strong>{' '}
+              {STAND[sent.clubname.stand]}
             </>
           ) : sent || !n ? (
             'drinnen nennt dich keiner beim echten namen.'

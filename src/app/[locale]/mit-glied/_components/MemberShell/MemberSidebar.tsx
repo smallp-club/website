@@ -21,6 +21,7 @@ import { logoutAction } from '../../eingang/actions';
 import { PaperSkin } from '@/components/v2/PaperSkin';
 import { Tape } from '@/components/v2/Tape';
 import styles from './MemberSidebar.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 interface MemberSidebarProps {
   pseudonym: string;
@@ -63,7 +64,9 @@ export function MemberSidebar({
         <header className={styles.account}>
           <Tape seed={"schild"} />
           <span className={styles.accountEyebrow}>mit-glied</span>
-          <span className={styles.accountName}>{pseudonym}</span>
+          <span className={styles.accountName}>
+            <Clubname name={pseudonym} />
+          </span>
           <span className={styles.accountDate}>
             seit {joinedDate.toLowerCase()}
           </span>

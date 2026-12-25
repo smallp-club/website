@@ -1,0 +1,100 @@
+/** Der eigene Bericht ohne Shell und Login, damit /preview/mitglied ihn zeigen kann. */
+
+import Link from 'next/link';
+import type { Echo, StoryResonance as Resonance } from '@/lib/members/resonance-shared';
+import type { OwnStory } from '@/lib/members/stories';
+import { Absender, Bericht, EchoText, echoSaetze } from '@/components/v2/Bericht';
+import { Chapter, PageHead, Pair, pageStyles } from '@/components/v2/Page';
+import { StoryResonance } from '../../../stimmen/_components/StoryResonance';
+import { PROMPT_LABEL } from '../neu/story-types';
+import styles from '../erfahrungen.module.css';
+
+const TAG = new Intl.DateTimeFormat('de-DE', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Europe/Berlin',
+});
+
+interface BerichtContentProps {
+  story: OwnStory;
+  echo?: Echo;
+  /** Kommentare, nur bei erschienenen Berichten. */
+  resonance?: Resonance;
+  lockedUntil: string | null;
+}
+
+export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtContentProps) {
+  const erschienen = story.status === 'approved';
+  const datum = TAG.format(new Date(story.approved_at ?? story.created_at)).toLowerCase();
+  return (
+    <>
+      <PageHead
+        eyebrow="berichte"
+        size="klein"
+        title="dein bericht."
+        lead={
+          erschienen
+            ? 'er steht unter stimmen. dort kann ihn jeder lesen, auch ohne konto.'
+            : story.status === 'pending'
+              ? 'er liegt bei kethe. andere sehen ihn noch nicht.'
+              : 'kethe hat ihn nicht freigegeben. andere sehen ihn nicht.'
+        }
+      />
+
+      <Pair>
+        <Chapter>
+          <Bericht
+            seed={0}
+            satzanfang={PROMPT_LABEL[story.prompt_key]}
+            text={story.body}
+            fuss={<Absender name={story.pseudonym} datum={datum} />}
+            echo={echo}
+          />
+        </Chapter>
+        <Chapter
+          id="echo"
+          title={echo ? echoSaetze(echo)[0] : erschienen ? 'noch klebt nichts dran.' : undefined}
+        >
+          {echo ? (
+            <EchoText echo={echo} />
+          ) : (
+            <p>
+              {erschienen
+                ? 'reagiert ein mit-glied auf deinen bericht, klebt hier ein zettel. wer nur liest, hinterlässt nichts.'
+                : story.status === 'pending'
+                  ? 'kethe liest jeden bericht vorab. nicht jeder erscheint.'
+                  : 'du kannst einen neuen schreiben. der hier bleibt für dich gespeichert.'}
+            </p>
+          )}
+          <p className={styles.wege}>
+            {erschienen && (
+              <Link href="/stimmen" className={pageStyles.link}>
+                unter stimmen ansehen
+              </Link>
+            )}
+            {story.status === 'rejected' && (
+              <Link href="/mit-glied/erfahrungen/neu" className={pageStyles.link}>
+                neuen bericht schreiben
+              </Link>
+            )}
+            <Link href="/mit-glied/erfahrungen" className={pageStyles.link}>
+              alle deine berichte
+            </Link>
+          </p>
+        </Chapter>
+      </Pair>
+
+      {resonance && (
+        <Chapter id="kommentare" title="was andere dazu schreiben." sunken>
+          <StoryResonance
+            storyId={story.id}
+            initial={resonance}
+            lockedUntil={lockedUntil}
+            eigener
+          />
+        </Chapter>
+      )}
+    </>
+  );
+}

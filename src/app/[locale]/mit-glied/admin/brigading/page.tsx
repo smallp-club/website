@@ -11,6 +11,7 @@ import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
 import ui from '../_components/adminUi.module.css';
 import styles from './brigading.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 export const metadata = {
   title: 'admin · brigading.',
@@ -52,60 +53,62 @@ export default async function AdminBrigadingPage() {
   return (
     <ShellWrap session={session} pageLabel="brigading">
       <MemberPage>
-      <PageHead
-        eyebrow="brigading-quarantäne"
-        title="aktive wellen."
-        lead={`${rows.length} bericht${rows.length === 1 ? '' : 'e'} mit brigading-flag, gruppiert pro stunde. eine welle: mehrere accounts haben die gleiche 5-wort-sequenz gepostet, innerhalb von 24h.`}
-        size="klein"
-      />
+        <PageHead
+          eyebrow="brigading-quarantäne"
+          title="aktive wellen."
+          lead={`${rows.length} bericht${rows.length === 1 ? '' : 'e'} mit brigading-flag, gruppiert pro stunde. eine welle: mehrere accounts haben die gleiche 5-wort-sequenz gepostet, innerhalb von 24h.`}
+          size="klein"
+        />
 
-      <Wide label="wellen">
-        <h2 className={ui.blockTitle}>wellen</h2>
-        {buckets.length === 0 ? (
-          <p className={ui.empty}>
-            keine welle aktuell. wird ausgelöst sobald drei verschiedene
-            accounts in 24h die gleiche 5-wort-sequenz posten.
-          </p>
-        ) : (
-          <ul className={styles.buckets} role="list">
-            {buckets.map((bucket) => (
-              <li key={bucket.key} className={styles.bucket}>
-                <h3 className={styles.bucketHead}>
-                  <span className={styles.bucketLabel}>{bucket.label}</span>
-                  <span className={ui.time}>
-                    {bucket.stories.length} bericht
-                    {bucket.stories.length === 1 ? '' : 'e'}
-                  </span>
-                </h3>
-                <ul className={ui.rows} role="list">
-                  {bucket.stories.map((s) => (
-                    <li key={s.id} className={ui.row}>
-                      <Link href={`/mit-glied/admin/inbox/${s.id}`} className={ui.rowLink}>
-                        <span className={ui.rowHead}>
-                          <span className={ui.rowTitle}>{s.pseudonym}</span>
-                          <span className={ui.time}>
-                            {DATE_TIME.format(new Date(s.created_at))}
+        <Wide label="wellen">
+          <h2 className={ui.blockTitle}>wellen</h2>
+          {buckets.length === 0 ? (
+            <p className={ui.empty}>
+              keine welle aktuell. wird ausgelöst sobald drei verschiedene accounts in 24h die
+              gleiche 5-wort-sequenz posten.
+            </p>
+          ) : (
+            <ul className={styles.buckets} role="list">
+              {buckets.map((bucket) => (
+                <li key={bucket.key} className={styles.bucket}>
+                  <h3 className={styles.bucketHead}>
+                    <span className={styles.bucketLabel}>{bucket.label}</span>
+                    <span className={ui.time}>
+                      {bucket.stories.length} bericht
+                      {bucket.stories.length === 1 ? '' : 'e'}
+                    </span>
+                  </h3>
+                  <ul className={ui.rows} role="list">
+                    {bucket.stories.map((s) => (
+                      <li key={s.id} className={ui.row}>
+                        <Link href={`/mit-glied/admin/inbox/${s.id}`} className={ui.rowLink}>
+                          <span className={ui.rowHead}>
+                            <span className={ui.rowTitle}>
+                              <Clubname name={s.pseudonym} />
+                            </span>
+                            <span className={ui.time}>
+                              {DATE_TIME.format(new Date(s.created_at))}
+                            </span>
                           </span>
-                        </span>
-                        <span className={ui.rowMeta}>
-                          <span className={ui.status} data-status={s.status}>
-                            {STATUS_LABEL[s.status] ?? s.status}
+                          <span className={ui.rowMeta}>
+                            <span className={ui.status} data-status={s.status}>
+                              {STATUS_LABEL[s.status] ?? s.status}
+                            </span>
                           </span>
-                        </span>
-                        <span className={ui.preview}>
-                          {s.body.length > 140 ? s.body.slice(0, 140) + '…' : s.body}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Wide>
+                          <span className={ui.preview}>
+                            {s.body.length > 140 ? s.body.slice(0, 140) + '…' : s.body}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Wide>
 
-      <EndLink line="zurück" href="/mit-glied/admin" label="zum dashboard" />
+        <EndLink line="zurück" href="/mit-glied/admin" label="zum dashboard" />
       </MemberPage>
     </ShellWrap>
   );

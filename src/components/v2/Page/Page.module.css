@@ -256,7 +256,14 @@
   padding-bottom: var(--v2-raum-2);
 }
 
+.headKlein .headMain {
+  container-type: inline-size;
+}
+
+/* Für Überschriften mit Clubname: so breit darf eine Zeile werden. Mal 1.06, weil die
+   Buchstaben hier enger stehen als beim Messen. */
 .headKlein .title {
+  --platz: calc(1.06 * min(18ch, 100cqi - 2 * clamp(1.25rem, 3.2vw, 2.5rem)));
   font-size: var(--v2-titel-2);
   max-width: 18ch;
 }

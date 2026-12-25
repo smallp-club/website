@@ -14,6 +14,7 @@ import { anton } from '@/components/v2/Plakat/fonts';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
 import ui from '../_components/adminUi.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 export const metadata = {
   title: 'admin · mit-glieder.',
@@ -101,7 +102,9 @@ export default async function AdminMembersPage() {
                   <li key={p.user_id} className={ui.row}>
                     <div className={ui.rowStatic}>
                       <div className={ui.rowHead}>
-                        <span className={ui.rowTitle}>{p.pseudonym}</span>
+                        <span className={ui.rowTitle}>
+                          <Clubname name={p.pseudonym} />
+                        </span>
                         <span className={ui.time}>seit {DATE.format(new Date(p.created_at))}</span>
                       </div>
                       <div className={ui.rowMeta}>

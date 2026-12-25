@@ -1,12 +1,16 @@
 /** Inhalt der Übersicht ohne Shell und Login, damit /preview/mitglied ihn zeigen kann. */
 
 import Link from 'next/link';
-import type { StoryRow } from '@/lib/supabase/types';
+import type { Echo } from '@/lib/members/resonance-shared';
+import type { OwnStory } from '@/lib/members/stories';
+import { Bericht, EchoText, echoSaetze } from '@/components/v2/Bericht';
 import { Einladung } from '@/components/v2/Einladung';
 import { Chapter, PageHead, Wide, pageStyles } from '@/components/v2/Page';
 import { MitGliedKarte } from '../_components/MitGliedKarte';
+import { excerpt, PROMPT_LABEL, STATUS_LABEL } from '../erfahrungen/neu/story-types';
 import { KontoChapter } from './KontoChapter';
 import styles from './eingang.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 /**
  * Berichts-Liste: aktuelles Jahr → Tag + Monat; andere Jahre → mit Jahr.
@@ -21,30 +25,21 @@ function formatBerichtDate(iso: string): string {
     month: 'short',
     year: sameYear ? undefined : 'numeric',
     timeZone: 'Europe/Berlin',
-  }).format(d);
+  })
+    .format(d)
+    .toLowerCase();
 }
 
-const PROMPT_LABEL: Record<string, string> = {
-  das_hab_ich_mal_geglaubt: 'das hab ich mal geglaubt',
-  das_hat_mich_entlastet: 'das hat mich entlastet',
-  das_hat_mich_begleitet: 'das hat mich begleitet',
-  das_hab_ich_anderen_gesagt: 'das hab ich anderen gesagt',
-  das_wuensche_ich_mir: 'das wünsche ich mir',
-};
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: 'in prüfung',
-  approved: 'veröffentlicht',
-  rejected: 'nicht durch',
-};
-
-export type StoryPreview = Pick<StoryRow, 'id' | 'prompt_key' | 'status' | 'created_at'>;
+/** So viele Zeilen zeigt die Übersicht, der Rest steht unter „alle ansehen“. */
+const ZEILEN = 4;
 
 interface EingangContentProps {
   pseudonym: string;
   joinedDate: string;
-  stories: StoryPreview[];
-  storyCount: number;
+  /** Neueste zuerst. `null`, wenn die Datenbank gerade nicht antwortet. */
+  stories: OwnStory[] | null;
+  /** Was andere dagelassen haben, je Bericht. Ohne Echo fehlt der Eintrag. */
+  echo: Record<string, Echo>;
   newsletterOptIn: boolean;
   newsletterAction: (formData: FormData) => Promise<void>;
   /** Wie viele über den eigenen Link gekommen sind. Fehlt, solange nicht gezählt wird. */
@@ -55,18 +50,22 @@ export function EingangContent({
   pseudonym,
   joinedDate,
   stories,
-  storyCount,
+  echo,
   newsletterOptIn,
   newsletterAction,
   angeworben,
 }: EingangContentProps) {
+  const storyCount = stories?.length ?? 0;
+  // Der neueste Bericht mit Echo hängt als Blatt da. Nie der mit den meisten: Das hier ist kein Ranking.
+  const blatt = stories?.find((s) => echo[s.id]);
+  const zeilen = (stories ?? []).filter((s) => s !== blatt).slice(0, ZEILEN);
   return (
     <>
       {/* 1. ANKUNFT */}
       <PageHead
         eyebrow="übersicht"
         size="klein"
-        title={`moin, ${pseudonym}.`}
+        title={<Clubname vor="moin, " name={pseudonym} nach="." />}
         lead={
           <>
             mit-glied seit {joinedDate.toLowerCase()}.
@@ -93,55 +92,69 @@ export function EingangContent({
       </Wide>
 
       {/* 3. BERICHTE */}
-      <Chapter eyebrow="deine berichte">
-        {stories.length === 0 ? (
-          <>
-            <p>noch nichts geschrieben. wenn du was hast, schreib&apos;s.</p>
-            <Link
-              href="/mit-glied/erfahrungen/neu"
-              className={[pageStyles.link, styles.action].join(' ')}
-            >
-              ersten bericht schreiben →
-            </Link>
-          </>
-        ) : (
-          <>
-            <ul className={styles.list} role="list">
-              {stories.map((s) => (
-                <li key={s.id} className={styles.item}>
-                  <Link href={`/mit-glied/erfahrungen/${s.id}`} className={styles.berichtLink}>
-                    <span className={styles.berichtPrompt}>
-                      {PROMPT_LABEL[s.prompt_key] ?? s.prompt_key}
-                    </span>
-                    <span className={styles.berichtMeta}>
-                      <span className={styles.berichtStatus} data-status={s.status}>
-                        {STATUS_LABEL[s.status] ?? s.status}
-                      </span>
-                      <span className={styles.berichtDate}>{formatBerichtDate(s.created_at)}</span>
-                    </span>
+      {blatt && (
+        <Chapter
+          id="echo"
+          eyebrow="deine berichte"
+          title={echoSaetze(echo[blatt.id]!)[0]}
+          aside={
+            <div className={styles.blatt}>
+              <Bericht
+                seed={0}
+                satzanfang={PROMPT_LABEL[blatt.prompt_key]}
+                text={excerpt(blatt.body, 240)}
+                fuss={
+                  <Link href={`/mit-glied/erfahrungen/${blatt.id}`} className={styles.blattZiel}>
+                    deinen bericht öffnen
                   </Link>
-                </li>
-              ))}
-            </ul>
-            <div className={styles.linkRow}>
+                }
+                echo={echo[blatt.id]}
+              />
+            </div>
+          }
+        >
+          <EchoText echo={echo[blatt.id]!} />
+          {zeilen.length === 0 && <Aktionen />}
+        </Chapter>
+      )}
+      {(!blatt || zeilen.length > 0) && (
+        <Chapter eyebrow={blatt ? 'deine anderen berichte' : 'deine berichte'}>
+          {stories === null ? (
+            <p>deine berichte laden gerade nicht. weg sind sie nicht, schau gleich nochmal rein.</p>
+          ) : zeilen.length === 0 ? (
+            <>
+              <p>noch nichts geschrieben. wenn du was hast, schreib&apos;s.</p>
               <Link
                 href="/mit-glied/erfahrungen/neu"
                 className={[pageStyles.link, styles.action].join(' ')}
               >
-                neuen bericht schreiben →
+                ersten bericht schreiben →
               </Link>
-              {storyCount > 0 && (
-                <Link
-                  href="/mit-glied/erfahrungen"
-                  className={[pageStyles.link, styles.action].join(' ')}
-                >
-                  alle ansehen
-                </Link>
-              )}
-            </div>
-          </>
-        )}
-      </Chapter>
+            </>
+          ) : (
+            <>
+              <ul className={styles.list} role="list">
+                {zeilen.map((s) => (
+                  <li key={s.id} className={styles.item}>
+                    <Link href={`/mit-glied/erfahrungen/${s.id}`} className={styles.berichtLink}>
+                      <span className={styles.berichtPrompt}>{PROMPT_LABEL[s.prompt_key]}</span>
+                      <span className={styles.berichtMeta}>
+                        <span className={styles.berichtStatus} data-status={s.status}>
+                          {echo[s.id] ? echoSaetze(echo[s.id]!)[0] : STATUS_LABEL[s.status]}
+                        </span>
+                        <span className={styles.berichtDate}>
+                          {formatBerichtDate(s.created_at)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Aktionen alle={storyCount > 1} />
+            </>
+          )}
+        </Chapter>
+      )}
 
       {/* 4. MITLESEN */}
       <Chapter eyebrow="mitlesen" sunken>
@@ -182,5 +195,21 @@ export function EingangContent({
         newsletterAction={newsletterAction}
       />
     </>
+  );
+}
+
+function Aktionen({ alle = false }: { alle?: boolean }) {
+  const link = [pageStyles.link, styles.action].join(' ');
+  return (
+    <div className={styles.linkRow}>
+      <Link href="/mit-glied/erfahrungen/neu" className={link}>
+        neuen bericht schreiben →
+      </Link>
+      {alle && (
+        <Link href="/mit-glied/erfahrungen" className={link}>
+          alle ansehen
+        </Link>
+      )}
+    </div>
   );
 }

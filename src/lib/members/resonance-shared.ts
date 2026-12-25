@@ -6,6 +6,11 @@
 import type { ReactionKind } from '@/lib/supabase/types';
 
 export const REACTION_KINDS: readonly ReactionKind[] = ['kenn_ich', 'danke', 'regt_an'];
+export const REACTION_LABEL: Record<ReactionKind, string> = {
+  kenn_ich: 'kenn ich',
+  danke: 'danke dir',
+  regt_an: 'regt an',
+};
 export const COMMENT_MIN = 2;
 export const COMMENT_MAX = 500;
 
@@ -24,3 +29,6 @@ export interface StoryResonance {
   mine: ReactionKind | null;
   comments: ResonanceComment[];
 }
+
+/** Was andere zu einem eigenen Bericht dagelassen haben. Nur Zahlen, nie wer. */
+export type Echo = Record<ReactionKind | 'comments', number>;

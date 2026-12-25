@@ -112,7 +112,7 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
             },
             {
               lead: 'deine eigenen berichte.',
-              text: 'ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. kethe liest den text, bevor er unter stimmen erscheint, mit deinem clubnamen. nicht jeder erscheint.',
+              text: 'ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. kethe liest den text, bevor er unter stimmen erscheint, mit deinem clubnamen. nicht jeder erscheint. kennt ein anderes mit-glied, was du beschreibst, kann es einen zettel an deinen bericht kleben.',
             },
             {
               lead: 'die mit-glied-karte.',
@@ -143,7 +143,7 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
               },
               {
                 lead: 'wer es sieht:',
-                text: 'deine mail und deine altersgruppe sieht kein anderes mit-glied, nur wir und die anbieter, die sie für uns speichern oder verschicken. erschienene berichte liest jeder, kommentare nur mit-glieder. darunter steht dein clubname.',
+                text: 'deine mail und deine altersgruppe sieht kein anderes mit-glied, nur wir und die anbieter, die sie für uns speichern oder verschicken. erschienene berichte liest jeder, kommentare nur mit-glieder. darunter steht dein clubname. reagierst du nur, sehen andere mit-glieder, dass jemand reagiert hat, aber nicht, wer.',
               },
               {
                 lead: 'wie du gehst:',

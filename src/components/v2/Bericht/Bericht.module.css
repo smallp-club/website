@@ -1,0 +1,141 @@
+/* Ein Bericht als Blatt mit Klebeband. Papier und Neigung wechseln mit dem Startwert. */
+
+.bericht {
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 2.25rem 1.75rem 1.5rem;
+  background-color: var(--v2-note-white);
+  color: var(--v2-note-ink);
+  transform: rotate(var(--note-tilt, -0.8deg));
+  box-shadow: var(--v2-shadow-taped);
+  --skin-wear: 0.35;
+  --skin-crease: 0.7;
+}
+
+.bericht[data-ton='1'] {
+  --note-tilt: 0.9deg;
+  background-color: var(--v2-note-cream);
+}
+
+.bericht[data-ton='2'] {
+  --note-tilt: -0.4deg;
+  background-color: var(--v2-note-kraft);
+}
+
+.satzanfang {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--v2-small);
+  font-style: italic;
+  color: var(--v2-deep);
+}
+
+.text {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: max(1.1875rem, var(--v2-lead));
+  line-height: 1.4;
+  color: var(--v2-note-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fuss {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1.5px dashed rgba(10, 10, 10, 0.22);
+}
+
+.absender {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.25rem;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--v2-small);
+  color: var(--v2-deep);
+}
+
+.datum {
+  font-size: var(--v2-caption);
+  color: var(--v2-note-muted);
+}
+
+/* ─── Zettel, die andere drangeklebt haben ─── */
+
+/* Sie hängen halb über die Unterkante. Den Platz darunter hält das Blatt selbst frei. */
+.zettel {
+  position: relative;
+  z-index: 4;
+  display: block;
+  height: 0.75rem;
+  margin-right: -1.5rem;
+  pointer-events: none;
+}
+
+.bericht:has(> .zettel, > * > .zettel) {
+  margin-bottom: 3rem;
+}
+
+.klebezettel {
+  composes: paper from '../PaperSkin/PaperSkin.module.css';
+  position: absolute;
+  padding: 0.75rem 0.875rem 0.875rem;
+  background-color: var(--v2-act);
+  color: var(--v2-on-act);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.08),
+    0 4px 7px -3px rgb(0 0 0 / 0.16);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+  white-space: nowrap;
+  --skin-wear: 0.25;
+  --skin-crease: 0.6;
+}
+
+.klebezettel[data-art='danke'] {
+  background-color: var(--v2-note-cream);
+  color: var(--v2-note-ink);
+}
+
+.klebezettel[data-art='regt_an'] {
+  background-color: var(--v2-note-kraft);
+  color: var(--v2-note-ink);
+}
+
+/* Einmal andrücken, als Antwort auf den eigenen Tipp. */
+.klebezettel[data-frisch] {
+  animation: andruecken 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes andruecken {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bericht {
+    transform: none;
+  }
+
+  .klebezettel[data-frisch] {
+    animation: none;
+  }
+}

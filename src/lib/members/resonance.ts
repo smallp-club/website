@@ -13,7 +13,7 @@ import 'server-only';
 import type { MemberSession } from '@/lib/members/auth';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import type { ReactionKind } from '@/lib/supabase/types';
-import { REACTION_KINDS, type StoryResonance } from './resonance-shared';
+import { REACTION_KINDS, type Echo, type StoryResonance } from './resonance-shared';
 
 const ENGAGE_DELAY_MS = 24 * 60 * 60 * 1000;
 
@@ -100,5 +100,50 @@ export async function loadResonance(
     });
   }
 
+  return result;
+}
+
+/**
+ * Wie viele andere auf eigene Berichte reagiert haben. Die eigene Reaktion und
+ * eigene Kommentare zählen nicht mit: „jemand kennt das“ heißt jemand anderes.
+ * Berichte ohne Echo fehlen im Ergebnis. Namen, Texte und Zeiten bleiben auf dem
+ * Server, bei wenigen Mitgliedern verrät schon die Uhrzeit, wer es war.
+ */
+export async function loadEcho(
+  session: MemberSession,
+  storyIds: string[]
+): Promise<Record<string, Echo>> {
+  const result: Record<string, Echo> = {};
+  if (storyIds.length === 0) return result;
+
+  const service = createSupabaseServiceClient();
+  const userId = session.user.id;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const reactionsTable = service.from('story_reactions') as any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const commentsTable = service.from('story_comments') as any;
+
+  const [reactionsRes, commentsRes] = await Promise.all([
+    reactionsTable.select('story_id, kind').in('story_id', storyIds).neq('user_id', userId),
+    commentsTable
+      .select('story_id')
+      .in('story_id', storyIds)
+      .eq('status', 'approved')
+      .neq('user_id', userId),
+  ]);
+
+  if (reactionsRes.error) console.error('[echo-reactions]', reactionsRes.error);
+  if (commentsRes.error) console.error('[echo-comments]', commentsRes.error);
+
+  const zaehle = (storyId: string, was: keyof Echo) => {
+    const echo = (result[storyId] ??= { kenn_ich: 0, danke: 0, regt_an: 0, comments: 0 });
+    echo[was] += 1;
+  };
+  for (const r of (reactionsRes.data ?? []) as Array<{ story_id: string; kind: ReactionKind }>) {
+    if (REACTION_KINDS.includes(r.kind)) zaehle(r.story_id, r.kind);
+  }
+  for (const c of (commentsRes.data ?? []) as Array<{ story_id: string }>) {
+    zaehle(c.story_id, 'comments');
+  }
   return result;
 }

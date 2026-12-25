@@ -1,0 +1,8 @@
+.passt {
+  /* Ohne Angabe: Handybreite minus Seitenrand und Innenabstand eines Blattes */
+  font-size: min(1em, calc(var(--platz, calc(100vw - 6rem)) / var(--breite)));
+}
+
+.name {
+  white-space: nowrap;
+}

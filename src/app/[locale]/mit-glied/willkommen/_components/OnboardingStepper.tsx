@@ -11,6 +11,7 @@ import {
 } from '../actions';
 import { initialPseudonymFormState, type PseudonymFormState } from '../onboarding-types';
 import styles from './OnboardingStepper.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 type Step = 1 | 2;
 
@@ -104,14 +105,20 @@ function PseudonymStep({
       lead={
         rolled ? (
           <>
-            ab jetzt mit-glied. auch ohne-glied. und du heißt <strong>{currentPseudonym}</strong>,
-            so wie du es gewürfelt hast. passt nicht mehr? dann nimm einen anderen.
+            ab jetzt mit-glied. auch ohne-glied. und du heißt{' '}
+            <strong>
+              <Clubname name={currentPseudonym} />
+            </strong>
+            , so wie du es gewürfelt hast. passt nicht mehr? dann nimm einen anderen.
           </>
         ) : (
           <>
             ab jetzt mit-glied. auch ohne-glied. wir nennen dich erstmal{' '}
-            <strong>{currentPseudonym}</strong>. den kannst du behalten, oder du würfelst was
-            anderes. mehr als wählen kannst du nicht, freitext gibt es nicht.
+            <strong>
+              <Clubname name={currentPseudonym} />
+            </strong>
+            . den kannst du behalten, oder du würfelst was anderes. mehr als wählen kannst du nicht,
+            freitext gibt es nicht.
           </>
         )
       }
@@ -131,7 +138,7 @@ function PseudonymStep({
               data-loading={acceptingName === name || undefined}
               aria-label={`clubname ${name} übernehmen`}
             >
-              {name}
+              <Clubname name={name} />
             </button>
           </li>
         ))}

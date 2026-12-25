@@ -1,7 +1,6 @@
 /* /stimmen — Public-Wall, editorial-Layout. */
 
-/* Jeder Bericht hängt als Zettel mit Klebeband an der Wand, wie auf der
-   Startseite. Schräglage und Papier wechseln im Rhythmus der Liste. */
+/* Die Blätter selbst kommen aus src/components/v2/Bericht. */
 .list {
   list-style: none;
   padding: 0;
@@ -15,87 +14,6 @@
 .list[data-wenige] {
   grid-template-columns: minmax(0, 1fr);
   margin-top: var(--v2-raum-1);
-}
-
-.story {
-  composes: paper from '@/components/v2/PaperSkin/PaperSkin.module.css';
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-  padding: 2.25rem 1.75rem 1.5rem;
-  background-color: var(--v2-note-white);
-  color: var(--v2-note-ink);
-  transform: rotate(var(--note-tilt, -0.8deg));
-  box-shadow: var(--v2-shadow-taped);
-  --skin-wear: 0.35;
-  --skin-crease: 0.7;
-}
-
-.story:nth-child(3n + 2) {
-  --note-tilt: 0.9deg;
-  background-color: var(--v2-note-cream);
-}
-.story:nth-child(3n + 3) {
-  --note-tilt: -0.4deg;
-  background-color: var(--v2-note-kraft);
-}
-
-.promptLead {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--v2-small);
-  color: var(--v2-deep);
-}
-
-.promptLead em {
-  font-style: italic;
-}
-
-.bodyQuote {
-  margin: 0;
-  padding: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: max(1.1875rem, var(--v2-lead));
-  line-height: 1.4;
-  color: var(--v2-note-ink);
-  white-space: pre-wrap;
-}
-
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1.5px dashed rgba(10, 10, 10, 0.22);
-}
-
-.attribution {
-  display: flex;
-  align-items: baseline;
-  gap: 0.25rem;
-  font-family: var(--font-body);
-}
-
-.pseudonym {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--v2-small);
-  color: var(--v2-deep);
-}
-
-.date {
-  font-size: var(--v2-caption);
-  color: var(--v2-note-muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .story {
-    transform: none;
-  }
 }
 
 /* Die fünf Satzanfänge stehen untereinander wie auf dem Formular. */

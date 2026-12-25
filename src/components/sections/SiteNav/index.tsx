@@ -38,6 +38,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Link, usePathname } from '@/i18n/navigation';
+import { breite } from '@/components/v2/Clubname';
 import { setUnderlineOrigin } from '@/lib/hover';
 import styles from './SiteNav.module.css';
 
@@ -200,6 +201,12 @@ export function SiteNav({ heroMode = false, memberPseudonym }: SiteNavProps = {}
         <Link
           href={memberItem.href}
           className={styles.memberPill}
+          data-name={memberPseudonym ? '' : undefined}
+          style={
+            memberPseudonym
+              ? ({ '--breite': breite(memberPseudonym) } as React.CSSProperties)
+              : undefined
+          }
           title={memberPseudonym}
           aria-current={isCurrent(memberItem.href) ? 'page' : undefined}
         >

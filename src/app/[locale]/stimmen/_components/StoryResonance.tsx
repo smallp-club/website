@@ -10,9 +10,11 @@ import {
   HourglassSimpleThin,
   LightbulbThin,
 } from '@/components/icons/ResonanceIcons';
+import { Klebezettel } from '@/components/v2/Bericht/Klebezettel';
 import {
   COMMENT_MAX,
   REACTION_KINDS,
+  REACTION_LABEL,
   type ResonanceComment,
   type StoryResonance as StoryResonanceData,
 } from '@/lib/members/resonance-shared';
@@ -21,12 +23,15 @@ import { submitCommentAction, toggleReactionAction } from '../resonance-actions'
 import { initialCommentFormState, type CommentFormState } from '../resonance-types';
 import { SuicideHelpStrip } from '@/app/[locale]/_components/SuicideHelpStrip';
 import styles from './StoryResonance.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
-const REACTION_META: Record<ReactionKind, { label: string; Icon: typeof HandshakeThin }> = {
-  kenn_ich: { label: 'kenn ich', Icon: HandshakeThin },
-  danke: { label: 'danke dir', Icon: HandHeartThin },
-  regt_an: { label: 'regt an', Icon: LightbulbThin },
+const REACTION_ICON: Record<ReactionKind, typeof HandshakeThin> = {
+  kenn_ich: HandshakeThin,
+  danke: HandHeartThin,
+  regt_an: LightbulbThin,
 };
+
+const KEINE: Record<ReactionKind, number> = { kenn_ich: 0, danke: 0, regt_an: 0 };
 
 const DATE_SHORT = new Intl.DateTimeFormat('de-DE', {
   day: 'numeric',
@@ -46,6 +51,8 @@ interface StoryResonanceProps {
   initial: StoryResonanceData;
   /** ISO-Zeitpunkt, ab dem das Mitglied mitmachen darf. null = jetzt schon. */
   lockedUntil: string | null;
+  /** Auf der Seite des eigenen Berichts: nur die Kommentare, gleich offen. */
+  eigener?: boolean;
 }
 
 type Panel = 'none' | 'reactions' | 'comments';
@@ -57,12 +64,21 @@ type Panel = 'none' | 'reactions' | 'comments';
  * Herz öffnet die drei Reaktionen, Sprechblase öffnet die Kommentare.
  * Kommentare erscheinen erst nach Freigabe; den eigenen wartenden sieht
  * nur der Autor, markiert als „wartet auf freigabe".
+ *
+ * Die eigene Reaktion klebt als Zettel unten am Blatt, genau so findet sie auch
+ * die Person, die den Bericht geschrieben hat.
  */
-export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonanceProps) {
-  const [panel, setPanel] = useState<Panel>('none');
+export function StoryResonance({
+  storyId,
+  initial,
+  lockedUntil,
+  eigener = false,
+}: StoryResonanceProps) {
+  const [panel, setPanel] = useState<Panel>(eigener ? 'comments' : 'none');
   const [counts, setCounts] = useState(initial.counts);
   const [total, setTotal] = useState(initial.total);
   const [mine, setMine] = useState<ReactionKind | null>(initial.mine);
+  const [frisch, setFrisch] = useState(false);
   const [comments, setComments] = useState<ResonanceComment[]>(initial.comments);
   const [reactionError, setReactionError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -93,6 +109,7 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
     setCounts(nextCounts);
     setTotal(prev.total + (removing ? -1 : mine ? 0 : 1));
     setMine(removing ? null : kind);
+    setFrisch(true);
 
     startTransition(async () => {
       const res = await toggleReactionAction(storyId, kind);
@@ -111,46 +128,48 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
 
   const HeartIcon = mine ? HeartFill : HeartThin;
   const lockNote = lockedUntil
-    ? `mitmachen kannst du ab ${UNLOCK_FORMAT.format(new Date(lockedUntil))} uhr. 24 stunden nach deiner anmeldung, damit hier keiner spammt.`
+    ? `mitmachen kannst du ab ${UNLOCK_FORMAT.format(new Date(lockedUntil)).toLowerCase()} uhr. 24 stunden nach deiner anmeldung, damit hier keiner spammt.`
     : null;
 
   return (
     <div className={styles.root}>
-      <div className={styles.bar}>
-        <button
-          type="button"
-          className={styles.barButton}
-          data-active={mine ? 'true' : undefined}
-          aria-expanded={panel === 'reactions'}
-          aria-controls={`${panelId}-reactions`}
-          onClick={() => toggle('reactions')}
-        >
-          <HeartIcon className={styles.barIcon} />
-          <span className={styles.count}>{total}</span>
-          <span className={styles.srOnly}>
-            {total === 1 ? 'reaktion' : 'reaktionen'}, reaktionen zeigen
-          </span>
-        </button>
-        <button
-          type="button"
-          className={styles.barButton}
-          aria-expanded={panel === 'comments'}
-          aria-controls={`${panelId}-comments`}
-          onClick={() => toggle('comments')}
-        >
-          <ChatCircleThin className={styles.barIcon} />
-          <span className={styles.count}>{approvedCount}</span>
-          <span className={styles.srOnly}>
-            {approvedCount === 1 ? 'kommentar' : 'kommentare'}, kommentare zeigen
-          </span>
-        </button>
-      </div>
+      {!eigener && (
+        <div className={styles.bar}>
+          <button
+            type="button"
+            className={styles.barButton}
+            data-active={mine ? 'true' : undefined}
+            aria-expanded={panel === 'reactions'}
+            aria-controls={`${panelId}-reactions`}
+            onClick={() => toggle('reactions')}
+          >
+            <HeartIcon className={styles.barIcon} />
+            <span className={styles.count}>{total}</span>
+            <span className={styles.srOnly}>
+              {total === 1 ? 'reaktion' : 'reaktionen'}, reaktionen zeigen
+            </span>
+          </button>
+          <button
+            type="button"
+            className={styles.barButton}
+            aria-expanded={panel === 'comments'}
+            aria-controls={`${panelId}-comments`}
+            onClick={() => toggle('comments')}
+          >
+            <ChatCircleThin className={styles.barIcon} />
+            <span className={styles.count}>{approvedCount}</span>
+            <span className={styles.srOnly}>
+              {approvedCount === 1 ? 'kommentar' : 'kommentare'}, kommentare zeigen
+            </span>
+          </button>
+        </div>
+      )}
 
       {panel === 'reactions' && (
         <div id={`${panelId}-reactions`} className={styles.panel}>
           <ul className={styles.reactions} role="list" aria-label="reaktionen">
             {REACTION_KINDS.map((kind) => {
-              const { label, Icon } = REACTION_META[kind];
+              const Icon = REACTION_ICON[kind];
               return (
                 <li key={kind}>
                   <button
@@ -161,14 +180,17 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
                     onClick={() => react(kind)}
                   >
                     <Icon className={styles.reactionIcon} />
-                    <span className={styles.reactionLabel}>{label}</span>
+                    <span className={styles.reactionLabel}>{REACTION_LABEL[kind]}</span>
                     <span className={styles.reactionCount}>{counts[kind]}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
-          {lockNote && <p className={styles.note}>{lockNote}</p>}
+          <p className={styles.note}>
+            {lockNote ??
+              'tippst du was an, klebt ein zettel am bericht. wer den bericht geschrieben hat, sieht den zettel, aber nicht deinen namen.'}
+          </p>
           {reactionError && (
             <p className={styles.error} role="alert">
               {reactionError}
@@ -187,11 +209,13 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
                 <li key={c.id} className={styles.comment} data-pending={c.pending || undefined}>
                   <p className={styles.commentBody}>{c.body}</p>
                   <p className={styles.commentMeta}>
-                    <span className={styles.commentAuthor}>{c.pseudonym}</span>
+                    <span className={styles.commentAuthor}>
+                      <Clubname name={c.pseudonym} />
+                    </span>
                     {c.pending ? (
                       <span> · wartet auf freigabe, nur du siehst ihn</span>
                     ) : (
-                      <span> · {DATE_SHORT.format(new Date(c.createdAt))}</span>
+                      <span> · {DATE_SHORT.format(new Date(c.createdAt)).toLowerCase()}</span>
                     )}
                   </p>
                 </li>
@@ -217,6 +241,10 @@ export function StoryResonance({ storyId, initial, lockedUntil }: StoryResonance
             />
           )}
         </div>
+      )}
+
+      {mine && !eigener && (
+        <Klebezettel key={mine} zahl={{ ...KEINE, [mine]: 1 }} seed={storyId} frisch={frisch} />
       )}
     </div>
   );

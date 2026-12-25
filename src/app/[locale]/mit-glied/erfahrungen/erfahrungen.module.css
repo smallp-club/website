@@ -150,9 +150,23 @@
   line-height: 1.5;
 }
 
+.ownEcho {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  color: var(--v2-deep);
+}
+
 .ownDate {
   font-size: var(--text-caption);
   color: var(--v2-muted-on-paper);
+}
+
+/* ─── Seite eines eigenen Berichts ──────────────────────────────── */
+
+.wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

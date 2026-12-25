@@ -64,7 +64,7 @@ export default async function ErfahrungNeuPage({
 }
 
 function CooldownNotice({ session, allowedAt }: { session: MemberSession; allowedAt: Date }) {
-  const dateLabel = DATE_FORMAT.format(allowedAt);
+  const dateLabel = DATE_FORMAT.format(allowedAt).toLowerCase();
   const timeLabel = HOUR_FORMAT.format(allowedAt);
 
   return (

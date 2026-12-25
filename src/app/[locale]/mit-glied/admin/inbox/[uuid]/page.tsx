@@ -20,6 +20,7 @@ import { ShellWrap } from '../../../_components/MemberShell';
 import { MemberPage } from '../../../_components/MemberPage';
 import ui from '../../_components/adminUi.module.css';
 import styles from './detail.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 export const metadata = {
   title: 'admin · inbox · detail.',
@@ -75,7 +76,7 @@ export default async function AdminInboxDetailPage({ params, searchParams }: Pag
       <MemberPage>
       <PageHead
         eyebrow="bericht prüfen"
-        title={story.pseudonym}
+        title={<Clubname name={story.pseudonym} />}
         lead={`${DATE_TIME_LONG.format(new Date(story.created_at))}${story.age_range ? ` · alter: ${story.age_range.replace('_', ' bis ')}` : ''}`}
         size="klein"
       >

@@ -17,6 +17,7 @@ import { SuicideHelpStrip } from '@/app/[locale]/_components/SuicideHelpStrip';
 import { PaperSkin } from '@/components/v2/PaperSkin';
 import { Tape } from '@/components/v2/Tape';
 import styles from './StoryForm.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 interface StoryFormProps {
   /** Vorausgewählter Satzanfang (aus ?prompt=, bereits validiert). */
@@ -34,7 +35,7 @@ interface StoryFormProps {
 export function StoryForm({ pseudonym, initialPrompt }: StoryFormProps) {
   const [state, formAction] = useActionState<StoryFormState, FormData>(
     submitStoryAction,
-    initialStoryFormState
+    initialStoryFormState,
   );
 
   if (state.status === 'success') {
@@ -43,8 +44,8 @@ export function StoryForm({ pseudonym, initialPrompt }: StoryFormProps) {
       <Chapter id="eingereicht" eyebrow="eingereicht" title={voice.heading}>
         <p>{voice.body}</p>
         <Note>
-          kethe schaut das an. kann ein paar tage dauern. kommt es durch, taucht es
-          auf <strong>/stimmen</strong> auf, mit deinem clubnamen darunter.
+          kethe schaut das an. kann ein paar tage dauern. kommt es durch, taucht es auf{' '}
+          <strong>/stimmen</strong> auf, mit deinem clubnamen darunter.
         </Note>
 
         {state.showSuicideStrip && <SuicideHelpStrip />}
@@ -83,7 +84,12 @@ interface StoryFormBodyProps {
 function SubmitPill() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={styles.submit} disabled={pending} aria-busy={pending || undefined}>
+    <button
+      type="submit"
+      className={styles.submit}
+      disabled={pending}
+      aria-busy={pending || undefined}
+    >
       {pending ? 'einen moment' : 'bericht einreichen'}
     </button>
   );
@@ -112,8 +118,11 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
   return (
     <Chapter eyebrow="dein bericht">
       <p>
-        dein clubname <strong>{pseudonym}</strong> wird mit-gespeichert.
-        keine mail, kein realname, keine geo-daten.
+        dein clubname{' '}
+        <strong>
+          <Clubname name={pseudonym} />
+        </strong>{' '}
+        wird mit-gespeichert. keine mail, kein realname, keine geo-daten.
       </p>
 
       <form action={formAction} className={styles.form} noValidate>

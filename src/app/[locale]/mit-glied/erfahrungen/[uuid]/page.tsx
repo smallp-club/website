@@ -1,42 +1,42 @@
-import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { requireMember } from '@/lib/members/auth';
-import { Chapter, PageHead, pageStyles } from '@/components/v2/Page';
+import { canEngage, engageAllowedAt, loadEcho, loadResonance } from '@/lib/members/resonance';
+import { loadOwnStory } from '@/lib/members/stories';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
+import { BerichtContent } from './BerichtContent';
 
 export const metadata = {
-  title: 'erfahrungsbericht.',
+  title: 'dein bericht.',
   description: 'ein bericht von dir.',
   robots: { index: false, follow: false },
 };
 
-export default async function ErfahrungDetailPage() {
+/** Ein eigener Bericht. Fremde und falsche Adressen sehen gleich aus: gibt es nicht. */
+export default async function ErfahrungDetailPage({
+  params,
+}: {
+  params: Promise<{ uuid: string }>;
+}) {
   const session = await requireMember();
+  const { uuid } = await params;
+  const story = await loadOwnStory(session.user.id, uuid);
+  if (!story) notFound();
+
+  const [echo, resonance] =
+    story.status === 'approved'
+      ? await Promise.all([loadEcho(session, [story.id]), loadResonance(session, [story.id])])
+      : [{}, {}];
+
   return (
     <ShellWrap session={session} pageLabel="bericht">
       <MemberPage>
-        <PageHead
-          eyebrow="ein bericht"
-          size="klein"
-          title="dein bericht."
-          lead="diese seite ist noch nicht fertig. dein text ist gespeichert, du kannst ihn hier nur noch nicht lesen. erscheint er, steht er unter stimmen und jeder kann ihn lesen."
+        <BerichtContent
+          story={story}
+          echo={echo[story.id]}
+          resonance={resonance[story.id]}
+          lockedUntil={canEngage(session) ? null : engageAllowedAt(session).toISOString()}
         />
-
-        <Chapter eyebrow="satzanfang">
-          <p>hier steht der satzanfang, den du gewählt hast.</p>
-        </Chapter>
-
-        <Chapter eyebrow="dein text" sunken>
-          <p>und hier, was du weitergeschrieben hast.</p>
-        </Chapter>
-
-        <Chapter eyebrow="weiter">
-          <p>
-            <Link href="/mit-glied/erfahrungen" className={pageStyles.link}>
-              zurück zu allen berichten →
-            </Link>
-          </p>
-        </Chapter>
       </MemberPage>
     </ShellWrap>
   );

@@ -7,6 +7,7 @@ import { caveat } from './fonts';
 import styles from './Plakat.module.css';
 import { PaperSkin } from '../PaperSkin';
 import { Tape } from '../Tape';
+import { Clubname } from '@/components/v2/Clubname';
 
 export type VoiceNote =
   | { kind: 'story'; id: string; body: string; pseudonym: string }
@@ -74,7 +75,9 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
             {n.kind === 'story' ? (
               <figure className={styles.noteFigure}>
                 <blockquote className={styles.noteHand}>{n.body}</blockquote>
-                <figcaption className={styles.noteName}>{n.pseudonym}</figcaption>
+                <figcaption className={styles.noteName}>
+                  <Clubname name={n.pseudonym} />
+                </figcaption>
               </figure>
             ) : (
               // Genau ein freier Zettel, voll beschriftet: eine Einladung, kein Ladefehler.

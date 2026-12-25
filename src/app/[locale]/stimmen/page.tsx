@@ -18,8 +18,7 @@
  */
 
 import { Chapter, EndLink, Note, Page, PageHead, Wide } from '@/components/v2/Page';
-import { PaperSkin } from '@/components/v2/PaperSkin';
-import { Tape } from '@/components/v2/Tape';
+import { Absender, Bericht } from '@/components/v2/Bericht';
 import { Snapshot } from '@/components/v2/Snapshot';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getCurrentMember } from '@/lib/members/auth';
@@ -27,7 +26,7 @@ import { canEngage, engageAllowedAt, loadResonance } from '@/lib/members/resonan
 import type { StoryResonance as StoryResonanceData } from '@/lib/members/resonance-shared';
 import { StoryResonance } from './_components/StoryResonance';
 import type { StoryRow } from '@/lib/supabase/types';
-import { PROMPT_OPTIONS } from '../mit-glied/erfahrungen/neu/story-types';
+import { PROMPT_LABEL, PROMPT_OPTIONS } from '../mit-glied/erfahrungen/neu/story-types';
 import { ReportForm } from './_components/ReportForm';
 import styles from './stimmen.module.css';
 import { pageMetadata } from '@/lib/seo';
@@ -39,10 +38,6 @@ export const metadata = pageMetadata({
     'was männer über penisgröße, umkleide und scham aufgeschrieben haben. unter clubnamen, von hand gelesen.',
   indexable: false, // dünn, bis mehr berichte da sind
 });
-
-const PROMPT_LABEL: Record<string, string> = Object.fromEntries(
-  PROMPT_OPTIONS.map((p) => [p.key, p.label]),
-);
 
 const DATE_LONG = new Intl.DateTimeFormat('de-DE', {
   day: 'numeric',
@@ -120,34 +115,36 @@ export default async function StimmenPage() {
     <>
       <ul className={styles.list} role="list" data-wenige={rows.length < 3 || undefined}>
         {rows.map((row, i) => (
-          <li key={row.id} className={styles.story}>
-            <Tape seed={i} />
-            <p className={styles.promptLead}>
-              <em>{PROMPT_LABEL[row.prompt_key] ?? row.prompt_key}</em>
-            </p>
-            <blockquote className={styles.bodyQuote}>{row.body}</blockquote>
-            <footer className={styles.footer}>
-              <div className={styles.attribution}>
-                <span className={styles.pseudonym}>{row.pseudonym}</span>
-                {row.approved_at && (
-                  <span className={styles.date}>
-                    · {DATE_LONG.format(new Date(row.approved_at))}
-                  </span>
-                )}
-              </div>
-              <ReportForm
-                storyId={row.id}
-                turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-              />
-            </footer>
-            {member && resonance[row.id] && (
-              <StoryResonance
-                storyId={row.id}
-                initial={resonance[row.id]!}
-                lockedUntil={lockedUntil}
-              />
-            )}
-            <PaperSkin seed={121 + i} sheen={false} />
+          <li key={row.id}>
+            <Bericht
+              seed={i}
+              satzanfang={PROMPT_LABEL[row.prompt_key]}
+              text={row.body}
+              fuss={
+                <>
+                  <Absender
+                    name={row.pseudonym}
+                    datum={
+                      row.approved_at
+                        ? DATE_LONG.format(new Date(row.approved_at)).toLowerCase()
+                        : undefined
+                    }
+                  />
+                  <ReportForm
+                    storyId={row.id}
+                    turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+                  />
+                </>
+              }
+            >
+              {member && resonance[row.id] && (
+                <StoryResonance
+                  storyId={row.id}
+                  initial={resonance[row.id]!}
+                  lockedUntil={lockedUntil}
+                />
+              )}
+            </Bericht>
           </li>
         ))}
       </ul>

@@ -16,7 +16,7 @@ export interface MemberNavItem {
 }
 
 export const MEMBER_NAV: MemberNavItem[] = [
-  { href: '/mit-glied/eingang', label: 'eingang' },
+  { href: '/mit-glied/eingang', label: 'übersicht' },
   { href: '/mit-glied/karte', label: 'karte' },
   { href: '/mit-glied/erfahrungen', label: 'berichte' },
   { href: '/mit-glied/werkstatt', label: 'werkstatt' },

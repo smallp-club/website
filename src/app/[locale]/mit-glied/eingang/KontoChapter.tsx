@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Chapter } from '@/components/v2/Page';
 import styles from './eingang.module.css';
+import { Clubname } from '@/components/v2/Clubname';
 
 interface KontoChapterProps {
   pseudonym: string;
@@ -22,11 +23,13 @@ export function KontoChapter({
       <dl className={styles.kontoList}>
         <div className={styles.kontoRow}>
           <dt>clubname</dt>
-          <dd className={styles.mono}>{pseudonym}</dd>
+          <dd>
+            <Clubname name={pseudonym} />
+          </dd>
         </div>
         <div className={styles.kontoRow}>
           <dt>beigetreten</dt>
-          <dd>{joinedDate}</dd>
+          <dd>{joinedDate.toLowerCase()}</dd>
         </div>
         <div className={styles.kontoRow}>
           <dt>newsletter</dt>

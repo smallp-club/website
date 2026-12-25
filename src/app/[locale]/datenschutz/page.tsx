@@ -135,6 +135,11 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               Bericht angibst.
             </p>
             <p className={styles.providerDetail}>
+              Reagierst du auf einen Bericht, sehen andere Mit-glieder nur, dass jemand reagiert
+              hat. Das gilt auch für die Person, die den Bericht geschrieben hat. Unter Kommentaren
+              steht dein Clubname.
+            </p>
+            <p className={styles.providerDetail}>
               Meldest du einen Bericht, speichern wir deine Begründung, falls du eine schreibst, und
               einen Prüfwert deiner IP-Adresse, nicht die Adresse selbst.
             </p>
