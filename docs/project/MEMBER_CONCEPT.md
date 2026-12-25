@@ -258,7 +258,7 @@ Was durchkommt, sieht Kevin manuell durch.
 ### Bildmarke-Status-Indikator (subtil)
 
 - Non-Member: Standard zweifarbige Bildmarke
-- Member: Winziger 1px-Ring um den Kreis-Teil der Bildmarke (Dark-Turquoise, `currentColor`-basiert)
+- Member: kein Ring um die Bildmarke mehr (Kethe, 25.12.2026: „der muss unbedingt weg“)
 
 **Warum:** Eigenes Auge erkennt es nach dem dritten Besuch. Wer es bemerkt, lächelt. Wer es nicht bemerkt, verliert nichts.
 
@@ -279,7 +279,7 @@ Step 3 — Sticker (Opt-in)
   Adresse-Form ODER „nicht jetzt" Skip-Button.
 
 Danach: Landing aus Member-Perspektive
-  Bildmarke hat Ring. Memberzahl-Satz hat „du" inline.
+  Memberzahl-Satz hat „du" inline.
 ```
 
 **Bewusst NICHT vorhanden:** Progress-Indikator, „Schritt 1 von 3", Confetti, Onboarding-Tour.
@@ -410,7 +410,7 @@ create table stories (
 ### Noch offen
 4. **Auto-Vorsortierung-Detail:** Keyword-Blacklist sollte gemeinsam definiert werden (welche Wörter triggern Reject) — bei tatsächlicher Implementation, nicht jetzt
 5. **Mit-Glied-Karte:** PDF oder PNG oder beides? Print-Qualität nötig falls jemand selbst druckt?
-6. **Bildmarken-Ring-Indikator:** Subtiler Detail-Move — möchtest du das überhaupt? Oder zu versteckt?
+6. **Bildmarken-Ring-Indikator:** entschieden am 25.12.2026, entfällt.
 7. **POD-Anbieter-Auswahl Sticker:** Stickermule / Stickerapp / Sticker.com — Brand-Qualität testen bei Shop-Launch. Bis dahin offen.
 
 ---

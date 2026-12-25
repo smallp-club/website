@@ -14,6 +14,10 @@ export interface PapierSetup {
   options?(root: HTMLElement): Partial<Pick<ViewOptions, 'brick' | 'tile' | 'shade' | 'light'>>;
   /** So lange nach dem ersten Erscheinen bleibt das HTML noch stehen, in Millisekunden. */
   wait?: number;
+  /** Eigener Startschuss. Ohne ihn wartet das Papier, bis die ganze Seite geladen ist und der Browser Ruhe hat. */
+  start?(): Promise<unknown>;
+  /** Die Bühne steht, oder es ist klar, dass hier keine kommt. */
+  fertig?(): void;
 }
 
 const idle = () =>
@@ -45,7 +49,10 @@ export function usePapier(root: RefObject<HTMLElement | null>, setup: PapierSetu
     const host = el?.querySelector<HTMLElement>('[data-papier-buehne]');
     if (!el || !host) return;
     const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (net?.saveData || window.matchMedia('(forced-colors: active)').matches) return;
+    if (net?.saveData || window.matchMedia('(forced-colors: active)').matches) {
+      latest.current.fertig?.();
+      return;
+    }
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     const born = performance.now();
     let dead = false;
@@ -73,11 +80,13 @@ export function usePapier(root: RefObject<HTMLElement | null>, setup: PapierSetu
       const gone = () => dead || id !== run;
       void inLine(async () => {
         if (gone()) return;
-        if (document.readyState !== 'complete')
+        const eigen = latest.current.start?.();
+        if (eigen) await eigen;
+        else if (document.readyState !== 'complete')
           await new Promise((r) => window.addEventListener('load', r, { once: true }));
         const rest = (latest.current.wait ?? 0) - (performance.now() - born);
         if (rest > 0 && !calm.matches) await new Promise((r) => setTimeout(r, rest));
-        await Promise.all([idle(), document.fonts.ready]);
+        await Promise.all([!eigen && idle(), document.fonts.ready]);
         if (gone()) return;
         let studio: Studio | undefined;
         try {
@@ -118,7 +127,9 @@ export function usePapier(root: RefObject<HTMLElement | null>, setup: PapierSetu
               if (!gone()) el.dataset.papier = 'da';
             }, 380);
           v.touch();
+          latest.current.fertig?.();
         } catch (err) {
+          latest.current.fertig?.();
           if (!gone()) stop();
           console.warn('3D-Papier nicht verfügbar, HTML bleibt.', err);
         }

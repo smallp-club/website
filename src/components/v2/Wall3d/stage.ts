@@ -1,11 +1,11 @@
 import * as THREE from 'three';
+import { PX } from './mass';
 import { calmShadows } from './soft-shadow';
 import { printPoster } from '../Place/print';
 import { drawScrap } from './poster-canvas';
 import type { WallTextures } from './materials';
 
-/** So viele CSS-Pixel sind ein Meter Wand. */
-export const PX = 380;
+export { PX };
 export const vec2 = () => new THREE.Vector2();
 export const FOV = 35;
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { flat, settle, slap, unroll } from '../Papier/griffe';
+import { DAUER } from './dauer';
 import type { Blatt } from '../Papier/view';
 import { makeDaylight } from '../Place/light';
 import { makeSheet, makeWall } from '../Wall3d/materials';
@@ -13,9 +14,6 @@ const W = BREIT / PX;
 const H = HOCH / PX;
 /** Abstand der Kamera am Ende. */
 const D = 3.4;
-
-/** Länge des Films in Sekunden. Der letzte Moment ist zugleich das Bild. */
-export const DAUER = 6.4;
 
 /**
  * Die Karte als kleiner Film: Plakat abrollen, Name draufkleben, Datum drauf.

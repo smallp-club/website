@@ -6,8 +6,10 @@
 
 /* Der Bogen selbst: Farbe kommt vom Element, Faser von hier. Jedes Plakat,
    jeder Zettel und jeder Abzug holt sich diese Klasse per `composes` und legt
-   <PaperSkin /> als letztes Kind hinein. Keine eigene Papiertextur bauen. */
-.paper {
+   <PaperSkin /> als letztes Kind hinein. Keine eigene Papiertextur bauen.
+   Ohne Gewicht: Im fertigen Build kann diese Datei nach der des Plakats kommen.
+   Dann überschrieb `position: relative` die Lage der Bahnen auf der Startseite. */
+:where(.paper) {
   position: relative;
   isolation: isolate;
   background-image: var(--v2-paper-noise-soft);

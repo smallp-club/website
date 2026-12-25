@@ -4,10 +4,13 @@ import Image from 'next/image';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { AnimatePresence, MotionConfig, motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
+import { LogoMark } from '@/components/primitives/LogoMark';
 import { Buehne, usePapier } from '../Papier';
+import { PX } from '../Wall3d/mass';
 import { random } from '../PaperSkin/papier';
 import { caveat } from './fonts';
 import { Poster, type PosterTone } from './Poster';
+import { useLicht } from './useLicht';
 import styles from './Plakat.module.css';
 
 /** Acht Bahnen. `order` sagt, welche über welcher liegt (spaltenweise, wie man klebt). */
@@ -32,9 +35,12 @@ const UNDER: ReadonlyArray<string> = [
   'du bist gut so.',
   'auch ohne-glied.',
   'der druck kommt aus dem vergleich.',
-  'wir messen euch nicht.',
+  'steh ich im weg?',
   'mit-glied werden. kostenlos.',
 ];
+/** Vor diesen Bahnen steht der Mann, am Handy vor einer anderen. Dort passt nur eine schmale Zeile neben ihn. */
+const HINTER_IHM = 6;
+const HINTER_IHM_HANDY = 5;
 
 /**
  * Diese Bahn reißt einmal von selbst ab und zeigt damit, dass es geht. Sie fällt
@@ -71,6 +77,28 @@ interface Griff {
   rip(i: number, side: Side, dur?: number): void;
 }
 
+/** Schatten an der Papierkante. Bahn an Bahn bekommt der Nachbar nur einen Hauch davon. */
+const KANTE = 0.3;
+/** So weit weicht der Riss höchstens von seiner Linie ab, dazu etwas Luft bis zum Text. In Metern. */
+const ZACKEN = 0.055;
+const LUFT = 0.02;
+
+/** Wie tief der Rest hängen darf, damit die Zeile auf der unteren Bahn frei bleibt. */
+function restBis(root: HTMLElement, i: number, slope: number, bow: number) {
+  const bahn = root.querySelector(`[data-sheet="${i}"] [data-papier-ersatz="unten"]`);
+  if (!bahn?.firstElementChild) return Infinity;
+  const line = document.createRange();
+  line.selectNodeContents(bahn.firstElementChild);
+  const [t, b] = [line.getBoundingClientRect(), bahn.getBoundingClientRect()];
+  const [from, to] = [t.left, t.right].map((x) => (x - b.left) / b.width - 0.5) as [number, number];
+  // Der Riss läuft schräg und im Bogen. Es zählt die engste Stelle über dem Text.
+  const tief = [0, 0.25, 0.5, 0.75, 1].map((k) => {
+    const x = from + (to - from) * k;
+    return slope * x + bow * (1 - 4 * x * x);
+  });
+  return (t.top - b.top) / PX - Math.max(...tief) - ZACKEN - LUFT;
+}
+
 /** Ohne 3D: Die Bahn fällt von einer Ecke aus ab, wie Papier, das nur noch oben hält. */
 function tearMotion(i: number) {
   const dir = i % 2 ? 1 : -1;
@@ -89,7 +117,7 @@ function tearMotion(i: number) {
  * davor der Mann mit dem Pinsel. Die Plakate sind echtes HTML, darüber legt
  * sich die 3D-Fassung (`usePapier`).
  *
- * Bewegung: Alles hängt sofort. Nach kurzer Ruhe reißt eine Bahn von selbst ab,
+ * Bewegung: Zuerst geht einmal das Licht an (`useLicht`), dann hängt alles. Nach kurzer Ruhe reißt eine Bahn von selbst ab,
  * einmal je Besuch, dann sagt ein Klebestreifen, dass man es auch darf. Ziehen
  * löst die Bahn von der Ecke aus, weit genug gezogen oder angetippt reißt sie
  * ab. Oben bleibt ein Rest hängen, darunter steht die nächste Zeile. Hat man
@@ -124,6 +152,7 @@ export function Hero() {
   // Der Beitritts-Knopf tritt zurück, bevor er unter die Nav-Pille „mit-glied“ rutscht.
   const ctaOpacity = useTransform(scrollYProgress, [0.15, 0.4], [1, 0]);
 
+  const licht = useLicht(ref);
   const griff = useRef<Griff | null>(null);
   const hand = useRef<{ i: number; side: Side; x: number; y: number; d: number; t: number; speed: number } | null>(null);
   const pulled = useRef(false);
@@ -131,6 +160,8 @@ export function Hero() {
   const tear = (i: number) => setTorn((prev) => new Set(prev).add(i));
 
   usePapier(ref, {
+    start: licht.geladen,
+    fertig: licht.papierDa,
     sheets(el) {
       keys.current = [];
       return [...el.querySelectorAll<HTMLElement>('[data-sheet]')]
@@ -144,9 +175,9 @@ export function Hero() {
             return {
               el: p,
               seed: (front ? 3 : 41) + i * 5,
-              z: (front ? 0.004 : 0) + order * 0.0003,
-              // Bahn an Bahn: Der Nachbar bekommt nur einen Hauch Schatten.
-              edge: 0.3,
+              // Direkt unter ihrer Bahn und über den Nachbarn: Reißt sie frei, ist sie genauso groß.
+              z: 0.004 + order * 0.0003 - (front ? 0 : 0.00015),
+              edge: KANTE,
               segments: 72,
             };
           });
@@ -161,7 +192,16 @@ export function Hero() {
       const front = new Map(
         keys.current.flatMap((k, n) => (k.front ? [[k.i, v.blaetter[n]!] as const] : [])),
       );
+      const under = new Map(
+        keys.current.flatMap((k, n) => (k.front ? [] : [[k.i, v.blaetter[n]!] as const])),
+      );
       v.blaetter.forEach(flat);
+      // Gleicher Umriss wie die Bahn davor, sonst blitzt sie am Rand hervor. Das Papier bleibt ein eigenes.
+      for (const [i, u] of under) {
+        const b = front.get(i);
+        if (b) u.u.uSeed.value = b.u.uSeed.value;
+        u.kante(0);
+      }
       const at = new Map<number, { side: Side; loose: number; act?: ReturnType<typeof v.play> }>();
       const grab = (i: number, side: Side) => {
         const b = front.get(i);
@@ -172,7 +212,10 @@ export function Hero() {
         // Die Reißkante steht vom ersten Zug an fest, sichtbar wird sie erst mit der Ablösekante.
         if (!b.rest) {
           const rnd = random(i * 13 + 7);
-          v.split(b, b.h * (0.09 + rnd() * 0.15), side * (0.05 + rnd() * 0.1), (rnd() - 0.5) * 0.05);
+          const wish = b.h * (0.09 + rnd() * 0.15);
+          const slope = side * (0.05 + rnd() * 0.1);
+          const bow = (rnd() - 0.5) * 0.05;
+          v.split(b, Math.min(wish, restBis(ref.current!, i, slope, bow)), slope, bow);
         }
         return { b, s };
       };
@@ -194,6 +237,7 @@ export function Hero() {
         const from = s.loose;
         const dir = from > 0.01 ? s.side : side;
         front.delete(i);
+        under.get(i)?.kante(KANTE);
         const floor = v.H / 2 + b.home.y + b.h;
         v.play(dur, (p) => strip(b, p, { side: dir, von: 'unten', floor, from }), () => b.fade(0));
         tear(i);
@@ -218,7 +262,7 @@ export function Hero() {
         },
       };
       // Einmal vormachen, aber nur, wenn gerade jemand hinsieht und noch nichts angefasst hat.
-      const los = setTimeout(() => {
+      const vormachen = () => {
         if (vorbei.current) return;
         const oben = ref.current!.getBoundingClientRect().top;
         const zuschauer = !document.hidden && oben > -0.25 * window.innerHeight;
@@ -226,9 +270,15 @@ export function Hero() {
         vorbei.current = true;
         rip(VORMACHEN, 1, 1.5);
         nach = window.setTimeout(() => setHint((h) => h ?? 'reiß ruhig auch eins ab.'), 1900);
-      }, RUHE);
+      };
+      let los = 0;
       let nach = 0;
+      let weg = false;
+      void licht.hell().then(() => {
+        if (!weg) los = window.setTimeout(vormachen, RUHE);
+      });
       return () => {
+        weg = true;
         clearTimeout(los);
         clearTimeout(nach);
         griff.current = null;
@@ -310,10 +360,18 @@ export function Hero() {
             {/* Darunter: die ältere Bahn mit einer anderen Zeile. Dunkel, damit sie sich von jeder Nachbarbahn
                 abhebt, und deckungsgleich, damit vor dem Reißen nichts hervorsieht. */}
             <Poster tone="deep" tilt={s.tilt} className={`${styles.sheet} ${styles.sheetUnder}`} seed={i + 17} ersatz="unten">
-              <span className={styles.sheetUnderText}>{UNDER[i]}</span>
+              <span className={styles.sheetUnderText}>
+                {i === HINTER_IHM_HANDY ? (
+                  <>
+                    <span className={styles.nurBreit}>{UNDER[i]}</span>
+                    <span className={`${styles.nurSchmal} ${styles.schmaleZeile}`}>{UNDER[HINTER_IHM]}</span>
+                  </>
+                ) : (
+                  <span className={i === HINTER_IHM ? styles.schmaleZeile : undefined}>{UNDER[i]}</span>
+                )}
+              </span>
               <span className={styles.sheetFoot} data-line="">
-                <span>small p club</span>
-                <span>smallp.club</span>
+                smallp.club
               </span>
             </Poster>
             {!torn.has(i) && (
@@ -373,6 +431,20 @@ export function Hero() {
         </div>
       </MotionConfig>
 
+      {licht.dunkel && (
+        <div
+          className={styles.dunkel}
+          data-dunkel=""
+          data-an={licht.an || undefined}
+          onClick={licht.sofort}
+          aria-hidden="true"
+        >
+          <div className={`${styles.heroSheets} ${styles.dunkelMarke}`}>
+            <LogoMark color="turquoise" size="clamp(4.5rem, 8vw, 7rem)" steht={licht.steht} />
+          </div>
+        </div>
+      )}
+
       {/* Der wichtigste Satz der Seite: steht im ersten Bild, blendet nicht ein. */}
       <div className={styles.heroFoot}>
         <div className={styles.heroSay}>
@@ -406,8 +478,7 @@ function FrontPoster({ tone, tilt, i }: { tone: PosterTone; tilt: number; i: num
         no pressure.
       </span>
       <span className={styles.sheetFoot} data-line="">
-        <span>small p club</span>
-        <span>smallp.club</span>
+        smallp.club
       </span>
     </Poster>
   );

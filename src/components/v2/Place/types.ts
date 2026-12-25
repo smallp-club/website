@@ -58,19 +58,24 @@ export interface Halt {
   done: number;
 }
 
+/** Liegt an dieser Stelle schon Text oder das Plakat? Mitte, halbe Breite und halbe Höhe in Metern. */
+export type Belegt = (x: number, y: number, hw: number, hh: number) => boolean;
+
 export interface Room {
   halt: Halt;
   light: { env: number; sun: number; gobo?: 'laub' | 'fenster'; farbe?: number };
   /** So viel Platz braucht, was man hier ablegt, in CSS-Pixeln. Es weicht Text und Plakat aus. */
   avoid?: number;
+  /** Sucht sich selbst eine freie Stelle, weil die Dinge verschieden groß sind. */
+  sucht?: boolean;
   /** Tippen. x und y in Metern. */
-  touch?(x: number, y: number, now: number): void;
+  touch?(x: number, y: number, now: number, belegt?: Belegt): void;
   /** Ziehen. Alles in CSS-Pixeln. */
   wipe?(x0: number, y0: number, x1: number, y1: number, now: number): void;
   /** Zeiger in Metern, auch ohne Klick. */
   point?(x: number, y: number): void;
   /** Macht einmal von selbst vor, was hier geht. x und y in Metern. */
-  invite(x: number, y: number, now: number): void;
+  invite(x: number, y: number, now: number, belegt?: Belegt): void;
   /** true, solange sich noch etwas bewegt. */
   update?(t: number, dt: number): boolean;
 }

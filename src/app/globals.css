@@ -64,7 +64,20 @@
        url('/fonts/Chillax-Variable.woff') format('woff');
   font-weight: 200 700;
   font-style: normal;
-  font-display: swap;
+  /* Wird im Layout vorgeladen. Lieber einen Wimpernschlag nichts als erst eine fremde Schrift. */
+  font-display: block;
+}
+/* Platzhalter mit den Maßen von Chillax: Bis die Schrift da ist, ist alles schon so breit und hoch wie danach. */
+@font-face {
+  font-family: 'Chillax Ersatz';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 200 700;
+  size-adjust: 106%;
+  ascent-override: 92.4%;
+  descent-override: 31.1%;
+  line-gap-override: 8.5%;
+  /* Nur Buchstaben und Satzzeichen. Pfeile kommen weiter vom System. */
+  unicode-range: U+0020-024F, U+2010-2026;
 }
 
 /* Inter is injected via next/font/google in layout.tsx — no @font-face needed here */

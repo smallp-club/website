@@ -1,18 +1,38 @@
 import * as THREE from 'three';
-import { anflug, druck, FARBE, mesh, satz, zittern } from '../bau';
+import { caveat } from '../../Plakat/fonts';
+import { anflug, FARBE, zittern } from '../bau';
 import { makeDrops } from '../drops';
 import { corners, haltPunkte } from '../halt/punkte';
 import { makeGround } from '../ground';
 import { nadel } from '../nadel';
-import type { Build } from '../types';
+import type { Belegt, Build } from '../types';
+import { macheZettel, type Fertig } from './zettel';
 
-const ZETTEL = [
-  { bg: '#fdfcf8', text: ['gelesen.'], pin: FARBE.koralle },
-  { bg: '#7bdcb5', text: ['stimmt', 'alles.'], pin: FARBE.weiss },
-  { bg: '#f7dc7c', text: ['§ 5', 'schön.'], pin: FARBE.petrol },
-  { bg: '#fdfcf8', text: ['ordnung', 'muss sein.'], pin: FARBE.mint },
-  { bg: '#f7b39d', text: ['amtlich', 'nett hier.'], pin: FARBE.petrol },
+interface Haengt {
+  o: THREE.Object3D;
+  s: Fertig;
+  x: number;
+  y: number;
+  /** Abstand zur Wand, wenn er auf einem anderen liegt. */
+  lage: number;
+}
+
+/** Wie breit und hoch sich zwei Zettel überlappen. */
+const ueber = (d: Haengt, x: number, y: number, s: Fertig) => [
+  Math.min(d.x + d.s.hw, x + s.hw) - Math.max(d.x - d.s.hw, x - s.hw),
+  Math.min(d.y + d.s.hh, y + s.hh) - Math.max(d.y - d.s.hh, y - s.hh),
 ];
+/** Darf `s` dort hängen, ohne eine Nadel von `d` zu verdecken oder seinen Text zu verstecken? */
+const frei = (d: Haengt, x: number, y: number, s: Fertig) => {
+  const [b, h] = ueber(d, x, y, s) as [number, number];
+  if (b <= 0 || h <= 0) return true;
+  // Ein schmaler Streifen am Rand ist frei von Schrift.
+  if (b > d.s.hw * 0.1 && h > d.s.hh * 0.08) return false;
+  return d.s.halt.every(
+    ([nx, ny]) => Math.abs(d.x + nx - x) > s.hw + 0.03 || Math.abs(d.y + ny - y) > s.hh + 0.03,
+  );
+};
+const schief = (n: number) => Math.sin(n * 2.4) * 0.11;
 
 /** Pinnwand im Hausflur. Jeder Tipp heftet einen Zettel an. */
 export const build: Build = async (c) => {
@@ -43,66 +63,86 @@ export const build: Build = async (c) => {
       };
     }),
   );
-  const S = c.phone ? 0.18 : 0.25;
-  const geo = new THREE.PlaneGeometry(S, S, 10, 10);
-  const pos = geo.getAttribute('position');
-  // Unten hebt sich der Zettel, weil nur oben eine Nadel steckt.
-  for (let i = 0; i < pos.count; i++) {
-    const d = Math.max(0, 0.5 - pos.getY(i) / S);
-    pos.setZ(i, 0.003 + d * d * 0.03);
-  }
-  geo.computeVertexNormals();
+  const hand = caveat.style.fontFamily;
+  await document.fonts.load(`600 40px ${hand}`).catch(() => {});
+  const sorten = macheZettel(c.font, hand, c.phone ? 0.8 : 1, c.keep);
+  // Jeder Besuch fängt woanders an. Danach geht es reihum, so kommt keiner wieder, solange er noch hängt.
+  const folge = sorten.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const platz = Math.round((c.W * c.H) / 0.16);
   const drops = makeDrops(
-    ZETTEL.map((z) => {
-      const o = new THREE.Group();
-      const blatt = mesh(
-        geo,
-        new THREE.MeshStandardMaterial({
-          roughness: 0.85,
-          side: THREE.DoubleSide,
-          map: c.keep(
-            druck(256, 256, (g) => {
-              g.fillStyle = z.bg;
-              g.fillRect(0, 0, 256, 256);
-              g.fillStyle = '#161616';
-              z.text.forEach((l, i) =>
-                satz(g, c.font, l, 24, 138 + (i - (z.text.length - 1) / 2) * 50, 208, 46),
-              );
-            }),
-          ),
-        }),
-      );
-      const pin = nadel(z.pin);
-      pin.name = 'nadel';
-      pin.position.set(0, S * 0.36, 0.003);
-      o.add(blatt, pin);
-      return o;
-    }),
-    { max: 16, time: 0.6 },
+    sorten.map((s) => s.o),
+    { max: Math.min(sorten.length - 2, Math.max(8, platz)), time: 0.62, faellt: true },
     (o, t, n) => {
-      const turn = Math.sin(n * 2.4) * 0.16;
       const fall = Math.min(1, t / 0.5);
       const e = 1 - Math.pow(1 - fall, 3);
-      o.position.z = (n % 40) * 0.0006 + (1 - e) * 0.35;
-      // Sitzt die Nadel, pendelt der Zettel einmal nach.
+      o.position.z = ((o.userData.lage as number | undefined) ?? 0) + (1 - e) * 0.35;
+      // Sitzt der erste Halt, pendelt der Zettel einmal nach.
       const swing =
-        t > 0.5 ? Math.sin((t - 0.5) * 22) * Math.exp(-(t - 0.5) * 7) * 0.14 * (1 - t) * 2 : 0;
-      o.rotation.z = turn + (1 - e) * 0.5 + swing;
-      const pin = o.getObjectByName('nadel');
-      if (pin) {
-        const s = anflug(t - 0.55, 0.4);
-        pin.position.z = 0.003 + (1 - s) * 0.55;
-        pin.rotation.set(0.3, Math.sin(n * 1.7) * 0.3, 0);
+        t > 0.5 ? Math.sin((t - 0.5) * 22) * Math.exp(-(t - 0.5) * 7) * 0.12 * (1 - t) * 2 : 0;
+      o.rotation.z = schief(n) + (1 - e) * 0.5 + swing;
+      let i = 0;
+      for (const k of o.children) {
+        if (k.name !== 'halt') continue;
+        const s = anflug(t - 0.55 - i * 0.18, 0.4);
+        k.position.z = (k.userData.fuss as number) + (1 - s) * 0.55;
+        if (k.userData.kippt) k.rotation.set(0.3 - i * 0.12, Math.sin(n * 1.7 + i * 2) * 0.3, 0);
+        else k.rotation.z = (k.userData.dreh as number) + (1 - s) * 0.4;
+        i++;
       }
     },
   );
+  const haengt: Haengt[] = [];
+  let gezaehlt = 0;
+  /** Am Rechner liegt oben die Leiste der Navigation über der Wand. */
+  const kopf = c.phone ? 0.02 : 0.2;
+  /**
+   * Sucht rund um den Finger die nächste Stelle, an der kein Papier über einer Nadel liegt und
+   * jeder Zettel lesbar bleibt. Gibt es keine, fallen die ab, die im Weg sind.
+   */
+  const pinne = (x: number, y: number, now: number, belegt?: Belegt) => {
+    const s = sorten[folge[gezaehlt % folge.length]!]!;
+    const aufDerWand = (px: number, py: number) =>
+      Math.abs(px) < c.W / 2 - s.hw - 0.02 &&
+      py < -s.hh - kopf &&
+      py > -c.H + s.hh + 0.03 &&
+      !belegt?.(px, py, s.hw + 0.02, s.hh + 0.02);
+    const suche = (gut: (px: number, py: number) => boolean, weit: number) => {
+      if (gut(x, y)) return [x, y] as const;
+      for (let r = 0.03; r < weit; r += 0.03)
+        for (let i = 0; i < 18; i++) {
+          const w = i * 2.4 + r * 9;
+          const q = [x + Math.cos(w) * r, y + Math.sin(w) * r] as const;
+          if (gut(...q)) return q;
+        }
+      return undefined;
+    };
+    const ort =
+      suche((px, py) => aufDerWand(px, py) && haengt.every((d) => frei(d, px, py, s)), 0.5) ??
+      suche(aufDerWand, 2);
+    // Text und Plakat bleiben immer frei, notfalls kommt nichts dazu.
+    if (!ort) return;
+    const [px, py] = ort;
+    for (let i = haengt.length - 1; i >= 0; i--)
+      if (!frei(haengt[i]!, px, py, s)) drops.weg(haengt.splice(i, 1)[0]!.o, now);
+    // Liegt er auf einem anderen, dann auch wirklich obenauf.
+    const lage = haengt.reduce(
+      (z, d) =>
+        ueber(d, px, py, s).every((v) => v > -0.03) ? Math.max(z, d.lage + d.s.hub + 0.004) : z,
+      0,
+    );
+    const o = drops.add(px, py, now, folge[gezaehlt++ % folge.length]!);
+    o.userData.lage = lage;
+    haengt.push({ o, s, x: px, y: py, lage });
+    for (let i = haengt.length - 1; i >= 0; i--) if (!drops.hat(haengt[i]!.o)) haengt.splice(i, 1);
+  };
   c.scene.add(drops.group);
   return {
     halt,
     light: { env: 0.55, sun: 3.1, gobo: 'fenster' },
-    avoid: (S / 2) * 380 + 8,
-    touch: (x, y, now) => drops.add(x, y, now),
-    invite: (x, y, now) => drops.add(x, y, now),
+    avoid: 60,
+    sucht: true,
+    touch: pinne,
+    invite: pinne,
     update: (t) => drops.update(t),
   };
 };

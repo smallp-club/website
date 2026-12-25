@@ -83,7 +83,7 @@ export function MythPaste({ myth, fact, source, href }: MythPasteProps) {
 
     <section ref={ref} className={styles.myth} aria-labelledby="plakat-myth">
       <div className={styles.mythSticky}>
-        <Wand />
+        <Wand spaeter />
         <div className={styles.mythShade} aria-hidden="true" />
         <h2 id="plakat-myth" className={styles.eyebrowOnWall}>mythen</h2>
 

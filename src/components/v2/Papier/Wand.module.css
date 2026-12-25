@@ -8,6 +8,13 @@
   background: #0f0c0b url('/imagery/plakat/ziegel.webp') 0 0 / 570px 570px;
 }
 
+/* Weiter unten auf der Seite: Das Foto kommt erst, wenn man in die Nähe scrollt. */
+@media (scripting: enabled) {
+  .wand[data-spaeter] {
+    background-image: none;
+  }
+}
+
 /* Licht von oben links, wie auf dem Papier. Dazu große, unregelmäßige Flecken gegen das Kachelmuster. */
 .wand::after {
   content: '';

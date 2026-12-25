@@ -1,6 +1,35 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import styles from './Wand.module.css';
 
-/** Die Ziegelwand hinter Plakaten. Der Rahmen braucht `position: relative` und `isolation: isolate`. */
-export function Wand() {
-  return <div className={styles.wand} data-wand="" aria-hidden="true" />;
+/**
+ * Die Ziegelwand hinter Plakaten. Der Rahmen braucht `position: relative` und `isolation: isolate`.
+ * `spaeter`: Sie hängt weiter unten, ihr Foto lädt erst, wenn man in die Nähe kommt.
+ */
+export function Wand({ spaeter = false }: { spaeter?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!spaeter || !el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        delete el.dataset.spaeter;
+        io.disconnect();
+      },
+      { rootMargin: '1600px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [spaeter]);
+  return (
+    <div
+      ref={ref}
+      className={styles.wand}
+      data-wand=""
+      data-spaeter={spaeter || undefined}
+      aria-hidden="true"
+    />
+  );
 }

@@ -2,7 +2,8 @@
  * Bild und Video der Karte. Beides entsteht im Browser und wird nirgends hochgeladen.
  */
 import { BREIT, HOCH } from './motiv';
-import { DAUER, type Szene } from './szene';
+import { DAUER } from './dauer';
+import type { Szene } from './szene';
 
 const BILDER = 30;
 const MBIT = 9e6;

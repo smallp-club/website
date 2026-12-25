@@ -5,7 +5,7 @@ import { PX } from '../Wall3d/stage';
 import { RISS_UEBER, riss } from '../PaperSkin/riss';
 import { makeDaylight, makeGobo } from './light';
 import { printPoster } from './print';
-import type { Build, Ctx, Poster } from './types';
+import type { Belegt, Build, Ctx, Poster } from './types';
 
 const DIR = '/3d/';
 
@@ -261,6 +261,11 @@ export async function createPlace({ build, host, head, poster, tilt, phone, calm
   look(0, 0);
 
   const wx = (x: number) => x / PX - W / 2;
+  /** Dieselbe Frage, aber in Metern an der Wand gestellt. */
+  const inPixeln =
+    (belegt: Belegt): Belegt =>
+    (x, y, hw, hh) =>
+      belegt((x + W / 2) * PX, -y * PX, hw * PX, hh * PX);
   // Erst hier: Bricht der Aufbau vorher ab, bleibt keine leere Leinwand zurück.
   host.appendChild(renderer.domElement);
 
@@ -277,15 +282,18 @@ export async function createPlace({ build, host, head, poster, tilt, phone, calm
     draw: () => renderer.render(scene, camera),
     compile: () => renderer.compileAsync(scene, camera),
     avoid: room.avoid,
+    sucht: room.sucht,
     inviteAt: room.halt.done + 0.4,
     /** Stelle, an der es vorgemacht wird, in CSS-Pixeln des Kopfs. */
     spot: { x: beside(room.avoid ?? 0).x, y: spotY },
     /** x und y in CSS-Pixeln des Kopfs. */
-    touch: (x: number, y: number, now: number) => room.touch?.(wx(x), -y / PX, now),
+    touch: (x: number, y: number, now: number, belegt: Belegt) =>
+      room.touch?.(wx(x), -y / PX, now, inPixeln(belegt)),
     point: (x: number, y: number) => room.point?.(wx(x), -y / PX),
     wipe: room.wipe,
     /** Stelle in CSS-Pixeln. */
-    invite: (x: number, y: number, now: number) => room.invite(wx(x), -y / PX, now),
+    invite: (x: number, y: number, now: number, belegt: Belegt) =>
+      room.invite(wx(x), -y / PX, now, inPixeln(belegt)),
     /** t: Sekunden seit Beginn der Szene, dt: seit dem letzten Bild. */
     update(t: number, dt: number, px: number, py: number) {
       time.value = t;

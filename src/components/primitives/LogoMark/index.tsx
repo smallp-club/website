@@ -11,6 +11,8 @@ export interface LogoMarkProps {
   color?: LogoMarkColor;
   size?: number | string;
   trigger?: LogoMarkTrigger;
+  /** Von außen gesteuert: 0 hängt, 1 steht. Geht vor `trigger`. */
+  steht?: number;
   /** Ziel-Rotation des P-Strokes in Grad (CW positiv). Default `135` (steht nach oben-links). */
   standAngle?: number;
   ariaLabel?: string;
@@ -63,6 +65,7 @@ export function LogoMark({
   color = 'deep',
   size = 64,
   trigger = 'mount',
+  steht,
   standAngle = 135,
   ariaLabel = 'small p club',
   className,
@@ -97,7 +100,7 @@ export function LogoMark({
     lineHeight: 0,
   };
 
-  const rotate = reducedMotion ? 0 : (standing ? standAngle : 0);
+  const rotate = reducedMotion ? 0 : (steht ?? (standing ? 1 : 0)) * standAngle;
   const stroke = colorToVar[color];
 
   return (

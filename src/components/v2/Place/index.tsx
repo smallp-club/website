@@ -139,7 +139,7 @@ export function Place({ name }: { name: PlaceName }) {
             const y = spot.y + head.getBoundingClientRect().top;
             if (y > 0 && y < window.innerHeight - (window.innerWidth < 1024 ? 110 : 40)) {
               invited = true;
-              place.invite(spot.x, spot.y, t);
+              place.invite(spot.x, spot.y, t, belegt);
             }
           }
           const step = now - drawn;
@@ -163,23 +163,27 @@ export function Place({ name }: { name: PlaceName }) {
           return { x: e.clientX - b.left, y: e.clientY - b.top };
         };
         const room = place.avoid ?? 0;
-        /** Nächste Höhe, auf der Abgelegtes weder Text noch Plakat verdeckt und hinter keinem Foto steckt. */
-        const clear = (x: number, y: number) => {
+        /** Verdeckt etwas dieser Größe hier Text oder Plakat, oder steckt es hinter einem Foto? */
+        const belegt = (x: number, y: number, hw: number, hh: number) => {
           const b = head.getBoundingClientRect();
-          const taken = [
+          return [
             poster,
             ...head.querySelectorAll(
               '[data-inner] p, [data-inner] img, [data-inner] form, [data-hint]',
             ),
-          ].map((el) => el.getBoundingClientRect());
-          const free = (at: number) =>
-            taken.every(
-              (q) =>
-                x + room < q.left - b.left ||
-                x - room > q.right - b.left ||
-                at + room < q.top - b.top ||
-                at - room > q.bottom - b.top,
+          ].some((el) => {
+            const q = el.getBoundingClientRect();
+            return (
+              x + hw >= q.left - b.left &&
+              x - hw <= q.right - b.left &&
+              y + hh >= q.top - b.top &&
+              y - hh <= q.bottom - b.top
             );
+          });
+        };
+        /** Nächste freie Höhe. */
+        const clear = (x: number, y: number) => {
+          const free = (at: number) => !belegt(x, at, room, room);
           for (let d = 0; d < head.clientHeight; d += 8) {
             if (y + d < head.clientHeight - room && free(y + d)) return y + d;
             if (y - d > room && free(y - d)) return y - d;
@@ -211,7 +215,7 @@ export function Place({ name }: { name: PlaceName }) {
           const p = at(e as PointerEvent);
           wake = performance.now() + 4000;
           busy = true;
-          place.touch(p.x, room ? clear(p.x, p.y) : p.y, t);
+          place.touch(p.x, room && !place.sucht ? clear(p.x, p.y) : p.y, t, belegt);
           place.wipe?.(p.x, p.y, p.x, p.y, t);
         };
         const io = new IntersectionObserver(([e]) => {

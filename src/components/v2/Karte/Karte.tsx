@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/primitives/Button';
 import { alsBild, alsVideo, gib, kannVideo } from './abgabe';
+import { DAUER } from './dauer';
 import { BREIT, HOCH, flach, setze } from './motiv';
 import type { Szene } from './szene';
 import styles from './Karte.module.css';
@@ -86,7 +87,7 @@ export function Karte({ titel, text, name, seit }: Props) {
       const zeige = () => (still.dataset.da = '');
       const uhr = setTimeout(zeige, Math.max(0, GEDULD - (performance.now() - beginn)));
       try {
-        const { baueSzene, DAUER } = await import('./szene');
+        const { baueSzene } = await import('./szene');
         const szene = await baueSzene(canvas, teile, innerWidth < 760);
         if (weg) return szene.dispose();
         clearTimeout(uhr);
@@ -138,7 +139,6 @@ export function Karte({ titel, text, name, seit }: Props) {
         const s = spiel.current;
         setArbeit({ art, anteil: 0 });
         if (s) {
-          const { DAUER } = await import('./szene');
           s.halt();
           s.szene.groesse(BREIT, HOCH);
           if (art === 'video')

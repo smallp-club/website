@@ -5,6 +5,7 @@ import { PageSwap } from '@/components/v2/PageSwap';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
+import { preload } from 'react-dom';
 import { Inter } from 'next/font/google';
 import { routing } from '@/i18n/routing';
 import { SkipToContent } from '@/components/primitives/SkipToContent';
@@ -58,6 +59,13 @@ export default async function LocaleLayout({ children, params }: Props) {
     notFound();
   }
 
+  // Steht sonst erst im CSS und käme als Letztes: Dann wechselt jede Überschrift sichtbar die Schrift.
+  preload('/fonts/Chillax-Variable.woff2', {
+    as: 'font',
+    type: 'font/woff2',
+    crossOrigin: 'anonymous',
+    fetchPriority: 'high',
+  });
   const messages = await getMessages();
   // CSP-Nonce vom proxy.ts holen — Pflicht für inline JSON-LD damit es in
   // Production nicht von der strikten CSP geblockt wird (Crawler sehen es
