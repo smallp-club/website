@@ -6,6 +6,7 @@ import { consumeRateLimit } from '@/lib/rate-limit';
 import { hasSuicideFlag, moderateStory } from '@/lib/members/moderation/check';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import { canEngage } from '@/lib/members/resonance';
+import { SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
 import { COMMENT_MAX, COMMENT_MIN, REACTION_KINDS } from '@/lib/members/resonance-shared';
 import type { ReactionKind } from '@/lib/supabase/types';
 import type { CommentFormState, ReactionResult } from './resonance-types';
@@ -95,6 +96,8 @@ export async function submitCommentAction(
   _prev: CommentFormState,
   formData: FormData,
 ): Promise<CommentFormState> {
+  if (!SCHREIBEN_OFFEN) return { status: 'error', message: SCHREIBEN_ZU };
+
   const storyId = String(formData.get('story_id') ?? '');
   const body = String(formData.get('body') ?? '').trim();
 
@@ -131,7 +134,8 @@ export async function submitCommentAction(
     console.warn('[comment-submit] hard-reject:', moderation.hardRejectMatch);
     return {
       status: 'error',
-      message: 'der kommentar passt nicht zu dem, was wir hier machen.',
+      message:
+        'dein kommentar ist in unserer automatischen prüfung hängen geblieben. war das ein irrtum, schick ihn uns an hello@smallp.club.',
     };
   }
 

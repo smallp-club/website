@@ -65,8 +65,9 @@ export default function KontaktPage() {
         <div>
           <Chapter title="wie schnell wir antworten">
             <p>
-              kommt drauf an. den club macht einer allein, da kann es mal dauern. geht es um
-              datenschutz oder sicherheit, schreib das in den betreff, dann fällt es auf.
+              wir lesen jede mail. den club macht einer allein, deshalb können wir dir keine feste
+              zeit nennen. geht es um datenschutz oder sicherheit, schreib das in den betreff, dann
+              fällt es auf.
             </p>
           </Chapter>
           <Chapter title="für sicherheitsforscher">

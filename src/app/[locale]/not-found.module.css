@@ -35,6 +35,8 @@
   gap: 0.5rem;
   color: var(--accent-contrast);
   font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 

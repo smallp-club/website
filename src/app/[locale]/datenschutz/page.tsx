@@ -16,7 +16,7 @@ const KAPITEL = [
   { id: 'verantwortlich', label: 'wer ist verantwortlich' },
   { id: 'speichern', label: 'was wir wo speichern' },
   { id: 'rechte', label: 'was du tun kannst' },
-  { id: 'cookies', label: 'cookies auf dieser seite' },
+  { id: 'cookies', label: 'cookies und browserspeicher' },
   { id: 'beschwerde', label: 'wenn du dich beschweren willst' },
   { id: 'aenderungen', label: 'stand und änderungen' },
 ];
@@ -60,9 +60,26 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
         <Chapter id="speichern" title="was wir wo speichern">
           <p>
             deine mail-adresse, deine berichte, kommentare und reaktionen liegen in einer datenbank
-            in frankfurt. einige unserer anbieter sind us-firmen. vercel, cloudflare und github
-            geben an, nach dem eu-us data privacy framework (dpf) zertifiziert zu sein. was wer
-            sieht, steht hier.
+            in frankfurt. einige unserer anbieter sitzen außerhalb der eu. vercel, cloudflare und
+            upstash geben an, nach dem eu-us data privacy framework (dpf) zertifiziert zu sein. die
+            eu-kommission hält den schutz bei zertifizierten firmen für ausreichend.
+          </p>
+          <p>
+            supabase sitzt in singapur und hat eine schwesterfirma in den usa. aus beiden ländern
+            kann in einzelfällen jemand zugreifen, etwa bei einer störung. dafür gelten die
+            standardvertragsklauseln der eu. du findest sie im{' '}
+            <a
+              href="https://supabase.com/legal/customer-resources/data-processing-addendum"
+              className={pageStyles.link}
+            >
+              vertrag mit supabase
+            </a>
+            .
+          </p>
+          <p>
+            du musst uns nichts geben. zum lesen brauchst du kein konto. für ein konto brauchen wir
+            deine mail-adresse, sonst kommt der link nicht an. die altersgruppe ist freiwillig. was
+            wer sieht, steht hier.
           </p>
 
           <SubHead>hosting + edge</SubHead>
@@ -72,7 +89,9 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               Vercel Inc. (San Francisco, USA, Region Frankfurt, DPF)
             </p>
             <p className={styles.providerDetail}>
-              Was: stellt die Site bereit und sieht deine IP-Adresse, wenn du die Seite aufrufst.
+              Was: stellt die Site bereit. Dabei läuft alles durch, was dein Browser schickt:
+              IP-Adresse, aufgerufene Seite, Zeitpunkt, Browser und alles, was du in ein Formular
+              schreibst.
             </p>
             <p className={styles.providerDetail}>
               Wie lange: Eine feste Frist für die Speicherung nennt Vercel in seiner
@@ -91,15 +110,23 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
           <div className={styles.provider}>
             <p className={styles.providerName}>Cloudflare Inc. (San Francisco, USA, DPF)</p>
             <p className={styles.providerDetail}>
-              Was: DNS, DDoS-Schutz, Bot-Filterung. Sieht deine IP-Adresse und arbeitet mit
-              Standorten weltweit.
+              Was: steht zwischen dir und unserer Site. Alles, was dein Browser schickt oder lädt,
+              läuft hier durch, auch Anmeldung und Berichte. Cloudflare wehrt Angriffe ab und prüft
+              mit einem kleinen Skript, ob ein Mensch oder ein Programm die Seite aufruft. Das
+              Ergebnis steht im Cookie cf_clearance.
+            </p>
+            <p className={styles.providerDetail}>
+              Lädt eine Seite nicht, kann dein Browser den Fehler an Cloudflare melden. Die
+              Anweisung dafür merkt er sich sieben Tage. Cloudflare arbeitet mit Standorten
+              weltweit.
             </p>
             <p className={styles.providerDetail}>
               Wie lange: Eine feste Frist für die Speicherung nennt Cloudflare in seiner
               Datenschutzerklärung nicht.
             </p>
             <p className={styles.providerDetail}>
-              Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Sicherheit der Site).
+              Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Sicherheit der Site). Für das Cookie: §
+              25 Abs. 2 Nr. 2 TDDDG.
             </p>
             <p className={styles.providerDetail}>
               <a href="https://cloudflare.com/privacypolicy" className={pageStyles.link}>
@@ -108,26 +135,12 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
             </p>
           </div>
 
-          <div className={styles.provider}>
-            <p className={styles.providerName}>GitHub Inc. (Microsoft, San Francisco, USA, DPF)</p>
-            <p className={styles.providerDetail}>
-              Was: lagert unseren Code. Sieht keine Besucher-Daten.
-            </p>
-            <p className={styles.providerDetail}>Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.</p>
-            <p className={styles.providerDetail}>
-              <a
-                href="https://docs.github.com/en/site-policy/privacy-policies"
-                className={pageStyles.link}
-              >
-                docs.github.com/en/site-policy/privacy-policies
-              </a>
-            </p>
-          </div>
-
           <SubHead>datenbank</SubHead>
 
           <div className={styles.provider}>
-            <p className={styles.providerName}>Supabase Inc. (US-Mutter, EU-Region Frankfurt)</p>
+            <p className={styles.providerName}>
+              Supabase Pte. Ltd. (Singapur), Datenbank in Frankfurt
+            </p>
             <p className={styles.providerDetail}>
               Was: speichert deine Mail-Adresse, deinen Clubnamen (den ausgedachten Namen, den du
               bei uns trägst), den Tag deines Beitritts, ob du den Newsletter willst, deine
@@ -135,9 +148,24 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               Bericht angibst.
             </p>
             <p className={styles.providerDetail}>
+              Forderst du einen Link an, speichern wir deine Mail-Adresse sofort, auch wenn du den
+              Link nie öffnest. Willst du sie dann weghaben, schreib uns.
+            </p>
+            <p className={styles.providerDetail}>
               Reagierst du auf einen Bericht, sehen andere Mit-glieder nur, dass jemand reagiert
               hat. Das gilt auch für die Person, die den Bericht geschrieben hat. Unter Kommentaren
               steht dein Clubname.
+            </p>
+            <p className={styles.providerDetail}>
+              Schickst du einen Bericht oder Kommentar ab, sucht zuerst ein Programm nach bestimmten
+              Wörtern und Mustern, zum Beispiel nach Beleidigungen, Drohungen, Kontaktdaten oder
+              Hinweisen auf Suizid oder sexuelle Gewalt. Manche Texte lehnt es sofort ab, die
+              speichern wir nicht. Bei anderen speichert es einen Vermerk, damit Kethe genauer
+              hinschaut.
+            </p>
+            <p className={styles.providerDetail}>
+              Aus Berichten bilden wir außerdem Prüfwerte, um doppelte Texte zu erkennen. Erscheinen
+              kann ein Text nur, wenn Kethe ihn gelesen und freigegeben hat.
             </p>
             <p className={styles.providerDetail}>
               Meldest du einen Bericht, speichern wir deine Begründung, falls du eine schreibst, und
@@ -152,7 +180,16 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
             <p className={styles.providerDetail}>
               Wie lange: bis du dein Konto löschst. Was danach bleibt, steht unter „löschung“.
             </p>
-            <p className={styles.providerDetail}>Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.</p>
+            <p className={styles.providerDetail}>
+              Rechtsgrundlage für dein Konto, deine Berichte, Kommentare und Reaktionen: Art. 6 Abs.
+              1 lit. b DSGVO.
+            </p>
+            <p className={styles.providerDetail}>
+              Rechtsgrundlage für Meldungen, Sperren und Protokoll: Art. 6 Abs. 1 lit. f DSGVO.
+              Unser Interesse: Niemand soll hier andere beleidigen, bedrohen oder bloßstellen, und
+              wir wollen unsere Entscheidungen später erklären können. Eine feste Frist haben wir
+              dafür noch nicht. Wir behalten die Daten, solange wir sie dafür brauchen.
+            </p>
             <p className={styles.providerDetail}>
               <a href="https://supabase.com/privacy" className={pageStyles.link}>
                 supabase.com/privacy
@@ -161,7 +198,7 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
           </div>
 
           <div className={styles.provider}>
-            <p className={styles.providerName}>Upstash Inc. (US-Mutter, EU-Region Frankfurt)</p>
+            <p className={styles.providerName}>Upstash Inc. (USA, EU-Region Frankfurt, DPF)</p>
             <p className={styles.providerDetail}>
               Was: Rate-Limiting gegen Spam und Brute-Force. Speichert zum Zählen deine IP-Adresse,
               einen Prüfwert deiner Mail-Adresse oder deine Kontonummer.
@@ -192,7 +229,7 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               ALL-INKL.COM / Neue Medien Münnich (Friedersdorf, Deutschland)
             </p>
             <p className={styles.providerDetail}>
-              Was: betreibt unseren Mail-Server. Verschickt Login-Magic-Links über
+              Was: betreibt unseren Mail-Server. Verschickt Login-Magic-Links über{' '}
               <Mail an="mit-glied" /> und nimmt Antworten an hello@ entgegen.
             </p>
             <p className={styles.providerDetail}>
@@ -252,21 +289,26 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
           <div className={styles.provider}>
             <p className={styles.providerName}>Cloudflare Turnstile (Cloudflare Inc., DPF)</p>
             <p className={styles.providerDetail}>
-              Was: Bot-Schutz vor dem Login-Formular. Datenschutzfreundliche Alternative zu
-              reCAPTCHA: kein Verhaltens-Tracking, kein Cookie zur Wiedererkennung über Sessions
-              hinweg.
+              Was: prüft beim Anmelden und beim Melden eines Berichts, ob ein Mensch oder ein
+              Programm das Formular abschickt. Es lädt erst, wenn du das Formular benutzt.
+              Cloudflare bekommt dabei deine IP-Adresse und technische Merkmale deines Browsers.
+              Nach eigener Angabe nutzt Cloudflare diese Daten auch, um die Bot-Erkennung zu
+              verbessern, und ist dafür selbst verantwortlich.
             </p>
             <p className={styles.providerDetail}>
-              Wie lange: Token-Validierung passiert in Sekunden, danach wird nichts dauerhaft
-              gespeichert.
+              Wie lange: Turnstile legt den Eintrag cf.turnstile.u in deinem Browser ab. Er bleibt,
+              bis du ihn löschst. Für die übrigen Daten nennt Cloudflare keine feste Frist.
             </p>
             <p className={styles.providerDetail}>
-              Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Sicherheit der Auth-Route gegen
-              Bot-Spam).
+              Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Schutz der Formulare vor Missbrauch). Für
+              den Eintrag im Browser: § 25 Abs. 2 Nr. 2 TDDDG.
             </p>
             <p className={styles.providerDetail}>
-              <a href="https://cloudflare.com/privacypolicy" className={pageStyles.link}>
-                cloudflare.com/privacypolicy
+              <a
+                href="https://www.cloudflare.com/turnstile-privacy-policy/"
+                className={pageStyles.link}
+              >
+                cloudflare.com/turnstile-privacy-policy
               </a>
             </p>
           </div>
@@ -300,7 +342,21 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
         </Chapter>
 
         <Chapter id="rechte" title="was du tun kannst">
-          <p>du hast nach dsgvo folgende rechte:</p>
+          <div className={styles.kasten}>
+            <h3>dein recht auf widerspruch (Art. 21 DSGVO)</h3>
+            <p>
+              bei manchen daten stützen wir uns auf ein berechtigtes interesse (Art. 6 Abs. 1 lit. f
+              DSGVO). dem kannst du jederzeit widersprechen, wenn es dafür gründe aus deiner
+              persönlichen situation gibt. dann hören wir damit auf. ausnahme: wir haben zwingende
+              gründe, die schwerer wiegen, oder brauchen die daten für einen rechtsstreit.
+            </p>
+            <p>
+              gegen werbung kannst du jederzeit ohne grund widersprechen. für beides genügt eine
+              mail an <Mail an="hello" />.
+            </p>
+          </div>
+
+          <p>außerdem hast du nach dsgvo diese rechte:</p>
 
           <SubHead>auskunft (Art. 15)</SubHead>
           <p>
@@ -338,33 +394,36 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
           <SubHead>datenübertragbarkeit (Art. 20)</SubHead>
           <p>du willst deine daten als datei? wir schicken sie als json. schreib uns.</p>
 
-          <SubHead>widerspruch (Art. 21)</SubHead>
+          <SubHead>zustimmung zurücknehmen (Art. 7 Abs. 3)</SubHead>
           <p>
-            du widersprichst der verarbeitung deiner daten basierend auf berechtigtem interesse?
-            schreib uns mit begründung. wir prüfen.
+            du kannst jede zustimmung jederzeit zurücknehmen. was bis dahin passiert ist, bleibt
+            erlaubt.
           </p>
-
-          <SubHead>widerruf der einwilligung (Art. 7 Abs. 3)</SubHead>
-          <p>
-            du hast in den newsletter eingewilligt und willst zurück? bestell ihn im
-            mit-glied-bereich ab oder schreib uns.
-          </p>
+          <ul className={styles.list}>
+            <li>newsletter: bestell ihn im mit-glied-bereich ab oder schreib uns.</li>
+            <li>
+              bericht: schreib uns von der mail-adresse deines kontos, welcher weg soll. dann
+              löschen wir ihn. mach das, bevor du dein konto löschst. danach können wir nicht mehr
+              sehen, welcher bericht von dir war.
+            </li>
+          </ul>
         </Chapter>
 
-        <Chapter id="cookies" title="cookies auf dieser seite">
+        <Chapter id="cookies" title="cookies und browserspeicher">
           <div
             className={styles.tableWrap}
             tabIndex={0}
             role="region"
-            aria-label="cookie-tabelle, seitlich scrollbar"
+            aria-label="tabelle der cookies und einträge im browser, seitlich scrollbar"
           >
             <table className={styles.cookieTable}>
               <caption>
-                Übersicht der Cookies auf dieser Seite. Keines davon dient Werbung oder Statistik.
+                Alles, was diese Seite in deinem Browser ablegt. Nichts davon dient Werbung oder
+                Statistik.
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Cookie</th>
+                  <th scope="col">Name</th>
                   <th scope="col">Zweck</th>
                   <th scope="col">Dauer</th>
                 </tr>
@@ -412,6 +471,23 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
                   <td>nur für uns, wenn wir Berichte prüfen</td>
                   <td>1 Jahr</td>
                 </tr>
+                <tr>
+                  <td>
+                    <code>cf.turnstile.u</code>
+                  </td>
+                  <td>Bot-Schutz am Formular. Kein Cookie, liegt im Browserspeicher.</td>
+                  <td>bis du ihn löschst</td>
+                </tr>
+                <tr>
+                  <td>
+                    <code>smallp-abriss</code>
+                  </td>
+                  <td>
+                    merkt sich, dass die Bewegung auf der Startseite schon lief. Kein Cookie, liegt
+                    im Browserspeicher.
+                  </td>
+                  <td>bis du den Tab schließt</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -441,9 +517,8 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
         <Chapter id="aenderungen" title="stand und änderungen">
           <p>auf welchem stand diese datenschutzerklärung ist, steht ganz oben.</p>
           <p>
-            wenn wir was ändern, aktualisieren wir das datum oben und die geänderte sektion. größere
-            änderungen (z.b. neue dienstleister, neue datenkategorien) erwähnen wir im nächsten
-            newsletter.
+            wenn wir was ändern, aktualisieren wir das datum oben und die geänderte sektion. braucht
+            eine änderung deine zustimmung, fragen wir dich vorher.
           </p>
         </Chapter>
       </Nachschlagen>

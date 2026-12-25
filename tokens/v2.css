@@ -15,6 +15,7 @@
 :root {
   /* ---- Flächen ---- */
   --v2-night: #123b3c;          /* Ankommen, dunkles Teal */
+  --v2-night-deep: #062f30;     /* dieselbe Wand bei Nacht, /normal */
   --v2-ink: #0a0a0a;            /* die Zahl */
   --v2-deep: #1d5556;           /* Einladung, Footer */
   --v2-paper: #f7f6f2;          /* die Räume */

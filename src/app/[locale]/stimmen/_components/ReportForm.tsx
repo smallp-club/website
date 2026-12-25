@@ -24,6 +24,8 @@ export function ReportForm({ storyId, turnstileSiteKey }: ReportFormProps) {
     initialReportFormState
   );
   const [open, setOpen] = useState(false);
+  /** React leert das Formular nach dem Absenden, bei einem Fehler soll der Text noch dastehen. */
+  const [zuletzt, setZuletzt] = useState('');
 
   if (state.status === 'success') {
     return (
@@ -55,7 +57,11 @@ export function ReportForm({ storyId, turnstileSiteKey }: ReportFormProps) {
           defer
         />
       )}
-      <form action={formAction} className={styles.form}>
+      <form
+        action={formAction}
+        className={styles.form}
+        onSubmit={(e) => setZuletzt(String(new FormData(e.currentTarget).get('reason') ?? ''))}
+      >
         <input type="hidden" name="story_id" value={storyId} />
         <label htmlFor={`reason-${storyId}`} className={styles.label}>
           was passt nicht? (optional, hilft uns einzuschätzen)
@@ -65,8 +71,13 @@ export function ReportForm({ storyId, turnstileSiteKey }: ReportFormProps) {
           name="reason"
           rows={2}
           maxLength={500}
+          defaultValue={zuletzt}
           className={styles.textarea}
         />
+        <p className={styles.hinweis}>
+          wir speichern deine begründung, falls du eine schreibst, und einen prüfwert deiner
+          ip-adresse. mehr im <a href="/datenschutz">datenschutz</a>.
+        </p>
         {turnstileSiteKey && (
           <div
             className="cf-turnstile"

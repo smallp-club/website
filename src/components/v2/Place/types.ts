@@ -56,7 +56,7 @@ export interface Halt {
 
 export interface Room {
   halt: Halt;
-  light: { env: number; sun: number; gobo?: 'laub' | 'fenster' };
+  light: { env: number; sun: number; gobo?: 'laub' | 'fenster'; farbe?: number };
   /** So viel Platz braucht, was man hier ablegt, in CSS-Pixeln. Es weicht Text und Plakat aus. */
   avoid?: number;
   /** Tippen. x und y in Metern. */

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { CLUBNAME_WORDS } from '@/lib/members/clubname';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import { JoinInline } from '../JoinInline';
 import { ClubnameProvider } from '../JoinInline/clubname';
 import { Titelwand } from './Titelwand';
@@ -53,8 +54,9 @@ export function Beitritt({ lead, kopf = false, hinweis, drinnen = true }: Beitri
               </p>
               {drinnen && (
                 <p>
-                  drinnen gibt es deine eigene mit-glied-karte, den quellen-keller und ab dem
-                  zweiten tag platz für deinen eigenen bericht.
+                  {SCHREIBEN_OFFEN
+                    ? 'drinnen gibt es deine eigene mit-glied-karte, den quellen-keller und ab dem zweiten tag platz für deinen eigenen bericht.'
+                    : 'drinnen gibt es deine eigene mit-glied-karte und den quellen-keller. ab dem zweiten tag kannst du auf berichte reagieren.'}
                 </p>
               )}
               <p>

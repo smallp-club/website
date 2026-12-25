@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { AnimatePresence, MotionConfig, motion, useScroll, useTransform } from 'framer-motion';
+import { Link } from '@/i18n/navigation';
 import { Buehne, usePapier } from '../Papier';
 import { random } from '../PaperSkin/papier';
 import { caveat } from './fonts';
@@ -387,9 +388,9 @@ export function Hero() {
           <a href="#beitritt" className={styles.pillAct}>
             mit-glied werden
           </a>
-          <a href="#wer" className={styles.heroMore}>
-            erst mal schauen, wer ihr seid
-          </a>
+          <Link href="/normal" className={styles.heroMore}>
+            bin ich normal?
+          </Link>
         </motion.div>
       </div>
     </section>

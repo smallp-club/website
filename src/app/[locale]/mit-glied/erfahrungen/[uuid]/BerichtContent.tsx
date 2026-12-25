@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { Echo, StoryResonance as Resonance } from '@/lib/members/resonance-shared';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import type { OwnStory } from '@/lib/members/stories';
 import { Absender, Bericht, EchoText, echoSaetze } from '@/components/v2/Bericht';
 import { Chapter, PageHead, Pair, pageStyles } from '@/components/v2/Page';
@@ -64,7 +65,7 @@ export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtC
                 ? 'reagiert ein mit-glied auf deinen bericht, klebt hier ein zettel. wer nur liest, hinterlässt nichts.'
                 : story.status === 'pending'
                   ? 'kethe liest jeden bericht vorab. nicht jeder erscheint.'
-                  : 'du kannst einen neuen schreiben. der hier bleibt für dich gespeichert.'}
+                  : `${SCHREIBEN_OFFEN ? 'du kannst einen neuen schreiben. ' : ''}der hier bleibt für dich gespeichert.`}
             </p>
           )}
           <p className={styles.wege}>
@@ -73,7 +74,7 @@ export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtC
                 unter stimmen ansehen
               </Link>
             )}
-            {story.status === 'rejected' && (
+            {story.status === 'rejected' && SCHREIBEN_OFFEN && (
               <Link href="/mit-glied/erfahrungen/neu" className={pageStyles.link}>
                 neuen bericht schreiben
               </Link>

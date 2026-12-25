@@ -29,6 +29,12 @@ export function Page({ children, as = 'main' }: { children: ReactNode; as?: 'mai
   );
 }
 
+/** Kapitel auf dunkler Wand, die nach unten hin noch dunkler wird. Für Seiten, die man nachts
+ *  liest: Helles Papier würde dort blenden. Zettel und Plakate darauf bleiben aus Papier. */
+export function Nacht({ children }: { children: ReactNode }) {
+  return <div className={styles.nacht}>{children}</div>;
+}
+
 /* ─── Kopf ───────────────────────────────────────────────────────── */
 
 export interface PageHeadProps {
@@ -131,6 +137,7 @@ export function PageHead({
       ].join(' ')}
       data-ink={place && PLACES[place].ink}
       data-ding={(place && 'ding' in PLACES[place]) || undefined}
+      data-knapp={(place && 'knapp' in PLACES[place]) || undefined}
     >
       {place && <Place name={place} />}
       <div className={styles.headInner} data-inner="">

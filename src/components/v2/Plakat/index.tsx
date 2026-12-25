@@ -51,7 +51,7 @@ async function loadNotes(): Promise<VoiceNote[]> {
  * Plakatnacht — Startseite V2 (Branch v2-redesign).
  *
  * Eine Kampagne an der Wand, in der Reihenfolge der Fragen eines Fremden:
- * worum geht es, wer seid ihr, stimmt das, was sagen andere, kann ich euch
+ * worum geht es, wer seid ihr, bin ich normal, stimmt das, was sagen andere, kann ich euch
  * trauen, wie mache ich mit. Organisationen finden ihre Wand danach, damit
  * nichts zwischen den offenen Karten und dem Formular steht.
  * Entscheidungsprotokoll: ~/.claude/team/projekte/smallp-v2/.
@@ -64,8 +64,8 @@ export async function Plakatnacht() {
     <main id="main-content" className={styles.page}>
       <Hero />
       <Who />
-      <MythPaste myth={myth.myth} fact={myth.fact} source={myth.sourceShort} href="/mythen" />
       <Gap />
+      <MythPaste myth={myth.myth} fact={myth.fact} source={myth.sourceShort} href="/mythen" />
       <Voices notes={notes} />
       <OpenCards />
       <Beitritt lead="wir finden: den druck macht der vergleich, nicht dein penis. wenn du das auch so siehst, gehörst du dazu." />

@@ -2,6 +2,7 @@
  * /mythen — Index (V2, Satzspiegel). Kein Formular, nur Textlink (entscheidungen.md #8).
  */
 
+import { Link } from '@/i18n/navigation';
 import { Hilfe } from '@/components/v2/Hilfe';
 import { Chapter, EndLink, Page, PageHead, Points, type Point } from '@/components/v2/Page';
 import { MythList } from '@/components/v2/MythList';
@@ -66,6 +67,10 @@ export default function MythenListePage() {
           ist sie der durchschnitt und keine grenze (veale et al., bju international, 2015, 692
           männer). rechnet man weiter, liegen 95 von 100 männern in einem bereich, der über sechs
           zentimeter breit ist. da passt eine menge normal rein.
+        </p>
+        <p>
+          du willst nur wissen, <Link href="/normal">was normal ist</Link>? dafür gibt es eine eigene
+          seite.
         </p>
         <Hilfe anlass="wenn dich das nachts nicht loslässt" jung />
       </Chapter>

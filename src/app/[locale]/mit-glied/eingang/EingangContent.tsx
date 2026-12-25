@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { Echo } from '@/lib/members/resonance-shared';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import type { OwnStory } from '@/lib/members/stories';
 import { Bericht, EchoText, echoSaetze } from '@/components/v2/Bericht';
 import { Einladung } from '@/components/v2/Einladung';
@@ -123,12 +124,18 @@ export function EingangContent({
             <p>deine berichte laden gerade nicht. weg sind sie nicht, schau gleich nochmal rein.</p>
           ) : zeilen.length === 0 ? (
             <>
-              <p>noch nichts geschrieben. wenn du was hast, schreib&apos;s.</p>
+              <p>
+                {SCHREIBEN_OFFEN
+                  ? 'noch nichts geschrieben. wenn du was hast, schreib’s.'
+                  : 'noch nichts geschrieben. gerade geht das auch nicht.'}
+              </p>
               <Link
                 href="/mit-glied/erfahrungen/neu"
                 className={[pageStyles.link, styles.action].join(' ')}
               >
-                ersten bericht schreiben →
+                {SCHREIBEN_OFFEN
+                  ? 'ersten bericht schreiben →'
+                  : 'warum schreiben gerade nicht geht'}
               </Link>
             </>
           ) : (
@@ -203,7 +210,7 @@ function Aktionen({ alle = false }: { alle?: boolean }) {
   return (
     <div className={styles.linkRow}>
       <Link href="/mit-glied/erfahrungen/neu" className={link}>
-        neuen bericht schreiben →
+        {SCHREIBEN_OFFEN ? 'neuen bericht schreiben →' : 'warum schreiben gerade nicht geht'}
       </Link>
       {alle && (
         <Link href="/mit-glied/erfahrungen" className={link}>

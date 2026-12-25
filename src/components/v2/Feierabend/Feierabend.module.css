@@ -1,0 +1,88 @@
+.feierabend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--v2-raum-1);
+  min-height: 64svh;
+  max-width: var(--v2-max);
+  margin-inline: auto;
+  padding: var(--v2-raum-3) var(--v2-rand);
+}
+
+.satz {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--v2-titel-2);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: inherit;
+}
+
+/* Der Geisterknopf nimmt sonst die Schrift für helles Papier. */
+.feierabend button {
+  color: inherit;
+}
+
+.wach {
+  margin: 0;
+  max-width: var(--v2-measure);
+  font-size: var(--v2-body);
+  line-height: 1.8;
+}
+
+.wach a {
+  padding-block: 0.4rem;
+  color: var(--v2-act);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.wach a:focus-visible {
+  outline: 2px solid var(--v2-act);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* Fast schwarz und gedimmte Schrift: Der Bildschirm wird wirklich dunkler. */
+.nacht {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--v2-rand);
+  border: 0;
+  background: #030505;
+  color: rgb(247 246 242 / 0.6);
+}
+
+.nacht[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v2-raum-2);
+}
+
+.nacht::backdrop {
+  background: #030505;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nacht {
+    opacity: 1;
+    transition: opacity 0.5s var(--v2-ease);
+  }
+
+  @starting-style {
+    .nacht[open] {
+      opacity: 0;
+    }
+  }
+}

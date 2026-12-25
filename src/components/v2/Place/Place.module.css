@@ -70,6 +70,20 @@
   --ort-farbe: #dcdad3;
 }
 
+/* Die Wand läuft ohne Kante in die dunklen Kapitel darunter (`Nacht`). */
+.place[data-place='nachtlicht'] {
+  --ort-bild: url('/3d/orte/nachtlicht-breit.webp');
+  --ort-farbe: var(--v2-night-deep);
+}
+
+.place[data-place='nachtlicht']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(transparent, var(--v2-night-deep));
+}
+
 .mount {
   position: absolute;
   inset: 0;
@@ -104,6 +118,16 @@
 .place[data-place='beton'] .spot {
   left: 74%;
   top: 23rem;
+}
+
+.place[data-place='nachtlicht'] {
+  --lampe: calc(max(var(--v2-gutter), 50% - var(--v2-max) / 2 + var(--v2-gutter)) + 7rem);
+}
+
+.place[data-place='nachtlicht'] .spot {
+  left: auto;
+  right: var(--lampe);
+  top: 13rem;
 }
 
 .place[data-ding] .spot {
@@ -148,6 +172,11 @@
 
 .place[data-place='leine'] .hint {
   top: 25rem;
+}
+
+.place[data-place='nachtlicht'] .hint {
+  right: max(1.25rem, calc(var(--lampe) - 10.5rem));
+  top: 23rem;
 }
 
 /* Unter den Magnetbuchstaben */
@@ -226,6 +255,10 @@
   .place[data-place='beton'] {
     --ort-bild: url('/3d/orte/beton-schmal.webp');
   }
+
+  .place[data-place='nachtlicht'] {
+    --ort-bild: url('/3d/orte/nachtlicht-schmal.webp');
+  }
 }
 
 /* Bis zum Tablet steht nichts neben dem Plakat, sondern alles darunter. */
@@ -286,6 +319,24 @@
 
   .place[data-place='leine'] .hint {
     top: auto;
+  }
+
+  .place[data-place='nachtlicht'] .spot {
+    left: 78%;
+    right: auto;
+    top: 3.2rem;
+  }
+
+  .place[data-place='nachtlicht'] .hint {
+    right: var(--v2-rand);
+    top: calc(3.5rem + var(--v2-raum-2));
+  }
+}
+
+/* Kleinste Handys: Neben dem Seitennamen ist kein Platz. Die Lampe schaukelt trotzdem einmal vor. */
+@media (max-width: 359px) {
+  .place[data-place='nachtlicht'] .hint {
+    display: none;
   }
 }
 

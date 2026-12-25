@@ -6,6 +6,7 @@ import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import { consumeRateLimit } from '@/lib/rate-limit';
 import { moderateStory, hasSuicideFlag } from '@/lib/members/moderation/check';
 import { extractShingles } from '@/lib/members/moderation/shingles';
+import { SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
 import type { PromptKey, AgeRange } from '@/lib/supabase/types';
 
 const BRIGADING_FLAG = 'flag_high:brigading_wave';
@@ -40,6 +41,9 @@ export async function submitStoryAction(
   _prev: StoryFormState,
   formData: FormData,
 ): Promise<StoryFormState> {
+  // Die Seite zeigt das Formular nicht. Hier zählt es, falls es jemand trotzdem abschickt.
+  if (!SCHREIBEN_OFFEN) return { status: 'error', message: SCHREIBEN_ZU };
+
   const session = await getCurrentMember();
   if (!session) {
     return {
@@ -114,7 +118,7 @@ export async function submitStoryAction(
     return {
       status: 'error',
       message:
-        'dein bericht passt nicht zu dem was wir hier machen. wir sagen nicht warum, schreib uns gerne wenn du das verstehen willst: hello@smallp.club',
+        'dein bericht ist in unserer automatischen prüfung hängen geblieben. im text steht etwas, das sie nicht durchlässt, zum beispiel eine beleidigung oder drohung. das kann auch ein zitat sein. gespeichert haben wir den text nicht. war das ein irrtum, schick ihn uns an hello@smallp.club. dann liest kethe ihn selbst.',
     };
   }
 

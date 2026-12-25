@@ -1,10 +1,11 @@
+import { Link } from '@/i18n/navigation';
 import { Aushang } from '../Papier';
 import { Poster } from './Poster';
 import { anton } from './fonts';
 import styles from './Plakat.module.css';
 
 /**
- * Section 4 — die Lücke. Zwei schwarze Plakate, 85 % und 55 %.
+ * Section 3: „bin ich normal?“. Zwei schwarze Plakate, 85 % und 55 %.
  * Quelle: Lever, Frederick & Peplau, Psychology of Men & Masculinity, 2006,
  * n = 52.031 (Primärquelle geprüft, siehe entscheidungen.md).
  *
@@ -18,10 +19,16 @@ import styles from './Plakat.module.css';
 export function Gap() {
   return (
     <section className={`${styles.gap} ${anton.variable}`} aria-labelledby="plakat-gap">
-      <h2 id="plakat-gap" className="sr-only">
+      <div className={styles.gapHead}>
+        <h2 id="plakat-gap" className={styles.h2}>
+          bin ich normal?
+        </h2>
+        <p className={styles.gapLead}>mit der frage bist du nicht allein.</p>
+      </div>
+      <p className="sr-only">
         85 % der frauen waren mit der penisgröße ihres partners zufrieden. 55 % der männer waren es
         mit ihrer eigenen.
-      </h2>
+      </p>
       <Aushang className={styles.gapRow} light={1.3}>
         <div className={styles.gapCell} aria-hidden="true">
           <Poster tone="ink" tilt={-1.4} className={styles.gapPoster} seed={51} ersatz="frauen">
@@ -49,9 +56,8 @@ export function Gap() {
         <Poster tone="paper" tilt={-0.6} className={styles.gapProofPoster} seed={57} ersatz="kopf">
           <p className={styles.gapLine}>die lücke sitzt öfter im kopf als in der hose.</p>
           <p className={styles.gapProofText}>
-            159 männer gingen zum arzt, weil sie sich für zu klein hielten. gemessen war kein penis
-            so klein, dass ärzte ihn zu klein nennen würden. und wer klein ist, ist hier genauso
-            richtig.
+            159 männer gingen zum arzt, weil sie sich für zu klein hielten. gemessen galt in den
+            studien keiner als zu klein. und wer klein ist, ist hier genauso richtig.
           </p>
           <p className={styles.gapProofSource}>
             mondaini et al., int j impot res, 2002, n = 67. shamloul, urology, 2005, n = 92. schlaff
@@ -59,6 +65,11 @@ export function Gap() {
           </p>
         </Poster>
       </Aushang>
+      <p className={styles.gapMore}>
+        <Link href="/normal" className={styles.heroMore}>
+          was normal ist, steht hier
+        </Link>
+      </p>
     </section>
   );
 }

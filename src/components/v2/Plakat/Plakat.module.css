@@ -657,6 +657,27 @@
   container-type: inline-size;
 }
 
+.gapHead,
+.gapMore {
+  width: 100%;
+  max-width: var(--v2-breite);
+  margin: 0 auto var(--v2-raum-2);
+}
+
+.gapHead .h2 {
+  color: inherit;
+}
+
+.gapLead {
+  margin: 0.75rem 0 0;
+  font-size: var(--v2-lead);
+  line-height: 1.5;
+}
+
+.gapMore {
+  margin: var(--v2-raum-1) auto 0;
+}
+
 /* Zahl oben, Satz unten: die Zahl ist das Erste, was beim Reinscrollen sichtbar ist */
 .gapPoster {
   display: flex;

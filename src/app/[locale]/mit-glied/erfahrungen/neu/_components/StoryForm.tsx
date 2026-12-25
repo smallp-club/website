@@ -52,7 +52,7 @@ export function StoryForm({ pseudonym, initialPrompt }: StoryFormProps) {
 
         <div className={styles.actions}>
           <a href="/mit-glied/eingang" className={styles.primary}>
-            zum eingang
+            zur übersicht
           </a>
           <a href="/mit-glied/erfahrungen/neu" className={styles.ghost}>
             noch einen schreiben
@@ -97,6 +97,8 @@ function SubmitPill() {
 
 function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: StoryFormBodyProps) {
   const [bodyLength, setBodyLength] = useState(0);
+  /** Was zuletzt abging. React leert das Formular danach, bei einem Fehler soll es noch dastehen. */
+  const [zuletzt, setZuletzt] = useState({ body: '', prompt: initialPrompt, alter: 'none' });
   const promptGroupId = useId();
   const ageGroupId = useId();
   const bodyId = useId();
@@ -122,10 +124,23 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
         <strong>
           <Clubname name={pseudonym} />
         </strong>{' '}
-        wird mit-gespeichert. keine mail, kein realname, keine geo-daten.
+        steht unter dem bericht. deine mail-adresse sieht kein anderes mit-glied und kein besucher.
+        bei uns hängt der bericht an deinem konto. mehr im <a href="/datenschutz">datenschutz</a>.
       </p>
 
-      <form action={formAction} className={styles.form} noValidate>
+      <form
+        action={formAction}
+        className={styles.form}
+        noValidate
+        onSubmit={(e) => {
+          const daten = new FormData(e.currentTarget);
+          setZuletzt({
+            body: String(daten.get('body') ?? ''),
+            prompt: daten.get('prompt_key')?.toString(),
+            alter: String(daten.get('age_range') ?? 'none'),
+          });
+        }}
+      >
         {/* Prompt-Auswahl: fünf Zettel */}
         <fieldset className={styles.fieldset} aria-labelledby={`${promptGroupId}-legend`}>
           <legend id={`${promptGroupId}-legend`} className={styles.legend}>
@@ -140,7 +155,7 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
                   type="radio"
                   name="prompt_key"
                   value={p.key}
-                  defaultChecked={p.key === initialPrompt}
+                  defaultChecked={p.key === zuletzt.prompt}
                   required
                   className={styles.radio}
                 />
@@ -166,6 +181,7 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
             aria-required="true"
             aria-invalid={errorMessage ? true : undefined}
             aria-describedby={describedBy}
+            defaultValue={zuletzt.body}
             onChange={(e) => setBodyLength(e.target.value.length)}
             className={styles.textarea}
           />
@@ -198,14 +214,20 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
                 type="radio"
                 name="age_range"
                 value="none"
-                defaultChecked
+                defaultChecked={zuletzt.alter === 'none'}
                 className={styles.chipInput}
               />
               <span>keine angabe</span>
             </label>
             {AGE_OPTIONS.map((a) => (
               <label key={a.key} className={styles.chip}>
-                <input type="radio" name="age_range" value={a.key} className={styles.chipInput} />
+                <input
+                  type="radio"
+                  name="age_range"
+                  value={a.key}
+                  defaultChecked={zuletzt.alter === a.key}
+                  className={styles.chipInput}
+                />
                 <span>{a.label}</span>
               </label>
             ))}

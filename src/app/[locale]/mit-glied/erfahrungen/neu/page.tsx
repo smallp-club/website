@@ -7,6 +7,7 @@
 
 import Link from 'next/link';
 import { requireMember, type MemberSession } from '@/lib/members/auth';
+import { SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
 import { Chapter, PageHead, pageStyles } from '@/components/v2/Page';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
@@ -37,6 +38,8 @@ export default async function ErfahrungNeuPage({
 }) {
   const session = await requireMember();
   const { profile } = session;
+  if (!SCHREIBEN_OFFEN) return <ZuNotice session={session} />;
+
   const { prompt } = await searchParams;
   const initialPrompt =
     typeof prompt === 'string' && PROMPT_OPTIONS.some((p) => p.key === prompt) ? prompt : undefined;
@@ -55,9 +58,38 @@ export default async function ErfahrungNeuPage({
           eyebrow="neuer bericht"
           size="klein"
           title="dein text. ein satzanfang, der rest bist du."
-          lead="zwischen 80 und 1500 zeichen. dein clubname steht darunter, das alter ist freiwillig. kethe liest jeden text. wenn er erscheint, kann ihn jeder lesen, und er bleibt stehen, auch wenn du dein konto löschst."
+          lead="zwischen 80 und 1500 zeichen. dein clubname steht darunter, das alter ist freiwillig. kethe liest jeden text. wenn er erscheint, kann ihn jeder lesen, und er bleibt stehen, auch wenn du dein konto löschst. soll er weg, schreib uns vorher."
         />
         <StoryForm pseudonym={profile.pseudonym} initialPrompt={initialPrompt} />
+      </MemberPage>
+    </ShellWrap>
+  );
+}
+
+/** Solange Schreiben zu ist: der Grund, und wo es weitergeht. */
+function ZuNotice({ session }: { session: MemberSession }) {
+  return (
+    <ShellWrap session={session} pageLabel="neuer bericht">
+      <MemberPage>
+        <PageHead
+          eyebrow="gerade zu"
+          size="klein"
+          title="schreiben geht gerade nicht."
+          lead={SCHREIBEN_ZU}
+        />
+        <Chapter eyebrow="bis dahin">
+          <p>lesen und reagieren kannst du weiter.</p>
+          <p>
+            <Link href="/stimmen" className={pageStyles.link}>
+              was andere geschrieben haben
+            </Link>
+          </p>
+          <p>
+            <Link href="/mit-glied/eingang" className={pageStyles.link}>
+              zurück zur übersicht
+            </Link>
+          </p>
+        </Chapter>
       </MemberPage>
     </ShellWrap>
   );
@@ -88,7 +120,7 @@ function CooldownNotice({ session, allowedAt }: { session: MemberSession; allowe
         <Chapter eyebrow="bis dahin">
           <p>
             <Link href="/mit-glied/eingang" className={pageStyles.link}>
-              zurück zum eingang →
+              zurück zur übersicht →
             </Link>
           </p>
         </Chapter>

@@ -146,7 +146,7 @@
 }
 
 .ownBody {
-  color: var(--v2-muted-on-paper);
+  color: var(--v2-muted-on-sunken);
   line-height: 1.5;
 }
 
@@ -158,7 +158,7 @@
 
 .ownDate {
   font-size: var(--text-caption);
-  color: var(--v2-muted-on-paper);
+  color: var(--v2-muted-on-sunken);
 }
 
 /* ─── Seite eines eigenen Berichts ──────────────────────────────── */

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireMember } from '@/lib/members/auth';
 import { loadEcho } from '@/lib/members/resonance';
+import { SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
 import { loadOwnStories } from '@/lib/members/stories';
 import { echoSaetze } from '@/components/v2/Bericht';
 import { Chapter, PageHead, pageStyles } from '@/components/v2/Page';
@@ -45,37 +46,46 @@ export default async function ErfahrungenListePage() {
         <PageHead
           eyebrow="berichte"
           size="klein"
-          title="schreib's auf. einer liest mit."
-          lead="ein satzanfang, dein text, dein clubname. kethe liest jeden bericht, bevor er auf /stimmen erscheint. deine mail-adresse steht nirgends."
+          title={SCHREIBEN_OFFEN ? "schreib's auf. einer liest mit." : 'deine berichte.'}
+          lead={
+            SCHREIBEN_OFFEN
+              ? 'ein satzanfang, dein text, dein clubname. kethe liest jeden bericht, bevor er auf /stimmen erscheint. deine mail-adresse steht nirgends.'
+              : SCHREIBEN_ZU
+          }
         />
 
-        <Chapter eyebrow="fang hier an" title="such dir einen satzanfang aus.">
-          <ul className={styles.prompts}>
-            {PROMPT_OPTIONS.map((p, i) => (
-              <li key={p.key}>
-                <Link href={`/mit-glied/erfahrungen/neu?prompt=${p.key}`} className={styles.prompt}>
-                  <Tape seed={i} />
-                  <span className={styles.promptText}>{p.label}</span>
-                  <span className={styles.promptGo}>weiterschreiben →</span>
-                  <PaperSkin seed={151 + i} sheen={false} />
-                </Link>
+        {SCHREIBEN_OFFEN && (
+          <Chapter eyebrow="fang hier an" title="such dir einen satzanfang aus.">
+            <ul className={styles.prompts}>
+              {PROMPT_OPTIONS.map((p, i) => (
+                <li key={p.key}>
+                  <Link
+                    href={`/mit-glied/erfahrungen/neu?prompt=${p.key}`}
+                    className={styles.prompt}
+                  >
+                    <Tape seed={i} />
+                    <span className={styles.promptText}>{p.label}</span>
+                    <span className={styles.promptGo}>weiterschreiben →</span>
+                    <PaperSkin seed={151 + i} sheen={false} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul className={styles.facts}>
+              <li>
+                {STORY_BODY_MIN} bis {STORY_BODY_MAX} zeichen. ein paar sätze reichen.
               </li>
-            ))}
-          </ul>
-          <ul className={styles.facts}>
-            <li>
-              {STORY_BODY_MIN} bis {STORY_BODY_MAX} zeichen. ein paar sätze reichen.
-            </li>
-            <li>
-              darunter steht{' '}
-              <strong>
-                <Clubname name={profile.pseudonym} />
-              </strong>
-              , sonst nichts.
-            </li>
-            <li>kein bericht ist zu klein oder zu banal.</li>
-          </ul>
-        </Chapter>
+              <li>
+                darunter steht{' '}
+                <strong>
+                  <Clubname name={profile.pseudonym} />
+                </strong>
+                , sonst nichts.
+              </li>
+              <li>kein bericht ist zu klein oder zu banal.</li>
+            </ul>
+          </Chapter>
+        )}
 
         <Chapter
           eyebrow="deine texte"
@@ -86,8 +96,9 @@ export default async function ErfahrungenListePage() {
             <p>deine berichte laden gerade nicht. weg sind sie nicht, schau gleich nochmal rein.</p>
           ) : stories.length === 0 ? (
             <p>
-              der erste satz ist der schwerste. danach schreibt es sich fast von allein. und wenn du
-              erst lesen willst:{' '}
+              {SCHREIBEN_OFFEN
+                ? 'der erste satz ist der schwerste. danach schreibt es sich fast von allein. und wenn du erst lesen willst:'
+                : 'lesen kannst du schon:'}{' '}
               <Link href="/stimmen" className={pageStyles.link}>
                 was andere geschrieben haben
               </Link>

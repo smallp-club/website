@@ -6,6 +6,7 @@ import type { Build } from './types';
  * Plakatfetzen, kein Gekritzel. Der Quast gehört Startseite und Mythen.
  *
  * `ding`: Es steht etwas zum Anfassen neben dem Text, der Kopf hält Platz frei.
+ * `knapp`: Was man anfassen kann, hängt oben. Unter dem Text bleibt nichts frei.
  */
 export const PLACES = {
   /** Datenschutz. Klebeband. */
@@ -32,7 +33,9 @@ export const PLACES = {
   leine: { ink: 'dark', hint: 'tipp mal dran. dann weht’s.', ding: true },
   /** Unterstützen. Ösen und Seile. */
   beton: { ink: 'dark', hint: 'tipp auf den beton. da geht was.' },
-} as const satisfies Record<string, { ink: 'light' | 'dark'; hint: string; ding?: boolean }>;
+  /** Was ist normal? Foldback-Klammern am Nagel. Der einzige Ort bei Nacht. */
+  nachtlicht: { ink: 'light', hint: 'zieh mal an der schnur.', knapp: true },
+} as const satisfies Record<string, { ink: 'light' | 'dark'; hint: string; ding?: boolean; knapp?: boolean }>;
 
 export type PlaceName = keyof typeof PLACES;
 
@@ -50,4 +53,5 @@ export const BUILD: Record<PlaceName, () => Promise<{ build: Build }>> = {
   kuehlschrank: () => import('./orte/kuehlschrank'),
   leine: () => import('./orte/leine'),
   beton: () => import('./orte/beton'),
+  nachtlicht: () => import('./orte/nachtlicht'),
 };

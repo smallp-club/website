@@ -15,6 +15,41 @@
   object-fit: cover;
 }
 
+/* Dieselben Kapitel auf dunklem Grund: nur die Farben tauschen, nicht die Bausteine. */
+.nacht {
+  background: linear-gradient(var(--v2-night-deep), var(--v2-night-wall) 88%);
+  color: var(--v2-on-dark);
+}
+
+.nacht :is(.h2, .h3, .prose, .faqA) {
+  color: var(--v2-on-dark);
+}
+
+.nacht :is(.note, .fine) {
+  color: var(--v2-on-dark-muted);
+}
+
+.nacht :is(.link, .prose a:not([class])) {
+  color: var(--v2-act);
+  text-decoration-color: currentColor;
+}
+
+.nacht :is(.link, .prose a:not([class])):focus-visible {
+  outline-color: var(--v2-act);
+}
+
+.nacht .faq {
+  border-top-color: var(--v2-on-dark);
+}
+
+.nacht .faqItem {
+  border-bottom-color: var(--v2-hairline-dark);
+}
+
+.nacht .faqQ:focus-visible {
+  outline-color: var(--v2-act);
+}
+
 /* ─── Kopf ───────────────────────────────────────────────────────────
    Drei ruhige Gründe, keine Ziegel. Die Wand gehört den Stellen, an denen
    wirklich etwas geklebt wird: Startseite, Mythen, Tunnel auf /club. */
@@ -60,6 +95,11 @@
   .headPlace[data-ding] {
     padding-bottom: 14rem;
   }
+
+  .headPlace[data-knapp] {
+    min-height: 0;
+    padding-bottom: 0;
+  }
 }
 
 .headPlace[data-ink='light'] {
@@ -79,6 +119,17 @@
 .headPlace .eyebrow {
   margin-bottom: 2.5rem;
   color: inherit;
+}
+
+/* Nachts ist auch das Papier dunkler. Sonst springt es von hell auf dunkel, sobald 3D übernimmt. */
+.headPlace:has([data-place='nachtlicht']) .headPoster {
+  filter: brightness(0.72) sepia(0.18);
+}
+
+@media (min-width: 1024px) {
+  .headPlace:has([data-place='nachtlicht']) .headPoster {
+    filter: brightness(0.6) sepia(0.18);
+  }
 }
 
 /* Die 3D-Fassung hat übernommen. Der Text bleibt für Vorleseprogramme und zum Kopieren. */
@@ -654,7 +705,8 @@
 
 /* ─── Links ──────────────────────────────────────────────────────── */
 
-.link {
+.link,
+.prose a:not([class]) {
   /* Tippfläche mindestens 24 px hoch, ohne die Zeile zu verschieben. */
   padding-block: 0.3rem;
   color: var(--spc-turquoise-deep);
@@ -666,12 +718,14 @@
   transition: text-decoration-color var(--v2-dur-fast) var(--v2-ease);
 }
 
-.link:hover {
+.link:hover,
+.prose a:not([class]):hover {
   text-decoration-color: var(--spc-turquoise-deep);
   text-decoration-thickness: 2px;
 }
 
-.link:focus-visible {
+.link:focus-visible,
+.prose a:not([class]):focus-visible {
   outline: 2px solid var(--spc-turquoise-deep);
   outline-offset: 3px;
   border-radius: 3px;

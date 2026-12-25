@@ -12,6 +12,7 @@ export interface FooterProps {
 const ROOMS = [
   { href: '/club', label: 'club' },
   { href: '/mythen', label: 'mythen' },
+  { href: '/normal', label: 'bin ich normal?' },
   { href: '/magazin', label: 'magazin' },
   { href: '/stimmen', label: 'stimmen' },
   { href: '/partner', label: 'für organisationen' },
@@ -132,7 +133,7 @@ export function Footer({ memberCount }: FooterProps) {
             {ROOMS.map((r) => (
               <li key={r.href}>
                 <Link href={r.href} className={styles.room}>
-                  {r.label}.
+                  {r.label.endsWith('?') ? r.label : `${r.label}.`}
                 </Link>
               </li>
             ))}

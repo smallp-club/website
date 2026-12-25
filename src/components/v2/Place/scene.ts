@@ -165,7 +165,7 @@ export async function createPlace({ build, host, head, poster, tilt, phone }: Pl
 
   scene.environment = keep(makeDaylight(renderer));
   scene.environmentIntensity = room.light.env;
-  const sun = new THREE.SpotLight(0xfff8ee, room.light.sun, 0, 0.5, 0.35, 0);
+  const sun = new THREE.SpotLight(room.light.farbe ?? 0xfff8ee, room.light.sun, 0, 0.5, 0.35, 0);
   const aim = new THREE.Vector3(phone ? 0 : base.x * 0.45, -Math.min(H, 2.4) * 0.5, 0);
   sun.position.set(aim.x - 2.9, aim.y + 3.3, 3.1);
   sun.target.position.copy(aim);

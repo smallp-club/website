@@ -18,6 +18,7 @@ import {
   type ResonanceComment,
   type StoryResonance as StoryResonanceData,
 } from '@/lib/members/resonance-shared';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import type { ReactionKind } from '@/lib/supabase/types';
 import { submitCommentAction, toggleReactionAction } from '../resonance-actions';
 import { initialCommentFormState, type CommentFormState } from '../resonance-types';
@@ -223,13 +224,18 @@ export function StoryResonance({
             </ul>
           )}
 
-          {lockNote ? (
-            <p className={styles.note}>{lockNote}</p>
-          ) : hasPending ? (
+          {hasPending ? (
             <>
               <WaitingNotice focusOnMount={justPosted} />
               {showHelp && <SuicideHelpStrip />}
             </>
+          ) : !SCHREIBEN_OFFEN ? (
+            <p className={styles.note}>
+              kommentieren geht gerade nicht. wir wollen dich vorher ausdrücklich fragen, ob wir
+              deinen text zeigen dürfen, und diese frage fehlt noch.
+            </p>
+          ) : lockNote ? (
+            <p className={styles.note}>{lockNote}</p>
           ) : (
             <CommentForm
               storyId={storyId}
@@ -266,8 +272,12 @@ function WaitingNotice({ focusOnMount }: { focusOnMount: boolean }) {
     <div ref={ref} className={styles.waiting} role="status" tabIndex={-1}>
       <HourglassSimpleThin className={styles.waitingIcon} />
       <p className={styles.waitingText}>
-        <strong className={styles.waitingTitle}>danke. wir lesen ihn, dann steht er hier.</strong>
-        <span>bis dahin geht unter diesem bericht kein zweiter.</span>
+        <strong className={styles.waitingTitle}>
+          {SCHREIBEN_OFFEN
+            ? 'danke. wir lesen ihn, dann steht er hier.'
+            : 'danke. dein kommentar wartet noch.'}
+        </strong>
+        {SCHREIBEN_OFFEN && <span>bis dahin geht unter diesem bericht kein zweiter.</span>}
       </p>
     </div>
   );
@@ -285,7 +295,8 @@ function CommentForm({
     initialCommentFormState,
   );
   const [length, setLength] = useState(0);
-  const formRef = useRef<HTMLFormElement>(null);
+  /** React leert das Formular nach dem Absenden, bei einem Fehler soll der Text noch dastehen. */
+  const [zuletzt, setZuletzt] = useState('');
   const handled = useRef<CommentFormState | null>(null);
   const fieldId = useId();
 
@@ -293,13 +304,17 @@ function CommentForm({
     if (state.status === 'success' && handled.current !== state) {
       handled.current = state;
       onPosted(state.comment, state.showSuicideStrip);
-      formRef.current?.reset();
+      setZuletzt('');
       setLength(0);
     }
   }, [state, onPosted]);
 
   return (
-    <form ref={formRef} action={formAction} className={styles.form}>
+    <form
+      action={formAction}
+      className={styles.form}
+      onSubmit={(e) => setZuletzt(String(new FormData(e.currentTarget).get('body') ?? ''))}
+    >
       <input type="hidden" name="story_id" value={storyId} />
       <label htmlFor={fieldId} className={styles.label}>
         dein kommentar
@@ -311,6 +326,7 @@ function CommentForm({
         maxLength={COMMENT_MAX}
         required
         className={styles.textarea}
+        defaultValue={zuletzt}
         onChange={(e) => setLength(e.target.value.length)}
         aria-describedby={`${fieldId}-hint`}
       />

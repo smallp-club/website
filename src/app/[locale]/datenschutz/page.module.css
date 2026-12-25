@@ -31,6 +31,24 @@
   margin-top: 0.75rem;
 }
 
+/* Muss auffallen und getrennt vom Rest stehen (Art. 21 Abs. 4 DSGVO). */
+.kasten {
+  composes: provider;
+  margin: 0 0 1.75rem;
+}
+
+.kasten h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--v2-lead);
+  line-height: 1.35;
+}
+
+.kasten p:last-child {
+  margin-bottom: 0;
+}
+
 .providerName {
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
@@ -71,6 +89,10 @@
 
 .cookieTable caption {
   caption-side: top;
+  /* bleibt lesbar stehen, während die Tabelle am Handy seitlich scrollt */
+  position: sticky;
+  left: 0;
+  width: min(100%, calc(100vw - 2.5rem));
   margin-bottom: 0.75rem;
   text-align: left;
   font-size: var(--v2-small);

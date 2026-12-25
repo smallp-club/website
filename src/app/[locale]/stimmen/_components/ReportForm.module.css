@@ -114,3 +114,16 @@
   font-size: var(--text-caption);
   color: var(--signal);
 }
+
+.hinweis {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.hinweis a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

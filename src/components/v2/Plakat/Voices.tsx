@@ -8,6 +8,7 @@ import styles from './Plakat.module.css';
 import { PaperSkin } from '../PaperSkin';
 import { Tape } from '../Tape';
 import { Clubname } from '@/components/v2/Clubname';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 
 export type VoiceNote =
   | { kind: 'story'; id: string; body: string; pseudonym: string }
@@ -41,8 +42,8 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
           stimmen.
         </h2>
         <p className={styles.body}>
-          mit-glieder schreiben hier, was sie sonst keinem sagen. unter ihrem clubnamen. kethe liest
-          jeden text, bevor er an die wand kommt.
+          hier steht, was mit-glieder sonst keinem sagen. unter ihrem clubnamen. kethe liest jeden
+          text, bevor er an die wand kommt.
         </p>
       </div>
 
@@ -79,6 +80,14 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
                   <Clubname name={n.pseudonym} />
                 </figcaption>
               </figure>
+            ) : !SCHREIBEN_OFFEN ? (
+              <div className={styles.notePrompt}>
+                <span className={styles.notePromptLabel}>hier ist noch platz.</span>
+                <span className={styles.notePromptBlank}>
+                  schreiben geht gerade nicht. wir wollen dich vorher ausdrücklich fragen, ob wir
+                  deinen text zeigen dürfen, und diese frage fehlt noch.
+                </span>
+              </div>
             ) : (
               // Genau ein freier Zettel, voll beschriftet: eine Einladung, kein Ladefehler.
               <a href="#beitritt" className={styles.notePrompt}>

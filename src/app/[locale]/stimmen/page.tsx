@@ -26,6 +26,7 @@ import { canEngage, engageAllowedAt, loadResonance } from '@/lib/members/resonan
 import type { StoryResonance as StoryResonanceData } from '@/lib/members/resonance-shared';
 import { StoryResonance } from './_components/StoryResonance';
 import type { StoryRow } from '@/lib/supabase/types';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import { PROMPT_LABEL, PROMPT_OPTIONS } from '../mit-glied/erfahrungen/neu/story-types';
 import { ReportForm } from './_components/ReportForm';
 import styles from './stimmen.module.css';
@@ -48,7 +49,8 @@ const DATE_LONG = new Intl.DateTimeFormat('de-DE', {
 
 /** Der Titel sagt, was wirklich da ist. */
 function kopfTitel(berichte: number) {
-  if (berichte === 0) return 'hier schreiben mit-glieder.';
+  if (berichte === 0)
+    return SCHREIBEN_OFFEN ? 'hier schreiben mit-glieder.' : 'hier ist noch platz.';
   if (berichte === 1) return 'jemand hat angefangen.';
   return 'mit-glieder erzählen.';
 }
@@ -98,15 +100,20 @@ export default async function StimmenPage() {
 
   const satzanfaenge = (
     <div className={styles.anfaenge}>
-      <p>fünf satzanfänge, du suchst dir einen aus:</p>
+      <p>
+        {SCHREIBEN_OFFEN
+          ? 'fünf satzanfänge, du suchst dir einen aus:'
+          : 'jeder bericht fängt mit einem von fünf sätzen an:'}
+      </p>
       <ul className={styles.prompts} role="list">
         {PROMPT_OPTIONS.map((p) => (
           <li key={p.key}>{p.label}</li>
         ))}
       </ul>
       <Note>
-        kein feed, kein ranking. mit-glieder können reagieren und kommentieren, kethe liest jeden
-        kommentar vorher.
+        {SCHREIBEN_OFFEN
+          ? 'kein feed, kein ranking. mit-glieder können reagieren und kommentieren, kethe liest jeden kommentar vorher.'
+          : 'kein feed, kein ranking. mit-glieder können reagieren. kommentieren geht gerade nicht.'}
       </Note>
     </div>
   );
@@ -177,7 +184,7 @@ export default async function StimmenPage() {
       {rows.length === 0 ? (
         <Chapter title="hier steht noch kein bericht." aside={satzanfaenge}>
           <p>der club ist jung, und hier erscheint nur, was jemand selbst aufgeschrieben hat.</p>
-          <p>die ersten texte schreibt kethe, unter eigenem clubnamen.</p>
+          {SCHREIBEN_OFFEN && <p>die ersten texte schreibt kethe, unter eigenem clubnamen.</p>}
         </Chapter>
       ) : rows.length < 3 ? (
         <Chapter
@@ -194,7 +201,11 @@ export default async function StimmenPage() {
       )}
 
       <EndLink
-        line="selbst was aufschreiben? das geht als mit-glied, ab dem zweiten tag. du brauchst nur eine mail."
+        line={
+          SCHREIBEN_OFFEN
+            ? 'selbst was aufschreiben? das geht als mit-glied, ab dem zweiten tag. du brauchst nur eine mail.'
+            : 'selbst was aufschreiben geht gerade nicht. dabei sein schon, du brauchst nur eine mail.'
+        }
         href="/mit-glied"
         label="mit-glied werden"
       />

@@ -12,16 +12,14 @@ export const metadata = pageMetadata({
 
 const KAPITEL = [
   { id: 'anbieter', label: 'diensteanbieter' },
-  { id: 'streitschlichtung', label: 'streitschlichtung' },
-  { id: 'inhalte', label: 'haftung für inhalte' },
-  { id: 'links', label: 'haftung für links' },
+  { id: 'inhalte', label: 'inhalte und links' },
   { id: 'urheberrecht', label: 'urheberrecht' },
 ];
 
 /**
  * /impressum (V2, Plakat-Sprache).
- * Rechtstext: Wortlaut unverändert, nur Layout und Reihenfolge sind neu:
- * Wer verantwortlich ist, steht zuerst.
+ * Wer verantwortlich ist, steht zuerst. Haftungsausschluss und Schlichtung fehlen mit
+ * Absicht: Beides gehört nicht hierher (Prüfung vom 25.12.2026).
  */
 export default function ImpressumPage() {
   return (
@@ -49,46 +47,19 @@ Deutschland`}
           <Note>stand: 25. dezember 2026</Note>
         </Chapter>
 
-        <Chapter id="streitschlichtung" title="streitschlichtung">
+        <Chapter id="inhalte" title="inhalte und links">
           <p>
-            Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
-            Verbraucherschlichtungsstelle teilzunehmen.
-          </p>
-        </Chapter>
-
-        <Chapter id="inhalte" title="haftung für inhalte">
-          <p>
-            Wir prüfen die Inhalte sorgfältig. Trotzdem können wir für Richtigkeit, Vollständigkeit
-            und Aktualität keine Gewähr übernehmen. Für eigene Inhalte sind wir nach den allgemeinen
-            Gesetzen verantwortlich. Nach Art. 8 DSA sind wir nicht allgemein verpflichtet, fremde
-            Informationen zu überwachen, die wir übermitteln oder speichern.
-          </p>
-          <p>
-            Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den
-            allgemeinen Gesetzen bleiben hiervon unberührt. Wenn dir etwas auffällt, schreib uns:
-            <Mail an="hello" />. Wir entfernen entsprechende Inhalte umgehend, wenn nötig.
-          </p>
-        </Chapter>
-
-        <Chapter id="links" title="haftung für links">
-          <p>
-            Unser Angebot enthält Links zu externen Websites Dritter. Auf deren Inhalte haben wir
-            keinen Einfluss. Wir prüfen verlinkte Seiten zum Zeitpunkt der Verlinkung auf mögliche
-            Rechtsverstöße. Eine permanente inhaltliche Kontrolle ist ohne konkrete Anhaltspunkte
-            nicht zumutbar. Bei Bekanntwerden von Rechtsverletzungen entfernen wir solche Links
-            umgehend.
+            Für unsere eigenen Texte sind wir verantwortlich. Berichte und Kommentare schreiben
+            Mit-glieder. Hältst du einen Text oder einen Link für rechtswidrig, schreib uns:{' '}
+            <Mail an="hello" />.
           </p>
         </Chapter>
 
         <Chapter id="urheberrecht" title="urheberrecht">
           <p>
-            Texte, Bilder, Code auf dieser Site stehen unter unserem Urheberrecht. Wenn du was
-            nutzen willst (Zitate, Verlinkungen, Verwendung), schreib uns kurz: <Mail an="hello" />.
-            Wir sind nicht streng, aber wir wollen wissen, wo unsere Inhalte landen.
-          </p>
-          <p>
-            Open-Source-Anteile des Codes (sofern später unter MIT veröffentlicht) sind davon
-            ausgenommen und dürfen gemäß ihrer jeweiligen Lizenz genutzt werden.
+            Unsere eigenen Texte, Bilder und der Code sind urheberrechtlich geschützt. Berichte und
+            Kommentare gehören denen, die sie geschrieben haben. Zitieren und verlinken darfst du im
+            Rahmen des Gesetzes, ohne zu fragen. Willst du mehr verwenden, schreib uns.
           </p>
         </Chapter>
       </Nachschlagen>

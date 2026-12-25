@@ -232,6 +232,10 @@ export function JoinInline({ turnstileSiteKey, tone = 'light', className }: Join
           <span>auch post von uns, wenn es etwas zu sagen gibt.</span>
         </label>
 
+        <p className={styles.hint}>
+          was mit deiner mail-adresse passiert, steht im <a href="/datenschutz">datenschutz</a>.
+        </p>
+
         <p className={styles.srOnly} role="status" aria-live="polite">
           {waiting ? 'die bot-prüfung läuft noch. danach geht der link von selbst raus.' : ''}
         </p>

@@ -13,6 +13,7 @@
 import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { getCurrentMember } from '@/lib/members/auth';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import { Chapter, Faq, Notice, Note, Page, Pair, Points } from '@/components/v2/Page';
 import { Beitritt } from '@/components/v2/Beitritt';
 import { KarteFilm } from '@/components/v2/Karte';
@@ -110,10 +111,15 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
               lead: 'einen clubnamen.',
               text: 'gewürfelt aus 230 wörtern für penis in 19 sprachen. du würfelst, bis einer passt, dann bleibt er.',
             },
-            {
-              lead: 'deine eigenen berichte.',
-              text: 'ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. kethe liest den text, bevor er unter stimmen erscheint, mit deinem clubnamen. nicht jeder erscheint. kennt ein anderes mit-glied, was du beschreibst, kann es einen zettel an deinen bericht kleben.',
-            },
+            SCHREIBEN_OFFEN
+              ? {
+                  lead: 'deine eigenen berichte.',
+                  text: 'ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. kethe liest den text, bevor er unter stimmen erscheint, mit deinem clubnamen. nicht jeder erscheint. kennt ein anderes mit-glied, was du beschreibst, kann es einen zettel an deinen bericht kleben.',
+                }
+              : {
+                  lead: 'die stimmen.',
+                  text: 'berichte von mit-gliedern. ab dem zweiten tag kannst du reagieren. schreiben und kommentieren geht gerade nicht: wir wollen dich vorher ausdrücklich fragen, ob wir deinen text zeigen dürfen, und diese frage fehlt noch.',
+                },
             {
               lead: 'die mit-glied-karte.',
               text: 'als bild und video für story und status, und in a6 zum ausdrucken. darauf dein clubname und der tag, an dem du dazugekommen bist.',
@@ -172,8 +178,10 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
               niemanden.
             </p>
             <p>
-              es gibt hier kein forum, keine profile und keine nachrichten zwischen mit-gliedern.
-              unter berichten kannst du reagieren und kommentieren, wenn du willst.
+              es gibt hier kein forum, keine profile und keine nachrichten zwischen mit-gliedern.{' '}
+              {SCHREIBEN_OFFEN
+                ? 'unter berichten kannst du reagieren und kommentieren, wenn du willst.'
+                : 'auf berichte kannst du reagieren, wenn du willst.'}
             </p>
           </Chapter>
           <Chapter title="vier fragen, kurz beantwortet.">
@@ -189,7 +197,9 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
                 },
                 {
                   q: 'muss ich etwas schreiben?',
-                  a: 'nein. lesen reicht. wer schreiben will, kann das ab dem zweiten tag, und wer es nie tut, ist genauso dabei.',
+                  a: SCHREIBEN_OFFEN
+                    ? 'nein. lesen reicht. wer schreiben will, kann das ab dem zweiten tag, und wer es nie tut, ist genauso dabei.'
+                    : 'nein. lesen reicht, und wer nie schreibt, ist genauso dabei. gerade geht schreiben sowieso nicht.',
                 },
                 {
                   q: 'was kostet das?',
