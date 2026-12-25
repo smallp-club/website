@@ -45,10 +45,10 @@ const ESSAYS = [
     title: 'die erste umkleide',
     teaser:
       'über den tag, an dem das vergleichen anfängt, und die jahre, in denen keiner darüber spricht.',
-    img: 'umkleide',
+    img: 'schwimmbad',
     tilt: -0.7,
     motif:
-      'eine leere umkleide im schwimmbad, nasse fliesen, auf der bank steht eine offene sporttasche.',
+      'eine helle umkleide im schwimmbad, gerade ist keiner da. an den haken hängen eine tasche, ein kapuzenpulli und ein türkises handtuch.',
     ratio: '3/2',
   },
 ] as const;
