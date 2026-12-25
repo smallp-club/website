@@ -5,6 +5,7 @@ import { JoinInline } from '../JoinInline';
 import { ClubnameProvider } from '../JoinInline/clubname';
 import { Titelwand } from './Titelwand';
 import styles from './Beitritt.module.css';
+import { Mail } from '@/components/v2/Mail';
 
 export interface BeitrittProps {
   /** Ein oder zwei Sätze, die zu der Seite passen, auf der man gerade ist. */
@@ -57,8 +58,8 @@ export function Beitritt({ lead, kopf = false, hinweis, drinnen = true }: Beitri
                 </p>
               )}
               <p>
-                der betreff der mail verrät nichts. absender ist mit-glied@smallp.club, falls jemand
-                mitliest. <Link href="/privacy/anonym-bleiben">so bleibst du anonym</Link>
+                der betreff der mail verrät nichts. absender ist <Mail an="mit-glied" />, falls
+                jemand mitliest. <Link href="/privacy/anonym-bleiben">so bleibst du anonym</Link>
               </p>
             </div>
           </div>

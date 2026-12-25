@@ -2,6 +2,7 @@ import { Chapter, Nachschlagen, Note, Page, PageHead } from '@/components/v2/Pag
 
 import styles from './page.module.css';
 import { pageMetadata } from '@/lib/seo';
+import { Mail } from '@/components/v2/Mail';
 
 export const metadata = pageMetadata({
   path: '/impressum',
@@ -38,7 +39,7 @@ Deutschland`}
           <p>
             <strong>Kontakt</strong>
             <br />
-            hello@smallp.club
+            <Mail an="hello" />
           </p>
           <p>
             <strong>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</strong>
@@ -65,7 +66,7 @@ Deutschland`}
           <p>
             Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den
             allgemeinen Gesetzen bleiben hiervon unberührt. Wenn dir etwas auffällt, schreib uns:
-            hello@smallp.club. Wir entfernen entsprechende Inhalte umgehend, wenn nötig.
+            <Mail an="hello" />. Wir entfernen entsprechende Inhalte umgehend, wenn nötig.
           </p>
         </Chapter>
 
@@ -82,7 +83,7 @@ Deutschland`}
         <Chapter id="urheberrecht" title="urheberrecht">
           <p>
             Texte, Bilder, Code auf dieser Site stehen unter unserem Urheberrecht. Wenn du was
-            nutzen willst (Zitate, Verlinkungen, Verwendung), schreib uns kurz: hello@smallp.club.
+            nutzen willst (Zitate, Verlinkungen, Verwendung), schreib uns kurz: <Mail an="hello" />.
             Wir sind nicht streng, aber wir wollen wissen, wo unsere Inhalte landen.
           </p>
           <p>

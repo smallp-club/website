@@ -4,6 +4,7 @@ import { Notice, Page, PageHead, pageStyles } from '@/components/v2/Page';
 import { SubmitButton } from '@/components/primitives/SubmitButton';
 import { LinkButton } from '@/components/primitives/LinkButton';
 import styles from './loeschen.module.css';
+import { Mail } from '@/components/v2/Mail';
 
 interface LoeschenContentProps {
   pseudonym: string;
@@ -23,19 +24,19 @@ export function LoeschenContent({ pseudonym, exPseudonym, error, action }: Loesc
         lead="ein klick, dann bist du weg. wir fragen nicht warum, machen keine umfrage, kein „bist du dir sicher“."
       >
         <p>
-          dein konto, dein name <strong>{pseudonym}</strong>, deine mail, deine kommentare
-          und reaktionen und alle berichte, die nicht erschienen sind: weg.
+          dein konto, dein name <strong>{pseudonym}</strong>, deine mail, deine kommentare und
+          reaktionen und alle berichte, die nicht erschienen sind: weg.
         </p>
         <p>
           was bleibt: deine veröffentlichten berichte. dein name darunter wird zu{' '}
-          <strong>{exPseudonym}</strong>, der text bleibt, wie er ist. auch deine altersgruppe bleibt
-          dazu gespeichert, falls du sie angegeben hast.
+          <strong>{exPseudonym}</strong>, der text bleibt, wie er ist. auch deine altersgruppe
+          bleibt dazu gespeichert, falls du sie angegeben hast.
         </p>
         <p>
           soll ein bericht auch weg? dann schreib uns, bevor du dein konto löschst, von der
           mail-adresse, mit der du dich anmeldest:{' '}
           <a href="mailto:hello@smallp.club" className={pageStyles.link}>
-            hello@smallp.club
+            <Mail an="hello" />
           </a>
           . danach wissen wir nicht mehr, welcher von dir ist.
         </p>
@@ -44,7 +45,7 @@ export function LoeschenContent({ pseudonym, exPseudonym, error, action }: Loesc
           <Notice eyebrow="hinweis" title="das hat gerade nicht geklappt.">
             probier es noch einmal, oder schreib uns an{' '}
             <a href="mailto:hello@smallp.club" className={pageStyles.link}>
-              hello@smallp.club
+              <Mail an="hello" />
             </a>
             .
           </Notice>

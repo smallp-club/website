@@ -2,6 +2,7 @@ import { Chapter, Nachschlagen, Page, PageHead, SubHead, pageStyles } from '@/co
 
 import styles from './page.module.css';
 import { pageMetadata } from '@/lib/seo';
+import { Mail } from '@/components/v2/Mail';
 
 export const metadata = pageMetadata({
   path: '/datenschutz',
@@ -51,7 +52,7 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               impressum
             </a>
             <br />
-            hello@smallp.club
+            <Mail an="hello" />
           </p>
           <p>einen datenschutzbeauftragten haben wir nicht.</p>
         </Chapter>
@@ -187,7 +188,7 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
             </p>
             <p className={styles.providerDetail}>
               Was: betreibt unseren Mail-Server. Verschickt Login-Magic-Links über
-              mit-glied@smallp.club und nimmt Antworten an hello@ entgegen.
+              <Mail an="mit-glied" /> und nimmt Antworten an hello@ entgegen.
             </p>
             <p className={styles.providerDetail}>
               Wie lange: Mails, die du uns schreibst, löschen wir spätestens nach zwölf Monaten.
@@ -298,7 +299,7 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
 
           <SubHead>auskunft (Art. 15)</SubHead>
           <p>
-            du willst wissen, was wir über dich gespeichert haben? schreib uns: hello@smallp.club.
+            du willst wissen, was wir über dich gespeichert haben? schreib uns: <Mail an="hello" />.
             wir antworten innerhalb eines monats, so will es das gesetz.
           </p>
 
@@ -309,7 +310,7 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               mit-glied: anmelden, dann im mit-glied-bereich auf „konto löschen“. das gilt sofort.
             </li>
             <li>
-              newsletter: im mit-glied-bereich abbestellen oder schreib uns, hello@smallp.club.
+              newsletter: im mit-glied-bereich abbestellen oder schreib uns, <Mail an="hello" />.
             </li>
           </ul>
           <p>
@@ -423,7 +424,7 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
             <br />
             Tel. 0211 / 38424-0
             <br />
-            poststelle@ldi.nrw.de
+            <Mail an="poststelle" bei="ldi.nrw.de" />
             <br />
             <a href="https://ldi.nrw.de" className={pageStyles.link}>
               ldi.nrw.de

@@ -2,6 +2,7 @@ import { Chapter, Page, PageHead, Pair, Points, pageStyles } from '@/components/
 
 import styles from './page.module.css';
 import { ORG_ID, jsonLd, webPageNode, pageMetadata } from '@/lib/seo';
+import { Mail } from '@/components/v2/Mail';
 
 export const metadata = pageMetadata({
   path: '/kontakt',
@@ -34,7 +35,7 @@ export default function KontaktPage() {
         place="briefkasten"
       >
         <a href="mailto:hello@smallp.club" className={styles.mailto}>
-          hello@smallp.club
+          <Mail an="hello" />
         </a>
         <p className={styles.sheetNote}>
           für alles: einen mythos vorschlagen, als organisation mitmachen, daten löschen lassen,
@@ -74,7 +75,7 @@ export default function KontaktPage() {
               <a href="/.well-known/security.txt" className={pageStyles.link}>
                 security.txt
               </a>{' '}
-              oder direkt an secure@smallp.club. das landet im selben postfach.
+              oder direkt an <Mail an="secure" />. das landet im selben postfach.
             </p>
           </Chapter>
         </div>

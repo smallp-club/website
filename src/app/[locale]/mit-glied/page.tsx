@@ -10,11 +10,13 @@
  * Eingeloggte Member werden wie bisher weitergeleitet.
  */
 
+import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { getCurrentMember } from '@/lib/members/auth';
 import { Chapter, Faq, Notice, Note, Page, Pair, Points } from '@/components/v2/Page';
 import { Beitritt } from '@/components/v2/Beitritt';
 import { KarteFilm } from '@/components/v2/Karte';
+import { Mail } from '@/components/v2/Mail';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -28,7 +30,7 @@ interface MitGliedPageProps {
   searchParams: Promise<{ deleted?: string; error?: string }>;
 }
 
-const ERROR_VOICE: Record<string, { heading: string; body: string }> = {
+const ERROR_VOICE: Record<string, { heading: string; body: ReactNode }> = {
   invalid_link: {
     heading: 'dieser link geht nicht.',
     body: 'fordere unten einen neuen an. der frische funktioniert.',
@@ -39,7 +41,11 @@ const ERROR_VOICE: Record<string, { heading: string; body: string }> = {
   },
   profile_create: {
     heading: 'beim einrichten hat es gehakt.',
-    body: 'probier es nochmal. wenn es wieder nicht klappt, schreib an hello@smallp.club.',
+    body: (
+      <>
+        probier es nochmal. wenn es wieder nicht klappt, schreib an <Mail an="hello" />.
+      </>
+    ),
   },
   not_signed_in: {
     heading: 'du bist gerade nicht drin.',
@@ -145,7 +151,13 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
               },
               {
                 lead: 'was bleibt:',
-                text: 'berichte, die schon erschienen sind, bleiben stehen. vor deinem namen steht dann „alter-“, „alte-“ oder „altes-“. sollen sie auch weg, schreib uns, bevor du dein konto löschst: hello@smallp.club.',
+                text: (
+                  <>
+                    berichte, die schon erschienen sind, bleiben stehen. vor deinem namen steht dann
+                    „alter-“, „alte-“ oder „altes-“. sollen sie auch weg, schreib uns, bevor du dein
+                    konto löschst: <Mail an="hello" />.
+                  </>
+                ),
               },
             ]}
           />

@@ -6,6 +6,7 @@ import { LinkButton } from '@/components/primitives/LinkButton';
 import { Chapter, Page, PageHead, Pair } from '@/components/v2/Page';
 import { Snapshot } from '@/components/v2/Snapshot';
 import { pageMetadata } from '@/lib/seo';
+import { Mail } from '@/components/v2/Mail';
 
 export const metadata = pageMetadata({
   path: '/partner',
@@ -50,7 +51,7 @@ export default function PartnerPage() {
         <Chapter title="zwei sätze per mail reichen.">
           <p>
             schreib uns, wer ihr seid und woran ihr arbeitet. die mail landet direkt bei kethe, ein
-            formular gibt es dafür nicht. hello@smallp.club
+            formular gibt es dafür nicht. <Mail an="hello" />
           </p>
         </Chapter>
         <Chapter title="kein sponsoring, kein co-branding.">
