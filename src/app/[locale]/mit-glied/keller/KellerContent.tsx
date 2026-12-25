@@ -1,4 +1,4 @@
-import { PageHead } from '@/components/v2/Page';
+import { Note, PageHead } from '@/components/v2/Page';
 import { Snapshot } from '@/components/v2/Snapshot';
 import { anton } from '@/components/v2/Plakat/fonts';
 import { KELLER_GROUPS, KELLER_COUNT, type KellerSource } from '@/content/data/sources';
@@ -14,8 +14,8 @@ const SHELF_LOOK: Record<
   { src: string; alt: string; ratio: '3/2' | '4/5'; tilt: number; line: string }
 > = {
   anatomie: {
-    src: '/imagery/plakat/umkleide.webp',
-    alt: 'eine leere umkleide mit spinden, einer holzbank und einem handtuch am haken.',
+    src: '/imagery/plakat/schwimmbad.webp',
+    alt: 'eine helle umkleide im schwimmbad, gerade ist keiner da. an den haken hängen eine tasche, ein kapuzenpulli und ein türkises handtuch, auf der bank steht ein rucksack.',
     ratio: '3/2',
     tilt: -1.4,
     line: 'was gemessen wurde. mit lineal, nicht mit gefühl.',
@@ -143,6 +143,7 @@ export function KellerContent() {
                     <p className={styles.shelfCount}>
                       {group.sources.length} {group.sources.length === 1 ? 'studie' : 'studien'}
                     </p>
+                    {gi === 0 && <Note>die fotos hier im keller hat eine ki gemacht.</Note>}
                   </div>
                 </header>
 

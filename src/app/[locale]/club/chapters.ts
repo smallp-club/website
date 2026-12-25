@@ -12,8 +12,8 @@ export const CHAPTERS: FourPosters = [
     ],
     tone: 'paper',
     img: {
-      src: '/imagery/plakat/club-tisch.webp',
-      alt: 'drei männer am küchentisch, einer schenkt kaffee nach, zwischen den tassen liegt ein bogen sticker.',
+      src: '/imagery/plakat/kuechentisch.webp',
+      alt: 'drei männer nach dem essen am küchentisch, einer erzählt, einer schenkt wasser nach. neben der pizza liegt eine türkise serviette.',
     },
   },
   {
@@ -46,8 +46,8 @@ export const CHAPTERS: FourPosters = [
     ],
     tone: 'paper',
     img: {
-      src: '/imagery/plakat/club-schreibtisch.webp',
-      alt: 'ein mann am schreibtisch, von hinten über die schulter, er streicht in einem ausgedruckten text einen satz durch.',
+      src: '/imagery/plakat/schreibtisch.webp',
+      alt: 'ein mann am hellen schreibtisch, zu sehen sind nur seine arme. er streicht in einem ausgedruckten text einen satz durch.',
     },
   },
 ];

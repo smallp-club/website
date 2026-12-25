@@ -1,0 +1,40 @@
+/* Haus: geht oben und unten in die Nacht der Seite über, links und rechts über den Rand hinaus. */
+
+.figur {
+  margin: var(--v2-raum-2) 0 0;
+}
+
+.haus {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 13%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 13%, #000 84%, transparent);
+}
+
+.bild {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dunkel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dunkel[hidden] {
+  display: none;
+}
+
+.legende {
+  max-width: var(--v2-max);
+  margin: var(--v2-raum-1) auto 0;
+  padding-inline: var(--v2-rand);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--v2-body);
+  color: var(--v2-on-dark);
+  text-wrap: balance;
+}

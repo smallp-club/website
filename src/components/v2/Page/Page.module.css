@@ -261,6 +261,24 @@
   text-wrap: pretty;
 }
 
+/* Sprung zu einer Stelle weiter unten: gleiche Schrift, nur unterstrichen. */
+.lead a {
+  padding-block: 0.3rem;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.lead a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.lead a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 .headAction {
   margin-top: var(--v2-raum-1);
 }
@@ -491,6 +509,7 @@
 /* Im Paar tragen die Kapitel weder eigenen Rand noch eigenen Abstand. */
 .pair > .chapter {
   padding: 0;
+  scroll-margin-top: 6rem;
 }
 
 .pair .chapterGrid {
@@ -507,6 +526,7 @@
 
 .pair > div > .chapter {
   padding: 0;
+  scroll-margin-top: 6rem;
 }
 
 /* In der schmalen rechten Spalte passt der große Titel nicht. */

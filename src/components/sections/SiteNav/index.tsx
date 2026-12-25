@@ -22,8 +22,11 @@
  *
  * Mobile (≤768 px):
  * - Bar + Member-Pille wandern als schwebende Leiste an den unteren Rand
- *   (Daumenreichweite, App-Gefühl). Alle vier Räume bleiben sichtbar.
- * - Startseite über einen runden Glas-Knopf oben links, der mitscrollt.
+ *   (Daumenreichweite). In der Bar stehen Bildmarke und „menü“.
+ * - Tippen lässt die Bar nach oben zum Blatt wachsen, mit allen Räumen.
+ *   Ein natives <dialog>: Fokusfalle, Escape und die Zurück-Geste bringt es mit.
+ * - Bar und Pille liegen im Blatt noch einmal an derselben Stelle, deshalb
+ *   dieselben Elemente (`logo`, `pille`) statt einer zweiten Fassung.
  *
  * Polish:
  * - Glas-Refraction: radial-Highlight folgt dem Cursor über der Bar
@@ -39,8 +42,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Link, usePathname } from '@/i18n/navigation';
 import { breite } from '@/components/v2/Clubname';
+import { MenueZeichen } from '@/components/v2/MenueZeichen';
 import { setUnderlineOrigin } from '@/lib/hover';
 import styles from './SiteNav.module.css';
+import menue from './Menue.module.css';
 
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
@@ -48,7 +53,18 @@ const useIsomorphicLayoutEffect =
 const NAV_ITEMS = [
   { href: '/club', label: 'club' },
   { href: '/mythen', label: 'mythen' },
+  { href: '/normal', label: 'bin ich normal?' },
   { href: '/stimmen', label: 'stimmen' },
+] as const satisfies ReadonlyArray<{ href: string; label: string }>;
+
+/**
+ * Steht im Menü am Handy klein darunter. Unterstützen bleibt im Fuß
+ * (FUNDING_CONCEPT §4), das Magazin auch, bis der erste Text fertig ist.
+ */
+const NEBENAN = [
+  { href: '/partner', label: 'für organisationen' },
+  { href: '/shop', label: 'shop' },
+  { href: '/kontakt', label: 'kontakt' },
 ] as const satisfies ReadonlyArray<{ href: string; label: string }>;
 
 const MEMBER_GUEST = { href: '/mit-glied', label: 'mit-glied' } as const;
@@ -69,6 +85,21 @@ export interface SiteNavProps {
   memberPseudonym?: string;
 }
 
+function MenueKnopf({
+  offen = false,
+  ...rest
+}: { offen?: boolean } & React.ComponentProps<'button'>) {
+  return (
+    <button type="button" className={menue.knopf} data-offen={offen || undefined} {...rest}>
+      <span className={menue.wort}>
+        <span aria-hidden={offen}>menü</span>
+        <span aria-hidden={!offen}>schließen</span>
+      </span>
+      <MenueZeichen offen={offen} />
+    </button>
+  );
+}
+
 export function SiteNav({ heroMode = false, memberPseudonym }: SiteNavProps = {}) {
   const memberItem = memberPseudonym
     ? { href: MEMBER_LOGGED_IN_HREF, label: memberPseudonym }
@@ -77,6 +108,9 @@ export function SiteNav({ heroMode = false, memberPseudonym }: SiteNavProps = {}
   const [pinned, setPinned] = useState(!heroMode);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
+  const [offen, setOffen] = useState(false);
+  const blattRef = useRef<HTMLDialogElement | null>(null);
+  const wisch = useRef(0);
 
   /** FOUC-Fix: synchron echten Scroll-Stand auslesen vor erstem Paint. */
   useIsomorphicLayoutEffect(() => {
@@ -116,11 +150,98 @@ export function SiteNav({ heroMode = false, memberPseudonym }: SiteNavProps = {}
     target.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
   };
 
+  const oeffne = () => {
+    const blatt = blattRef.current;
+    const nav = navRef.current;
+    if (!blatt || !nav) return;
+    if (!blatt.open) {
+      const rechts = nav.parentElement!.getBoundingClientRect().right;
+      blatt.style.setProperty('--rechts', `${rechts - nav.getBoundingClientRect().right}px`);
+      blatt.showModal();
+      blatt.querySelector('button')?.focus();
+      blatt.getBoundingClientRect(); // Startbild festhalten, sonst springt es auf
+    }
+    setOffen(true);
+  };
+
+  /** Erst zurück in die Leiste schrumpfen, dann schließen. Wer unterwegs wieder
+      auf „menü“ tippt, dreht die Bewegung um. */
+  useEffect(() => {
+    const blatt = blattRef.current;
+    if (!blatt?.open) return;
+    if (offen) {
+      const breit = window.matchMedia('(min-width: 769px)');
+      const zu = () => blatt.close();
+      breit.addEventListener('change', zu);
+      return () => breit.removeEventListener('change', zu);
+    }
+    let gilt = true;
+    const laufend = blatt.getAnimations({ subtree: true }).map((a) => a.finished);
+    Promise.allSettled(laufend).then(() => gilt && blatt.close());
+    return () => {
+      gilt = false;
+    };
+  }, [offen]);
+
+  /** Neue Seite: ohne Bewegung weg, die Seite wird schon darüber gekleistert. */
+  useIsomorphicLayoutEffect(() => {
+    blattRef.current?.close();
+  }, [pathname]);
+
   // next-intl usePathname liefert den Pfad bereits ohne Locale-Prefix.
   const isCurrent = (href: string): boolean => {
     if (!pathname) return false;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
+
+  const logo = (
+    <Link className={styles.lockup} href="/" aria-label="small p club Startseite">
+      <span className={styles.logoStack} data-member={memberPseudonym ? 'true' : undefined}>
+        {/* eslint-disable-next-line @next/next/no-img-element --
+            SVG: next/image würde Optimizer-Routes triggern, was für
+            SVG keinen Benefit hat. SiteFooter-Pattern. */}
+        <img
+          src="/brand/smallpclub-wordmark-deep.svg"
+          alt="small p club"
+          width={148}
+          height={28}
+          className={`${styles.logoLayer} ${styles.layerWordmark}`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/brand/smallpclub-mark-deep.svg"
+          alt=""
+          aria-hidden="true"
+          width={28}
+          height={28}
+          className={`${styles.logoLayer} ${styles.layerMark}`}
+        />
+        {/* Bildmarken-Ring: subtiler Member-Indikator. Nur sichtbar
+            wenn der User eingeloggt ist UND die Bildmarke gezeigt
+            wird (pinned-state oder non-hero-mode). */}
+        {memberPseudonym && (
+          <span className={styles.memberRing} aria-hidden="true" />
+        )}
+      </span>
+    </Link>
+  );
+
+  const pille = (
+    <Link
+      href={memberItem.href}
+      className={styles.memberPill}
+      data-name={memberPseudonym ? '' : undefined}
+      style={
+        memberPseudonym
+          ? ({ '--breite': breite(memberPseudonym) } as React.CSSProperties)
+          : undefined
+      }
+      title={memberPseudonym}
+      aria-current={isCurrent(memberItem.href) ? 'page' : undefined}
+    >
+      {memberItem.label}
+    </Link>
+  );
 
   return (
     <>
@@ -128,13 +249,6 @@ export function SiteNav({ heroMode = false, memberPseudonym }: SiteNavProps = {}
       {heroMode && (
         <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
       )}
-
-      {/* Mobil: Startseiten-Knopf oben links, scrollt mit weg. Die Leiste
-          selbst sitzt unten in Daumenreichweite. */}
-      <Link className={styles.mobileHome} href="/" aria-label="small p club Startseite">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/smallpclub-mark-deep.svg" alt="" width={28} height={28} />
-      </Link>
 
       <div
         className={styles.navShell}
@@ -149,35 +263,7 @@ export function SiteNav({ heroMode = false, memberPseudonym }: SiteNavProps = {}
           onPointerMove={handlePointerMove}
         >
           <div className={styles.navInner}>
-            <Link className={styles.lockup} href="/" aria-label="small p club Startseite">
-              <span className={styles.logoStack} data-member={memberPseudonym ? 'true' : undefined}>
-                {/* eslint-disable-next-line @next/next/no-img-element --
-                    SVG: next/image würde Optimizer-Routes triggern, was für
-                    SVG keinen Benefit hat. SiteFooter-Pattern. */}
-                <img
-                  src="/brand/smallpclub-wordmark-deep.svg"
-                  alt="small p club"
-                  width={148}
-                  height={28}
-                  className={`${styles.logoLayer} ${styles.layerWordmark}`}
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/brand/smallpclub-mark-deep.svg"
-                  alt=""
-                  aria-hidden="true"
-                  width={28}
-                  height={28}
-                  className={`${styles.logoLayer} ${styles.layerMark}`}
-                />
-                {/* Bildmarken-Ring: subtiler Member-Indikator. Nur sichtbar
-                    wenn der User eingeloggt ist UND die Bildmarke gezeigt
-                    wird (pinned-state oder non-hero-mode). */}
-                {memberPseudonym && (
-                  <span className={styles.memberRing} aria-hidden="true" />
-                )}
-              </span>
-            </Link>
+            {logo}
 
             <ul className={styles.items} role="list">
               {NAV_ITEMS.map((item) => (
@@ -195,25 +281,75 @@ export function SiteNav({ heroMode = false, memberPseudonym }: SiteNavProps = {}
               ))}
             </ul>
 
+            <MenueKnopf aria-haspopup="dialog" onClick={oeffne} />
           </div>
         </nav>
 
-        <Link
-          href={memberItem.href}
-          className={styles.memberPill}
-          data-name={memberPseudonym ? '' : undefined}
-          style={
-            memberPseudonym
-              ? ({ '--breite': breite(memberPseudonym) } as React.CSSProperties)
-              : undefined
-          }
-          title={memberPseudonym}
-          aria-current={isCurrent(memberItem.href) ? 'page' : undefined}
-        >
-          {memberItem.label}
-        </Link>
+        {pille}
       </div>
 
+      <dialog
+        ref={blattRef}
+        className={menue.dialog}
+        data-offen={offen || undefined}
+        aria-label="menü"
+        onCancel={(e) => {
+          e.preventDefault();
+          setOffen(false);
+        }}
+        onClose={() => setOffen(false)}
+        onClick={(e) => {
+          const link = (e.target as Element).closest('a');
+          const hier = link?.pathname === window.location.pathname;
+          if (hier || e.target === e.currentTarget) setOffen(false);
+        }}
+        onTouchStart={(e) => {
+          wisch.current = e.touches[0]?.clientY ?? 0;
+        }}
+        onTouchEnd={(e) => {
+          const y = e.changedTouches[0]?.clientY ?? 0;
+          if (y - wisch.current > 56) setOffen(false);
+        }}
+      >
+        <div className={menue.huelle}>
+          <div className={menue.blatt} />
+          <div className={menue.leiste}>
+            <div className={menue.bar}>
+              {logo}
+              <MenueKnopf offen={offen} onClick={offen ? () => setOffen(false) : oeffne} />
+            </div>
+            {pille}
+          </div>
+          <div className={menue.inhalt}>
+            <ul className={menue.raeume} role="list">
+              {NAV_ITEMS.map((item, i) => (
+                <li key={item.href} style={{ '--i': NAV_ITEMS.length - i } as React.CSSProperties}>
+                  <Link
+                    href={item.href}
+                    className={menue.raum}
+                    aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  >
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul className={menue.nebenan} role="list">
+              {NEBENAN.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={menue.neben}
+                    aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }

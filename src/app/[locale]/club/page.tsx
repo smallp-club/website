@@ -9,7 +9,16 @@
 
 import { Beitritt } from '@/components/v2/Beitritt';
 import { Hilfe } from '@/components/v2/Hilfe';
-import { Chapter, Margin, Page, PageHead, Pair, Wide, pageStyles } from '@/components/v2/Page';
+import {
+  Chapter,
+  Margin,
+  Note,
+  Page,
+  PageHead,
+  Pair,
+  Wide,
+  pageStyles,
+} from '@/components/v2/Page';
 import { Tunnel } from '@/components/v2/Wall3d';
 import { CHAPTERS } from './chapters';
 import { ORG_ID, jsonLd, webPageNode, pageMetadata } from '@/lib/seo';
@@ -70,6 +79,9 @@ export default async function ClubPage() {
             nach dem abend gab es sticker, ein kleines p zum aufkleben. aus dem zeichen wurde eine
             haltung, aus der haltung dieser club.
           </p>
+          <Note>
+            die beiden fotos auf den plakaten hat eine ki gemacht. den abend gab es wirklich.
+          </Note>
         </Chapter>
         <Chapter title="auch auf instagram.">
           <p>

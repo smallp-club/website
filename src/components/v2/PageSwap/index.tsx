@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
 /**
@@ -64,6 +64,18 @@ export function PageSwap() {
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
   }, [router]);
+
+  // Einen Sprung auf derselben Seite (#unter-18) macht der Browser allein, der
+  // Router weiß davon nichts. Geht es später dorthin zurück, wechselt nur die
+  // Adresse und die alte Seite bleibt stehen. Dann den Router nachziehen.
+  useEffect(() => {
+    function onPopState(event: PopStateEvent) {
+      const { pathname: ziel, search, hash } = window.location;
+      if (!event.state && ziel !== pathname) router.replace(ziel + search + hash);
+    }
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [pathname, router]);
 
   return null;
 }

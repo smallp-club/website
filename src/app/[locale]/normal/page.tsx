@@ -13,8 +13,20 @@
 
 import { Source } from '@/components/primitives/Source';
 import { Feierabend } from '@/components/v2/Feierabend';
+import { Haus } from '@/components/v2/Haus';
 import { Hilfe } from '@/components/v2/Hilfe';
-import { Chapter, Faq, Margin, Nacht, Page, PageHead, Pair, Wide } from '@/components/v2/Page';
+import {
+  Chapter,
+  Faq,
+  Margin,
+  Nacht,
+  Note,
+  Page,
+  PageHead,
+  Pair,
+  Wide,
+} from '@/components/v2/Page';
+import { Snapshot } from '@/components/v2/Snapshot';
 import { Link } from '@/i18n/navigation';
 import { jsonLd, pageMetadata, webPageNode } from '@/lib/seo';
 
@@ -87,10 +99,38 @@ export default function NormalPage() {
         eyebrow="bin ich normal?"
         title="fast immer ja."
         place="nachtlicht"
-        lead="159 männer gingen zum arzt, weil sie sich für zu klein hielten. gemessen galt in den studien keiner als zu klein. die größen liegen weit auseinander, und das ist normal. bist du unter 18 oder wurdest du operiert, gilt das nicht ohne weiteres. für dich steht weiter unten mehr."
+        lead={
+          <>
+            159 männer gingen zum arzt, weil sie sich für zu klein hielten. gemessen galt in den
+            studien keiner als zu klein. die größen liegen weit auseinander, und das ist normal.
+            bist du <a href="#unter-18">unter 18</a> oder wurdest du{' '}
+            <a href="#nach-op">an penis oder prostata operiert</a>, gilt das nicht ohne weiteres.
+            für dich steht weiter unten mehr.
+          </>
+        }
       />
       <Nacht>
-        <Chapter title="leg das lineal weg.">
+        <Chapter
+          title="leg das lineal weg."
+          aside={
+            <div>
+              <Snapshot
+                src="/imagery/normal/tassen.webp"
+                alt="zwei weiße regalbretter voller tassen in vielen größen und formen. eine ist türkis."
+                ratio="4/5"
+                tilt={1.4}
+                sizes="(max-width: 960px) 92vw, 28rem"
+              />
+              <Note>
+                <strong>keine wie die andere. kaffee schmeckt aus jeder.</strong>
+              </Note>
+              <Note>
+                die fotos auf dieser seite hat eine ki gemacht. das haus weiter unten haben wir am
+                rechner gebaut.
+              </Note>
+            </div>
+          }
+        >
           <p>
             bei erwachsenen männern sind es steif im schnitt rund 13 bis 14 zentimeter. das ist die
             mitte und kein mindestmaß, ungefähr die hälfte liegt darunter. rechnerisch liegen
@@ -140,8 +180,10 @@ export default function NormalPage() {
                     </p>{' '}
                     <p>
                       {' '}
-                      weiter unten geht es um eine umfrage mit 55 und 85 prozent. sie lief online,
-                      unter heterosexuellen männern und frauen. repräsentativ war sie nicht.
+                      das haus mit den fenstern weiter unten zeigt eine umfrage von 2006. 55 prozent
+                      der männer waren zufrieden mit ihrer penisgröße, 85 prozent der frauen mit der
+                      ihres partners. die umfrage lief online, unter heterosexuellen männern und
+                      frauen. repräsentativ war sie nicht.
                     </p>
                     {QUELLEN.map((q) => (
                       <Source key={q.doi} {...q} />
@@ -168,7 +210,7 @@ export default function NormalPage() {
               bis heute keiner sicher. paare mit gutem sex reden auch mehr drüber.
             </p>
           </Chapter>
-          <Chapter title="und wenn er mal länger war?">
+          <Chapter id="nach-op" title="und wenn er mal länger war?">
             <p>
               nach manchen krankheiten und operationen kann ein penis kürzer werden, zum beispiel
               wenn die prostata entfernt wurde. manchmal wird das mit den jahren wieder besser. die
@@ -178,51 +220,70 @@ export default function NormalPage() {
           </Chapter>
         </Pair>
         <Pair>
-          <Chapter title="und wenn ich noch keine 18 bin?">
-            <p>
-              dann gelten die zahlen nicht für dich. die spanne kommt von männern ab 18, und du
-              wächst vielleicht noch. am stärksten wächst der penis ungefähr zwischen 12 und 16, bei
-              jedem in seinem tempo. auch danach kann noch was kommen.
-            </p>
-            <p>
-              du vergleichst dich{' '}
-              <Link href="/mythen/der-blick-in-der-umkleide">in der umkleide</Link>? schlaff verrät
-              ein penis nur grob, wie lang er steif wird.
-            </p>
-            <p>
-              machst du dir sorgen, ist eine urologische praxis auch für jugendliche da. bist du
-              jünger als 13, geh am besten zuerst in die kinderarztpraxis.
-            </p>
-          </Chapter>
-          <Chapter title="und was passiert beim arzt?">
-            <p>
-              du brauchst keine schmerzen, um hinzugehen. dieser satz reicht: „ich mache mir sorgen
-              um meine penisgröße.“ dann wirst du gefragt, untersucht und oft auch gemessen.
-            </p>
-            <p>
-              denkst du ständig daran oder gehst du deshalb leuten aus dem weg, kann auch eine
-              psychotherapeutische praxis helfen.
-            </p>
-          </Chapter>
+          <div>
+            <Chapter id="unter-18" title="und wenn ich noch keine 18 bin?">
+              <p>
+                dann gelten die zahlen nicht für dich. die spanne kommt von männern ab 18, und du
+                wächst vielleicht noch. am stärksten wächst der penis ungefähr zwischen 12 und 16,
+                bei jedem in seinem tempo. auch danach kann noch was kommen.
+              </p>
+              <p>
+                du vergleichst dich{' '}
+                <Link href="/mythen/der-blick-in-der-umkleide">in der umkleide</Link>? schlaff
+                verrät ein penis nur grob, wie lang er steif wird.
+              </p>
+              <p>
+                machst du dir sorgen, ist eine urologische praxis auch für jugendliche da. bist du
+                jünger als 13, geh am besten zuerst in die kinderarztpraxis.
+              </p>
+            </Chapter>
+            <Chapter title="und was passiert beim arzt?">
+              <p>
+                du brauchst keine schmerzen, um hinzugehen. dieser satz reicht: „ich mache mir
+                sorgen um meine penisgröße.“ dann wirst du gefragt, untersucht und oft auch
+                gemessen.
+              </p>
+              <p>
+                denkst du ständig daran oder gehst du deshalb leuten aus dem weg, kann auch eine
+                psychotherapeutische praxis helfen.
+              </p>
+            </Chapter>
+          </div>
+          <Snapshot
+            src="/imagery/normal/wartezimmer.webp"
+            alt="ein helles wartezimmer: jacken, ein kapuzenpulli und ein fahrradhelm hängen an runden haken, ein haken ist noch frei. auf der bank liegt ein türkises kissen."
+            ratio="4/5"
+            tilt={-1.2}
+            sizes="(max-width: 960px) 92vw, 28rem"
+          />
         </Pair>
         <Chapter
           title="du bist nicht allein damit."
           aside={
-            <Margin label="hier steht die frage im titel">
-              „Am I normal?“, Veale et al., BJU International, 2015
+            <Margin label="daher kommen die 45 und die 85">
+              „Does Size Matter?“, Lever, Frederick & Peplau, Psychology of Men & Masculinity, 2006
             </Margin>
           }
         >
           <p>
-            bei einer online-umfrage mit über 52.000 leuten waren nur 55 prozent der männer mit
-            ihrer penisgröße zufrieden. von den frauen waren 85 prozent mit der ihres partners
-            zufrieden.
+            unten siehst du 100 fenster, hinter jedem ein mann. wo licht brennt, ist er nicht
+            zufrieden mit seiner penisgröße. in einer online-umfrage ging das 45 von 100 männern so.
+            nicht zufrieden heißt noch lange nicht zu klein. eins der hellen fenster ist vielleicht
+            deins.
+          </p>
+          <p>
+            in derselben umfrage waren 85 von 100 frauen zufrieden mit der penisgröße ihres
+            partners. mitgemacht haben über 52.000 heterosexuelle männer und frauen.
           </p>
           <p>
             und die studie, aus der die spanne stammt, heißt „am i normal?“. auf deutsch: bin ich
             normal?
           </p>
         </Chapter>
+        <Haus
+          alt="ein wohnhaus bei nacht mit 100 fenstern. in 45 brennt licht, in einem sitzt eine katze."
+          legende="licht an heißt: nicht zufrieden mit der größe. 45&nbsp;von&nbsp;100&nbsp;männern."
+        />
         <Wide>
           <Hilfe anlass="wenn du mit jemandem reden willst, egal wie alt du bist" jung />
         </Wide>

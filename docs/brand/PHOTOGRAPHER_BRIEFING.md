@@ -123,6 +123,68 @@ Das visuelle Argument ist: *Schau wie viele hier waren. Du bist keiner von wenig
 
 ---
 
+## Der Look der Serie (seit 25.12.2026)
+
+Gilt für jedes neue Bild auf der Website, ob ein Mensch fotografiert oder eine KI. Alles oben bleibt gültig: Spuren statt Präsenz, stille Vielheit, keine Maß-Symbole, keine Posen. Dieser Teil legt fest, wie die Bilder zusammen aussehen.
+
+**In einem Satz:** Ein schneller Handy-Schnappschuss an einem hellen Vormittag, in einer Wohnung oder einem Ort von heute, fast ohne Farbe, und genau eine Sache ist türkis.
+
+### Fünf feste Regeln
+
+| | So | Nicht so |
+|---|---|---|
+| **Licht** | Tageslicht vom Fenster oben links, Schatten fallen offen nach unten rechts. Weiß ist weiß. Es kommt aus derselben Richtung wie bei Plakaten und Zetteln auf der Seite. | Lampenlicht, Abendstimmung, Gelbstich, dunkle Ecken |
+| **Farbe** | Off-White, Schwarz, Grau, Dunkeltürkis `#1D5556`, helles Birkenholz. Dazu **genau eine** Sache in Markentürkis `#7BDCB5`. | Zweiter Farbton, Beige als Grundton, dunkles Holz |
+| **Ort** | Von heute, hell und gepflegt, so wie viele wohnen oder warten. | Altbau-Nostalgie, Werkstatt, Kneipe, Klinik, Möbelkatalog |
+| **Bildidee** | Viele verschiedene Dinge, die gleich gut sind. Oder ein Platz, der noch frei ist. | Witz über Größe, Maßband, Zollstock, Lineal |
+| **Kamera** | Handy, Augenhöhe oder leicht von oben, ein bisschen schief, etwas ragt aus dem Bild. | Unschärfe-Effekt, Filmkorn, Studio, Magazin-Aufbau |
+
+Menschen nur von hinten, als Hände oder angeschnitten. Nie ein erkennbares Gesicht, nie ein Körper zum Vergleichen. Wer zu sehen ist, tut etwas: reden, schreiben, einschenken.
+
+### Was sich gegenüber dem Juni ändert
+
+- **Weißabgleich:** neutral statt warm-neutral (3.500 bis 4.500 K). Warmes Licht zog die KI in Lampenlicht und Vintage, die Bilder wirkten altbacken und düster.
+- **Farbakzent:** Ein Gegenstand darf Markentürkis tragen. Er konkurriert nicht mit der Marke, er ist die Marke, und er hält die Serie zusammen. Sienna bleibt den Mythen vorbehalten.
+- **Weiß auf Weiß** bleibt verboten, wenn es nach Wellness aussieht. Schwarz, Dunkeltürkis und Unordnung aus dem Alltag geben den Bildern Halt.
+
+### Prompt-Baustein für die KI
+
+Werkzeug: Nano Banana, 2k, mindestens drei Fassungen je Motiv. Englisch, als eine kleine Szene in einem Textblock. Nie den Namen des Projekts, das Thema oder den Verwendungszweck hineinschreiben. Nur die beiden Klammern ändern sich.
+
+> A quick smartphone snapshot of **[Szene: wer oder was, was passiert gerade, was liegt herum]** on a bright late morning. Soft daylight from a big window on the upper left, very bright and fresh, light open shadows falling to the lower right, clean neutral white balance, white is really white and not beige or yellow. Everything is white, off-white, light birch, matte black, grey or deep dark teal, and **[eine Sache]** in bright pastel mint turquoise is the only bright colour. A contemporary, well-kept ordinary place. Casual framing, a bit off-center, slightly tilted, things cut off by the edge of the picture. Ordinary phone-camera photo, crisp and clear, normal dynamic range. No text, no logos, no dark wood, no lamp light, no old furniture, no vintage look, no film grain, no fake background blur, no studio lighting, no catalogue or magazine styling.
+
+Wörter wie „lived-in“, „worn“ oder „altbau“ weglassen, sie kippen das Bild sofort ins Alte. Erzählt der Text daneben von einem Abend, wird daraus „a long bright summer evening, still full daylight outside“.
+
+### Gleicher Abgleich für alle
+
+Jedes Bild läuft vor dem Einbau durch dieselben vier Schritte: die hellste Fläche auf Off-White ziehen, Lichter weich auslaufen lassen, dunkle Bilder in den Mitten anheben, als WebP mit 1.600 px Breite ohne EXIF speichern.
+
+### Prüfliste, bevor ein Bild auf die Seite darf
+
+1. Ist genau eine Sache türkis, und ist sonst nichts bunt?
+2. Kommt das Licht von links oben, und ist Weiß weiß?
+3. Könnte das Bild heute mit einem Handy entstanden sein?
+4. Passt es zum Text daneben, auch Tageszeit und Ort?
+5. Stimmen Hände, Schrift, Haken, Schatten? Keine Marke, kein lesbarer Text?
+6. Sieht es neben den anderen aus wie vom selben Vormittag?
+
+Ein Nein reicht, dann neu machen. Und unter die Bilder gehört ein Satz, dass eine KI sie gemacht hat.
+
+### Die Serie bisher
+
+| Bild | Wo | Bildidee |
+|---|---|---|
+| `normal/tassen.webp` | bin ich normal? | viele Tassen, jede anders groß |
+| `normal/wartezimmer.webp` | bin ich normal? | volle Garderobe, ein Haken ist frei |
+| `plakat/kuechentisch.webp` | club | drei Freunde, der Anfang |
+| `plakat/schreibtisch.webp` | club | einer streicht einen Satz durch |
+| `plakat/stickerbogen.webp` | shop | ein Sticker geht vom Bogen ab |
+| `plakat/schwimmbad.webp` | keller | Sachen von vielen, keiner im Bild |
+
+Referenz für neue Motive ist `normal/tassen.webp`.
+
+---
+
 ## Technische Spezifikationen
 
 | Bild | Format | Mindestauflösung | Anmerkung |

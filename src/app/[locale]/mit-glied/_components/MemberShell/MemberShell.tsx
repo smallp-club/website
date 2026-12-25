@@ -15,6 +15,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { MenueZeichen } from '@/components/v2/MenueZeichen';
 import { MemberSidebar } from './MemberSidebar';
 import { MEMBER_NAV, isNavItemActive } from './nav-items';
 import styles from './MemberShell.module.css';
@@ -65,9 +66,7 @@ export function MemberShell({
           aria-expanded={drawerOpen}
           aria-controls="member-sidebar"
         >
-          <span aria-hidden="true" />
-          <span aria-hidden="true" />
-          <span aria-hidden="true" />
+          <MenueZeichen />
         </button>
         <ul ref={stripRef} className={styles.strip}>
           {MEMBER_NAV.map((item) => {

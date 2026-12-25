@@ -4,7 +4,7 @@
  */
 
 import { Beitritt } from '@/components/v2/Beitritt';
-import { Chapter, Page, PageHead, Pair } from '@/components/v2/Page';
+import { Chapter, Note, Page, PageHead, Pair } from '@/components/v2/Page';
 import { KarteFilm } from '@/components/v2/Karte';
 import { Snapshot } from '@/components/v2/Snapshot';
 import { pageMetadata } from '@/lib/seo';
@@ -28,10 +28,10 @@ export default function ShopPage() {
         lead="sticker und kleidung für alle, die beim längenvergleich nicht mehr mitmachen. der shop ist noch zu."
         aside={
           <Snapshot
-            src="/imagery/plakat/sticker-werkbank.webp"
+            src="/imagery/plakat/stickerbogen.webp"
             ratio="4/5"
             tilt={-1.8}
-            alt="eine hand zieht den ersten sticker von einem bogen, auf einer werkbank voller schrauben und farbreste."
+            alt="eine hand zieht einen türkisen sticker von einem bogen. daneben stehen eine tasse und kopfhörer."
           />
         }
       />
@@ -45,6 +45,7 @@ export default function ShopPage() {
             gedruckt werden soll erst, wenn du bestellst, und die druckerei verschickt direkt. so
             bleibt nichts übrig.
           </p>
+          <Note>das foto oben hat eine ki gemacht. auf dem echten sticker ist ein kleines p.</Note>
         </Chapter>
         <Chapter title="wann, wissen wir noch nicht.">
           <p>sobald der shop offen ist, siehst du es hier.</p>

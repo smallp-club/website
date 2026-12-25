@@ -1,0 +1,42 @@
+.zeichen {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.zeichen > span {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 22px;
+  height: 2px;
+  border-radius: var(--v2-pill);
+  background: currentColor;
+  transition: transform 260ms var(--v2-ease-in-out);
+}
+
+/* Kurz und lang, rechtsbündig. Immer dieselben drei Funktionen, damit der Weg
+   zum X und zurück an jeder Stelle umkehren kann. */
+.zeichen > span:first-child {
+  transform: translate(4px, -4px) rotate(0deg) scaleX(0.64);
+}
+
+.zeichen > span:last-child {
+  transform: translate(0, 4px) rotate(0deg) scaleX(1);
+}
+
+.zeichen[data-offen] > span:first-child {
+  transform: translate(0, 0) rotate(45deg) scaleX(1);
+}
+
+.zeichen[data-offen] > span:last-child {
+  transform: translate(0, 0) rotate(-45deg) scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zeichen > span {
+    transition: none;
+  }
+}
