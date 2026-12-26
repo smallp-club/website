@@ -34,7 +34,7 @@ export function KontoChapter({
         <div className={styles.kontoRow}>
           <dt>newsletter</dt>
           <dd>
-            <span>{newsletterOptIn ? 'abonniert' : 'nicht abonniert'}</span>
+            <span>{newsletterOptIn ? 'abonniert' : 'nicht abonniert, gibt es ab 16'}</span>
             <form action={newsletterAction} className={styles.inlineToggle}>
               {!newsletterOptIn && <input type="hidden" name="enable" value="on" />}
               <button type="submit" className={styles.toggleLink}>

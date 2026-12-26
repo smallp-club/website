@@ -63,7 +63,9 @@ export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtC
           ) : (
             <p>
               {erschienen
-                ? 'reagiert ein mit-glied auf deinen bericht, klebt hier ein zettel. wer nur liest, hinterlässt nichts.'
+                ? SCHREIBEN_OFFEN
+                  ? 'reagiert ein mit-glied auf deinen bericht, klebt hier ein zettel. wer nur liest, hinterlässt nichts.'
+                  : 'reagieren geht gerade nicht. sobald es wieder geht und jemand reagiert, klebt hier ein zettel.'
                 : story.status === 'pending'
                   ? `${MACHER} liest jeden bericht vorab. nicht jeder erscheint.`
                   : `${SCHREIBEN_OFFEN ? 'du kannst einen neuen schreiben. ' : ''}der hier bleibt für dich gespeichert.`}

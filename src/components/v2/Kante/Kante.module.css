@@ -1,0 +1,50 @@
+/* Der Rand des Seitenpapiers über einer Wand. Licht von oben links wie überall. */
+.kante {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 6;
+  height: 16px;
+  pointer-events: none;
+}
+
+.kante::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--v2-paper) var(--v2-paper-noise-soft) 0 0 / 240px;
+  background-blend-mode: multiply;
+  clip-path: var(--bogenrand);
+}
+
+/* Der Bogen hängt von oben herein: Schatten fällt auf die Wand darunter. */
+/* Zwei Pixel liegen außerhalb und werden mit dem Abschnitt abgeschnitten: Sonst blitzt bei krummen
+   Höhen eine Haarlinie der Wand durch. */
+.oben {
+  top: -2px;
+  clip-path: inset(1px 0 -20px);
+  filter: drop-shadow(0 1px 0.75px rgb(0 0 0 / 0.26)) drop-shadow(2px 5px 5px rgb(0 0 0 / 0.24));
+}
+
+/* Oberkante des nächsten Bogens: Hier fällt nur der feine Kontakt auf die Wand. */
+.unten {
+  bottom: -2px;
+  /* Der Schatten gehört nur an die Oberkante. Ohne den Schnitt zieht er unten eine Linie über das Papier. */
+  clip-path: inset(-16px 0 1px);
+  filter: drop-shadow(0 -0.5px 0.75px rgb(0 0 0 / 0.34)) drop-shadow(0 -1px 3px rgb(0 0 0 / 0.16));
+}
+
+.unten::before {
+  scale: 1 -1;
+}
+
+/* Wand auf Wand: dazwischen liegt kein Papier. */
+[data-grund]:has(+ [data-grund]) > .unten,
+[data-grund] + [data-grund] > .oben {
+  display: none;
+}
+
+@media print {
+  .kante {
+    display: none;
+  }
+}

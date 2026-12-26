@@ -74,6 +74,13 @@
   color: var(--v2-note-muted);
 }
 
+/* Hinweis zur Person, immer in eigener Zeile. */
+.zusatz {
+  flex-basis: 100%;
+  font-size: var(--v2-caption);
+  color: var(--v2-note-muted);
+}
+
 /* ─── Zettel, die andere drangeklebt haben ─── */
 
 /* Sie hängen halb über die Unterkante. Den Platz darunter hält das Blatt selbst frei. */

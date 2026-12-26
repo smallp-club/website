@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
 import { Hilfe } from '../Hilfe';
+import { Kante } from '../Kante';
 import { caveat } from './fonts';
 import { Poster } from './Poster';
 import styles from './Plakat.module.css';
@@ -95,6 +96,7 @@ export function OpenCards() {
       ref={table}
       className={`${styles.cards} ${caveat.variable}`}
       aria-labelledby="plakat-karten"
+      data-grund=""
     >
       <MotionConfig reducedMotion="user">
         <h2 id="plakat-karten" className={`${styles.h2} ${styles.cardsTitle}`}>
@@ -154,6 +156,7 @@ export function OpenCards() {
           die bilder auf dieser seite hat eine ki gemacht. der satz auf den plakaten ist von uns.
         </p>
       </MotionConfig>
+      <Kante seite="oben" seed="karten" />
     </section>
   );
 }

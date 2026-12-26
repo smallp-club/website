@@ -421,6 +421,7 @@ export function Massband() {
       id="main-content"
       ref={rootRef}
       className={styles.root}
+      data-grund=""
       data-dragging={dragging || undefined}
     >
       <div className={styles.inner}>

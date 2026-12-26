@@ -31,7 +31,7 @@ import { PROMPT_LABEL, PROMPT_OPTIONS } from '../mit-glied/erfahrungen/neu/story
 import { ReportForm } from './_components/ReportForm';
 import styles from './stimmen.module.css';
 import { pageMetadata } from '@/lib/seo';
-import { MACHER } from '@/content/macher';
+import { MACHER, VOM_CLUB, VOM_CLUB_TEXT } from '@/content/macher';
 
 export const metadata = pageMetadata({
   path: '/stimmen',
@@ -114,7 +114,7 @@ export default async function StimmenPage() {
       <Note>
         {SCHREIBEN_OFFEN
           ? `kein feed, kein ranking. mit-glieder können reagieren und kommentieren, ${MACHER} vom club liest jeden kommentar vorher.`
-          : 'kein feed, kein ranking. mit-glieder können reagieren. kommentieren geht gerade nicht.'}
+          : 'kein feed, kein ranking. reagieren und kommentieren geht gerade nicht.'}
       </Note>
     </div>
   );
@@ -137,6 +137,7 @@ export default async function StimmenPage() {
                         ? DATE_LONG.format(new Date(row.approved_at)).toLowerCase()
                         : undefined
                     }
+                    zusatz={VOM_CLUB.includes(row.id) ? VOM_CLUB_TEXT : undefined}
                   />
                   <ReportForm
                     storyId={row.id}

@@ -2,10 +2,12 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { preload } from 'react-dom';
 import { AnimatePresence, MotionConfig, motion, useScroll, useTransform } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
 import { LogoMark } from '@/components/primitives/LogoMark';
-import { Buehne, usePapier } from '../Papier';
+import { Kante } from '../Kante';
+import { Buehne, usePapier, Wand } from '../Papier';
 import { PX } from '../Wall3d/mass';
 import { random } from '../PaperSkin/papier';
 import { caveat } from './fonts';
@@ -46,10 +48,6 @@ const HINTER_IHM_TABLET = 5;
 const VORMACHEN = 0;
 /** So lange steht erst alles still, damit man den Satz lesen kann. */
 const RUHE = 1400;
-
-/** Das Wandfoto in 24 Pixeln, damit die Plakate nie vor Schwarz hängen. */
-const WAND_KLEIN =
-  'data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAQBACdASoYAA0APt1cp0yopSOiMAgBEBuJZgCdABulMZiLJn8Vw1kHAAD+76hkGjrRMN24Pj+IBB8ZwpjRIOa+3nLQOfOvsR1Cd/OCkbrl7sZJKhweFtwUxM4AMmtlruk/m/XyP8FKdTzwjhWbr35Xt/Q8zzi4wUA/lghpNel0i9bcPOZuIt5tpHyoAA==';
 
 type Side = 1 | -1;
 
@@ -111,6 +109,8 @@ function tearMotion(i: number) {
  * Tipp nimmt die Bahn ohne Bewegung weg.
  */
 export function Hero() {
+  // Die Wand steht nur im CSS und käme sonst als Letztes.
+  preload('/imagery/plakat/ziegel.webp', { as: 'image', fetchPriority: 'high' });
   const ref = useRef<HTMLElement>(null);
   const [torn, setTorn] = useState<ReadonlySet<number>>(new Set());
   const wall = useRef<HTMLDivElement>(null);
@@ -172,8 +172,7 @@ export function Hero() {
         });
     },
     options: (el) => ({
-      // Die Ziegel auf dem Foto sind so hoch wie 1,55 % der Bildschirmbreite.
-      tile: (1.5 * Math.min(24, Math.max(14, el.clientWidth * 0.0155))) / 35.6,
+      brick: el.querySelector<HTMLElement>('[data-wand]'),
       shade: 0.5,
     }),
     ready(v, { flat, tug, span45, strip, easeOut }) {
@@ -323,18 +322,9 @@ export function Hero() {
   });
 
   return (
-    <section ref={ref} className={styles.hero} aria-labelledby="plakat-h1">
+    <section ref={ref} className={styles.hero} aria-labelledby="plakat-h1" data-grund="">
       <div className={styles.heroWall}>
-        <Image
-          src="/imagery/plakat/wall-night.webp"
-          alt=""
-          fill
-          priority
-          placeholder="blur"
-          blurDataURL={WAND_KLEIN}
-          sizes="100vw"
-          className={styles.cover}
-        />
+        <Wand hell />
       </div>
 
       {/* Die Bahnen sind Deko (aria-hidden). Abreißen ist ein Spiel für Zeiger
@@ -448,14 +438,15 @@ export function Hero() {
           </p>
         </div>
         <div className={styles.heroActions}>
+          <Link href="/normal" className={styles.pillRand}>
+            bin ich normal?
+          </Link>
           <a href="#beitritt" className={styles.pillAct}>
             mit-glied werden
           </a>
-          <Link href="/normal" className={styles.heroMore}>
-            bin ich normal?
-          </Link>
         </div>
       </div>
+      <Kante seite="unten" seed="start" />
     </section>
   );
 }

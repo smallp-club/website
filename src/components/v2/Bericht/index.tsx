@@ -38,13 +38,22 @@ export function Bericht({ seed, satzanfang, text, fuss, echo, children }: Berich
 }
 
 /** Wer und wann, links im Fuß eines Berichts. */
-export function Absender({ name, datum }: { name: string; datum?: string }) {
+export function Absender({
+  name,
+  datum,
+  zusatz,
+}: {
+  name: string;
+  datum?: string;
+  zusatz?: string;
+}) {
   return (
     <span className={styles.absender}>
       <span className={styles.name}>
         <Clubname name={name} />
       </span>
       {datum && <span className={styles.datum}>· {datum}</span>}
+      {zusatz && <span className={styles.zusatz}>{zusatz}</span>}
     </span>
   );
 }

@@ -1,13 +1,9 @@
-.track {
-  position: relative;
-  background: var(--v2-night-wall);
-}
+/* `walk` hat keinen eigenen Grund: Die Plakate kleben auf dem Papier der Seite, bis der Tunnel kommt. */
+.track { position: relative; }
+.track[data-length='paste'] { background: var(--v2-night-wall); }
 
 .track[data-length='paste'] { height: 860svh; }
 .track[data-length='walk'] { height: 680svh; }
-
-/* C beginnt als flache Seite: kein Wandfoto, das die Straße verrät. */
-.track[data-length='walk']:not([data-mode='list']) .back { display: none; }
 
 .stage {
   position: sticky;
@@ -70,6 +66,13 @@
 }
 
 .mount canvas { display: block; }
+
+/* In 3D ist das flache Plakat ausgeblendet, sein Schatten auf dem Papier bleibt. Die Leinwand liegt
+   darüber: durchsichtig, solange die Seite flach ist, deckend im Tunnel. */
+.track[data-mode='3d'] .schatten {
+  opacity: 1;
+  box-shadow: var(--v2-shadow-glued);
+}
 .track[data-mode='3d'] .mount { opacity: 1; }
 
 .track[data-mode='list'] { height: auto; }
@@ -97,7 +100,13 @@
     max-height: none;
     padding-block: 4rem 7rem;
   }
-  .track[data-mode='load'] .sheet { position: relative; container-type: normal; opacity: 1; transform: none; }
+  .track[data-mode='load'] .sheet,
+  .track[data-mode='load'] .sheet:not([data-now]) {
+    position: relative;
+    container-type: normal;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Senkrecht scrollt die Seite, seitlich dreht sich der Blick. */

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { LinkButton } from '@/components/primitives/LinkButton';
 import styles from './Page.module.css';
-import { Aushang } from '../Papier';
+import { Kante } from '../Kante';
+import { Aushang, Wand } from '../Papier';
 import { PaperSkin } from '../PaperSkin';
 import { toNumber } from '../PaperSkin/papier';
 import { rissVars } from '../PaperSkin/riss';
@@ -33,7 +34,11 @@ export function Page({ children, as = 'main' }: { children: ReactNode; as?: 'mai
 /** Kapitel auf dunkler Wand, die nach unten hin noch dunkler wird. Für Seiten, die man nachts
  *  liest: Helles Papier würde dort blenden. Zettel und Plakate darauf bleiben aus Papier. */
 export function Nacht({ children }: { children: ReactNode }) {
-  return <div className={styles.nacht}>{children}</div>;
+  return (
+    <div className={styles.nacht} data-grund="nacht">
+      {children}
+    </div>
+  );
 }
 
 /* ─── Kopf ───────────────────────────────────────────────────────── */
@@ -53,8 +58,8 @@ export interface PageHeadProps {
   children?: ReactNode;
   /** Titel nur für Screenreader (z. B. Mythos-Detail mit eigener Bühne). */
   titleHidden?: boolean;
-  /** Dunkler Grund ohne Grünton, wenn darunter der Tunnel anschließt. */
-  dark?: boolean;
+  /** Das Plakat klebt auf der Ziegelwand, die darunter weitergeht. Nur auf /mythen. */
+  ziegel?: boolean;
   /** Der Ort, an dem das Plakat hängt. Kommt als 3D-Bühne, siehe `Place`. */
   place?: PlaceName;
   /** Papierfarbe des Titelplakats. */
@@ -88,6 +93,7 @@ function TitlePoster({
   act,
   whole,
   still,
+  ziegel,
 }: {
   name: string;
   title: ReactNode;
@@ -97,6 +103,7 @@ function TitlePoster({
   whole: boolean;
   /** Hängt einfach da, ohne 3D und ohne alten Bogen dahinter. */
   still: boolean;
+  ziegel: boolean;
 }) {
   const look = LOOKS[toNumber(name) % LOOKS.length]!;
   const poster = (
@@ -126,7 +133,7 @@ function TitlePoster({
   // An einem Ort hängt `Place` das Plakat auf, sonst `Aushang`.
   if (whole || still) return <div className={styles.headStage}>{poster}</div>;
   return (
-    <Aushang className={styles.headStage} shade={0.5}>
+    <Aushang className={styles.headStage} ziegel={ziegel} shade={ziegel ? 0.66 : 0.4}>
       <span
         className={`${styles.scrap} ${look === 'right' ? styles.scrapRight : styles.scrapLow}`}
         data-papier-ersatz=""
@@ -139,7 +146,7 @@ function TitlePoster({
   );
 }
 
-/** Seitenkopf. Ziegel gibt es hier nicht, siehe Page.module.css. */
+/** Seitenkopf. Ohne `place` und `ziegel` ist es die helle Putzwand. */
 export function PageHead({
   eyebrow,
   title,
@@ -149,7 +156,7 @@ export function PageHead({
   action,
   children,
   titleHidden,
-  dark = false,
+  ziegel = false,
   place,
   poster = 'paper',
   size = 'gross',
@@ -159,15 +166,17 @@ export function PageHead({
     <header
       className={[
         styles.head,
-        place ? styles.headPlace : dark ? styles.headDark : styles.headNight,
+        place ? styles.headPlace : ziegel ? styles.headZiegel : styles.headPutz,
         klein ? styles.headKlein : '',
         aside ? styles.headSplit : '',
       ].join(' ')}
+      data-grund=""
       data-ink={place && PLACES[place].ink}
       data-ding={(place && 'ding' in PLACES[place]) || undefined}
       data-knapp={(place && 'knapp' in PLACES[place]) || undefined}
     >
       {place && <Place name={place} />}
+      {ziegel && <Wand />}
       <div className={styles.headInner} data-inner="">
         <div className={styles.headMain}>
           {!frage && <p className={styles.eyebrow}>{eyebrow}</p>}
@@ -181,9 +190,19 @@ export function PageHead({
               act={poster === 'act'}
               whole={place !== undefined}
               still={klein}
+              ziegel={ziegel}
             />
           )}
-          {lead && <p className={styles.lead}>{lead}</p>}
+          {/* Auf Ziegeln steht kein Fließtext: Die Fugen laufen durch die Zeilen. Er hängt als Zettel da. */}
+          {lead &&
+            (ziegel ? (
+              <div className={`${styles.headSheet} ${styles.leadZettel}`}>
+                <p className={styles.lead}>{lead}</p>
+                <PaperSkin seed={`${eyebrow} zettel`} sheen={false} />
+              </div>
+            ) : (
+              <p className={styles.lead}>{lead}</p>
+            ))}
           {action && <div className={styles.headAction}>{action}</div>}
           {children && (
             <div className={styles.headSheet}>
@@ -194,6 +213,7 @@ export function PageHead({
         </div>
         {aside && <div className={styles.headAside}>{aside}</div>}
       </div>
+      <Kante seite="unten" seed={eyebrow} />
     </header>
   );
 }

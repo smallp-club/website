@@ -49,6 +49,7 @@ export default function MythenListePage() {
         }) }}
       />
       <PageHead
+        ziegel
         eyebrow="mythen"
         title={`${N} mythen. ${N} fakten dagegen.`}
         lead="tipp einen mythos an, und der fakt klebt sich drüber. wenn du es genauer wissen willst, steht alles dahinter, mit studie, autor und jahr."

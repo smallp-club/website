@@ -119,7 +119,7 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
                 }
               : {
                   lead: 'die stimmen.',
-                  text: 'berichte von mit-gliedern. ab dem zweiten tag kannst du reagieren. schreiben und kommentieren geht gerade nicht: wir wollen dich vorher ausdrücklich fragen, ob wir deinen text zeigen dürfen, und diese frage fehlt noch.',
+                  text: 'bisher ein bericht, vom club selbst geschrieben. schreiben, kommentieren und reagieren geht gerade nicht. wir wollen dich vorher ausdrücklich fragen, ob wir das speichern und zeigen dürfen, und diese frage fehlt hier noch.',
                 },
             {
               lead: 'die mit-glied-karte.',
@@ -182,7 +182,7 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
               es gibt hier kein forum, keine profile und keine nachrichten zwischen mit-gliedern.{' '}
               {SCHREIBEN_OFFEN
                 ? 'unter berichten kannst du reagieren und kommentieren, wenn du willst.'
-                : 'auf berichte kannst du reagieren, wenn du willst.'}
+                : 'auch reagieren und kommentieren geht gerade nicht.'}
             </p>
           </Chapter>
           <Chapter title="vier fragen, kurz beantwortet.">

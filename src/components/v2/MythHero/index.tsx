@@ -1,4 +1,5 @@
 import styles from './MythHero.module.css';
+import { Kante } from '../Kante';
 import { PaperSkin } from '../PaperSkin';
 import { Aushang, Wand } from '../Papier';
 
@@ -23,7 +24,7 @@ export interface MythHeroProps {
  */
 export function MythHero({ category, myth, fact, source }: MythHeroProps) {
   return (
-    <header className={styles.hero}>
+    <header className={styles.hero} data-grund="">
       <Wand />
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.inner}>
@@ -46,6 +47,7 @@ export function MythHero({ category, myth, fact, source }: MythHeroProps) {
           <span className={styles.sourceLabel}>quelle</span> {source}
         </p>
       </div>
+      <Kante seite="unten" seed={myth} />
     </header>
   );
 }

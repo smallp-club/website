@@ -349,24 +349,36 @@ const walk: SceneFactory = (s) => {
   scene.add(new THREE.HemisphereLight(0x8fa3bb, 0x2a221c, 0.34));
   scene.environmentIntensity = 0.26;
 
-  // Vorhang: deckt alles außer dem gelesenen Plakat mit der Seitenfarbe ab.
-  // So hängt das Plakat erst einmal ganz normal auf der Seite, bis das Licht angeht.
-  const veil = new THREE.Mesh(
-    new THREE.PlaneGeometry(2, 2),
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthTest: false,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-      uniforms: { uA: { value: 1 } },
-      vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
-      fragmentShader: 'uniform float uA; void main(){ gl_FragColor = vec4(vec3(11. / 255.), uA); }',
-    }),
-  );
-  veil.frustumCulled = false;
-  veil.renderOrder = 10;
-  scene.add(veil);
-  const veilA = (veil.material as THREE.ShaderMaterial).uniforms.uA!;
+  // Zwei Folien über dem ganzen Bild, beide rechnen nur Helligkeit. `veil` liegt hinter dem
+  // gelesenen Plakat: Wo sie die Wand wegnimmt, ist die Leinwand durchsichtig, und man sieht das
+  // Papier der Seite. `dim` liegt davor und dunkelt auch das Plakat ab.
+  const folie = (order: number, alpha: { src: THREE.BlendingSrcFactor; dst: THREE.BlendingDstFactor }) => {
+    const wert = { value: new THREE.Vector2(1, 0) };
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.ZeroFactor,
+        blendDst: THREE.SrcColorFactor,
+        blendSrcAlpha: alpha.src,
+        blendDstAlpha: alpha.dst,
+        uniforms: { uWert: wert },
+        vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
+        fragmentShader: 'uniform vec2 uWert; void main(){ gl_FragColor = vec4(vec3(uWert.x), uWert.y); }',
+      }),
+    );
+    m.frustumCulled = false;
+    m.renderOrder = order;
+    m.layers.enable(1);
+    scene.add(m);
+    return { m, wert: wert.value };
+  };
+  const veil = folie(10, { src: THREE.OneFactor, dst: THREE.ZeroFactor });
+  const dim = folie(30, { src: THREE.ZeroFactor, dst: THREE.OneFactor });
   // Über dem Vorhang muss das Plakat durchsichtig einsortiert sein, sonst nicht:
   // Als deckende Fläche verdeckt es die Wand dahinter und spart deren Berechnung.
   const covers3d = lamps.map(({ sheet: { mesh } }, i) => {
@@ -380,7 +392,6 @@ const walk: SceneFactory = (s) => {
   });
   // Ebene 1: alles, was die flache Seite braucht. Lichter bleiben auf beiden, damit
   // beim Umschalten kein Shader neu gebaut wird.
-  veil.layers.enable(1);
   scene.traverse((o) => { if ((o as THREE.Light).isLight) o.layers.enable(1); });
   lamps.forEach((l) => { l.light.shadow.autoUpdate = false; });
   let lead = -1;
@@ -444,15 +455,20 @@ const walk: SceneFactory = (s) => {
       } else if (flat === 0) waking = 0;
       if (!waking) front = t < TOTAL / 2 ? 0 : n - 1;
       const far = !waking && t > FIRST_READ && t < LIGHT_OFF - 0.45;
-      flat = far ? 0 : flat + (wantFlat - flat) * (1 - Math.exp(-dt * (wantFlat ? 6 : 9)));
+      flat = far ? 0 : flat + (wantFlat - flat) * (1 - Math.exp(-dt * (!wantFlat ? 9 : flat < 0.5 ? 6 : 11)));
       if (Math.abs(flat - wantFlat) < 0.004) flat = wantFlat;
       // Flach wirft die Ecke keinen Schatten mehr. Das muss einmal neu gerechnet werden.
       if (flat === 1 && lead !== -1) {
         lamps[front]!.light.shadow.needsUpdate = true;
         lead = -1;
       }
-      veilA.value = flat;
-      veil.visible = flat > 0;
+      // Erst geht auf der Seite das Licht aus, dann springen die Röhren an. Nie beides zugleich:
+      // Halb Papier und halb Tunnel sieht aus wie Nebel. Zurück läuft es genauso.
+      const dunkel = Math.min(1, 2 * (1 - flat));
+      const hell = Math.max(0, 1 - 2 * flat);
+      veil.wert.set(hell, dunkel);
+      dim.wert.x = 1 - 0.9 * Math.min(dunkel, 1 - hell);
+      veil.m.visible = dim.m.visible = flat > 0;
       camera.layers.set(flat === 1 ? 1 : 0);
       mirror.visible = wetReady && flat < 1 && (floorInRead || q > 0 || Math.abs(look.yaw) + Math.abs(look.pitch) > 0.01);
       covers3d.forEach((c) => {

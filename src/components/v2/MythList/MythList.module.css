@@ -4,6 +4,8 @@
 /* ─── Wand ────────────────────────────────────────────────────── */
 
 .wall {
+  /* Mitte des Lichts an der Naht zum Kopf, siehe .headZiegel */
+  --licht: 14rem 0%;
   position: relative;
   isolation: isolate;
   /* volle Breite, auch wenn die Seite einen Container hat */
@@ -386,8 +388,9 @@
       --luecke: 1.5rem;
       --versatz: 0rem;
       --oben: 1.5rem;
-      /* Am Handy schwebt die Navigation unten. */
-      --unten: calc(5.75rem + env(safe-area-inset-bottom));
+      /* Am Handy schwebt die Navigation unten. Auf hohen Geräten hängt die Reihe etwas höher,
+         sonst klafft unter dem Kopf ein Loch. */
+      --unten: calc(5.75rem + clamp(0rem, (100svh - 40rem) * 0.4, 5rem) + env(safe-area-inset-bottom));
       --text: 1.5rem;
       --saum: 1.25rem;
       --rand: max(var(--v2-rand), (100vw - var(--v2-breite)) / 2);

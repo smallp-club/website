@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { CLUBNAME_WORDS } from '@/lib/members/clubname';
 import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import { JoinInline } from '../JoinInline';
+import { Kante } from '../Kante';
 import { ClubnameProvider } from '../JoinInline/clubname';
 import { Titelwand } from './Titelwand';
 import styles from './Beitritt.module.css';
@@ -36,6 +37,7 @@ export function Beitritt({ lead, kopf = false, hinweis, drinnen = true }: Beitri
       id="beitritt"
       className={[styles.wand, kopf ? styles.kopf : ''].join(' ')}
       aria-labelledby="beitritt-titel"
+      data-grund=""
       data-hinweis={hinweis ? '' : undefined}
     >
       <Title id="beitritt-titel" className={styles.nurVorlesen}>
@@ -56,7 +58,7 @@ export function Beitritt({ lead, kopf = false, hinweis, drinnen = true }: Beitri
                 <p>
                   {SCHREIBEN_OFFEN
                     ? 'drinnen gibt es deine eigene mit-glied-karte, den quellen-keller und ab dem zweiten tag platz für deinen eigenen bericht.'
-                    : 'drinnen gibt es deine eigene mit-glied-karte und den quellen-keller. ab dem zweiten tag kannst du auf berichte reagieren.'}
+                    : 'drinnen gibt es deine eigene mit-glied-karte und den quellen-keller.'}
                 </p>
               )}
               <p>
@@ -67,6 +69,8 @@ export function Beitritt({ lead, kopf = false, hinweis, drinnen = true }: Beitri
           </div>
         </div>
       </ClubnameProvider>
+      {!kopf && <Kante seite="oben" seed="beitritt" />}
+      <Kante seite="unten" seed="beitritt" />
     </Frame>
   );
 }

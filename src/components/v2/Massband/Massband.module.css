@@ -5,7 +5,7 @@
   isolation: isolate;
   overflow: clip;
   margin-top: -56px;
-  background: var(--v2-paper) url('/imagery/plakat/putz.webp') 0 0 / 570px;
+  background: var(--v2-putz);
   color: var(--spc-black);
 }
 

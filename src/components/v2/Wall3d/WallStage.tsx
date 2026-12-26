@@ -373,9 +373,12 @@ export function WallStage({ load, length, chapters, label }: WallStageProps) {
   return (
     <section ref={track} className={`${styles.track} ${anton.variable}`} data-mode={mode} data-length={length} aria-label={label}>
       <div className={styles.stage}>
-        <div className={styles.back}>
-          <Image src="/imagery/plakat/wall-dusk.webp" alt="" fill loading="eager" sizes="100vw" className={styles.wall} />
-        </div>
+        {!free && (
+          <div className={styles.back}>
+            <Image src="/imagery/plakat/wall-dusk.webp" alt="" fill loading="eager" sizes="100vw" className={styles.wall} />
+          </div>
+        )}
+        {free && mode === '3d' && <div className={`${styles.slot} ${styles.schatten}`} aria-hidden="true" />}
         {offer && mode === 'list' && (
           <div className={styles.offer}>
             <button type="button" onClick={() => setWanted(true)}>

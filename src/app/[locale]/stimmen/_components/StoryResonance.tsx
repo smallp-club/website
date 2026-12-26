@@ -18,7 +18,7 @@ import {
   type ResonanceComment,
   type StoryResonance as StoryResonanceData,
 } from '@/lib/members/resonance-shared';
-import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
+import { REAGIEREN_ZU, SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import type { ReactionKind } from '@/lib/supabase/types';
 import { submitCommentAction, toggleReactionAction } from '../resonance-actions';
 import { initialCommentFormState, type CommentFormState } from '../resonance-types';
@@ -98,7 +98,7 @@ export function StoryResonance({
   }
 
   function react(kind: ReactionKind) {
-    if (locked || isPending) return;
+    if (locked || isPending || (!SCHREIBEN_OFFEN && mine !== kind)) return;
     setReactionError(null);
 
     // Optimistisch umschalten, Server-Antwort ist danach die Wahrheit.
@@ -177,7 +177,7 @@ export function StoryResonance({
                     type="button"
                     className={styles.reaction}
                     aria-pressed={mine === kind}
-                    disabled={locked}
+                    disabled={locked || (!SCHREIBEN_OFFEN && mine !== kind)}
                     onClick={() => react(kind)}
                   >
                     <Icon className={styles.reactionIcon} />
@@ -189,8 +189,10 @@ export function StoryResonance({
             })}
           </ul>
           <p className={styles.note}>
-            {lockNote ??
-              'tippst du was an, klebt ein zettel am bericht. wer den bericht geschrieben hat, sieht den zettel, aber nicht deinen namen.'}
+            {!SCHREIBEN_OFFEN
+              ? `${REAGIEREN_ZU}${mine ? ' deine reaktion von früher kannst du zurücknehmen, tipp sie nochmal an.' : ''}`
+              : (lockNote ??
+                'tippst du was an, klebt ein zettel am bericht. wer den bericht geschrieben hat, sieht den zettel, aber nicht deinen namen.')}
           </p>
           {reactionError && (
             <p className={styles.error} role="alert">

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { MythDetail } from "@/content/data/myths";
 import { anton } from "../Plakat/fonts";
 import styles from "./MythList.module.css";
+import { Kante } from "../Kante";
 import { PaperSkin } from "../PaperSkin";
 import { Buehne, usePapier, Wand } from "../Papier";
 import { useGang } from "./useGang";
@@ -83,6 +84,7 @@ export function MythList({
       ref={wall}
       className={`${styles.wall} ${anton.variable}`}
       aria-label={label}
+      data-grund=""
       style={
         { "--einzeln": items.length, "--paare": Math.ceil(items.length / 2) } as React.CSSProperties
       }
@@ -96,6 +98,7 @@ export function MythList({
           </div>
         </div>
       </div>
+      <Kante seite="unten" seed="mythen" />
     </section>
   );
 }

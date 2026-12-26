@@ -84,7 +84,7 @@ function makeEnv(renderer: THREE.WebGLRenderer): THREE.Texture {
 /** `sheets` sind die Plakate im HTML. Sie werden abgedruckt, darum decken sich beide Fassungen. */
 export async function createStage(mount: HTMLElement, layout: Layout, sheets: HTMLElement[], font: string, lite = false) {
   calmShadows();
-  const renderer = new THREE.WebGLRenderer({ antialias: !lite, powerPreference: lite ? 'default' : 'high-performance', failIfMajorPerformanceCaveat: !lite });
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !lite, powerPreference: lite ? 'default' : 'high-performance', failIfMajorPerformanceCaveat: !lite });
   const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
   renderer.setPixelRatio(dpr);
   renderer.setSize(layout.vw, layout.vh);

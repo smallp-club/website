@@ -5,7 +5,8 @@
   inset: 0;
   z-index: -2;
   overflow: hidden;
-  background: #0f0c0b url('/imagery/plakat/ziegel.webp') 0 0 / 570px 570px;
+  /* Farbe der Ziegel im Mittel: Bis das Foto da ist, hängt nichts vor Schwarz. */
+  background: #785c46 url('/imagery/plakat/ziegel.webp') 0 0 / 570px 570px;
 }
 
 /* Weiter unten auf der Seite: Das Foto kommt erst, wenn man in die Nähe scrollt. */
@@ -21,8 +22,19 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(60rem 38rem at 12% 8%, rgba(255, 214, 160, 0.13), transparent 70%),
+    radial-gradient(60rem 38rem at var(--licht, 12% 8%), rgba(255, 214, 160, 0.13), transparent 70%),
     radial-gradient(34rem 20rem at 78% 34%, rgba(6, 5, 5, 0.42), transparent 70%),
     radial-gradient(28rem 32rem at 30% 66%, rgba(6, 5, 5, 0.34), transparent 70%),
-    linear-gradient(180deg, rgba(9, 7, 7, 0.5), rgba(9, 7, 7, 0.4) 40%, rgba(9, 7, 7, 0.66));
+    linear-gradient(180deg, rgba(9, 7, 7, 0.5), rgba(9, 7, 7, 0.4) 40%, rgba(9, 7, 7, var(--wand-tiefe, 0.66)));
+}
+
+/* Kopf der Startseite: heller und ohne Flecken, damit hinter den Plakaten Ruhe ist. */
+.hell {
+  filter: brightness(1.14) contrast(0.86);
+}
+
+.hell::after {
+  background:
+    radial-gradient(64rem 40rem at 16% 10%, rgba(255, 226, 184, 0.2), transparent 70%),
+    linear-gradient(180deg, rgba(9, 7, 7, 0.1), rgba(9, 7, 7, 0.24));
 }

@@ -15,6 +15,7 @@ export default function MagazinEssayPage() {
   return (
     <Page>
       <PageHead
+        place="leine"
         eyebrow="magazin · essay"
         title="der text wird noch geschrieben."
         lead="lange texte über scham, vergleich und das schweigen dazwischen. dieser hier ist noch nicht so weit."

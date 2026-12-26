@@ -229,11 +229,12 @@ export function JoinInline({ turnstileSiteKey, tone = 'light', className }: Join
             className={styles.checkInput}
             defaultChecked={zuletzt.post}
           />
-          <span>auch post von uns, wenn es etwas zu sagen gibt.</span>
+          <span>ich will auch post, wenn es etwas zu sagen gibt, und bin mindestens 16.</span>
         </label>
 
         <p className={styles.hint}>
-          was mit deiner mail-adresse passiert, steht im <a href="/datenschutz">datenschutz</a>.
+          mit-glied wirst du auch ohne häkchen. was mit deiner mail-adresse passiert, steht im{' '}
+          <a href="/datenschutz">datenschutz</a>.
         </p>
 
         <p className={styles.srOnly} role="status" aria-live="polite">

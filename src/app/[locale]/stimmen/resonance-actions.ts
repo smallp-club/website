@@ -6,7 +6,7 @@ import { consumeRateLimit } from '@/lib/rate-limit';
 import { hasSuicideFlag, moderateStory } from '@/lib/members/moderation/check';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import { canEngage } from '@/lib/members/resonance';
-import { SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
+import { REAGIEREN_ZU, SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
 import { COMMENT_MAX, COMMENT_MIN, REACTION_KINDS } from '@/lib/members/resonance-shared';
 import type { ReactionKind } from '@/lib/supabase/types';
 import type { CommentFormState, ReactionResult } from './resonance-types';
@@ -69,6 +69,8 @@ export async function toggleReactionAction(
     .maybeSingle();
 
   const removing = existing?.kind === kind;
+  if (!SCHREIBEN_OFFEN && !removing) return { ok: false, message: REAGIEREN_ZU };
+
   const { error } = removing
     ? await reactions.delete().eq('story_id', storyId).eq('user_id', session.user.id)
     : await reactions.upsert(

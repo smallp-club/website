@@ -25,6 +25,21 @@
   /* Papierfaser (SVG-Rauschen), Startseite und Innenseiten */
   --v2-paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --v2-paper-noise-soft: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27240%27 height=%27240%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.85%27 numOctaves=%273%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E");
+  /* Heller Putz bei Tageslicht von oben links, 1,5 m je Kachel. Grund für jede Wand ohne eigenen Ort. */
+  --v2-putz:
+    radial-gradient(70rem 42rem at 8% -6%, rgb(255 252 244 / 0.75), transparent 70%),
+    linear-gradient(115deg, rgb(62 56 46 / 0.07) 40%, rgb(52 52 46 / 0.17)),
+    url('/imagery/plakat/putz.webp') 0 0 / 570px 570px #d2d2cb;
+  /* Derselbe Putz, in der Clubfarbe gestrichen wie die Wände an den Orten (`Place`). Die Farbe liegt
+     unter dem Foto, deshalb gehört `background-blend-mode: soft-light, multiply` dazu. */
+  --v2-putz-gestrichen:
+    radial-gradient(70rem 42rem at 10% -4%, rgb(255 252 240 / 0.85), rgb(28 62 52 / 0.32) 110%),
+    url('/imagery/plakat/putz.webp') 0 0 / 570px 570px #cbe6d8;
+  /* Tischplatte aus geölter Eiche, dasselbe Licht. Der Farbton liegt unter dem Foto, deshalb gehört
+     `background-blend-mode: soft-light, multiply` dazu. */
+  --v2-tisch:
+    radial-gradient(64rem 40rem at 14% 0%, rgb(255 246 228 / 0.75), rgb(70 40 16 / 0.5) 100%),
+    url('/3d/orte/holz-farbe.webp') 0 0 / 1140px 570px #d2b999;
 
   /* Kleisterfalten: Licht auf welligem Papier (SVG-Beleuchtung), per soft-light über Plakate */
   --v2-paper-wrinkle: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27520%27 height=%27520%27%3E%3Cfilter id=%27w%27 x=%270%27 y=%270%27 width=%27100%25%27 height=%27100%25%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.0085%27 numOctaves=%273%27 seed=%2711%27 stitchTiles=%27stitch%27/%3E%3CfeDiffuseLighting lighting-color=%27%23fff%27 surfaceScale=%272.2%27%3E%3CfeDistantLight azimuth=%27235%27 elevation=%2758%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23w)%27/%3E%3C/svg%3E");

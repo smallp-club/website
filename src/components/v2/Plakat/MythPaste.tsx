@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { useRef } from 'react';
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import { MYTH_COUNT_WORD } from '@/content/data/myths';
+import { Kante } from '../Kante';
 import { Aushang, Buehne, usePapier, Wand } from '../Papier';
 import { Poster } from './Poster';
 import styles from './Plakat.module.css';
@@ -81,7 +82,7 @@ export function MythPaste({ myth, fact, source, href }: MythPasteProps) {
         <MythFoot source={source} href={href} />
       </section>
 
-    <section ref={ref} className={styles.myth} aria-labelledby="plakat-myth">
+    <section ref={ref} className={styles.myth} aria-labelledby="plakat-myth" data-grund="">
       <div className={styles.mythSticky}>
         <Wand spaeter />
         <div className={styles.mythShade} aria-hidden="true" />
@@ -101,6 +102,8 @@ export function MythPaste({ myth, fact, source, href }: MythPasteProps) {
 
         <MythFoot source={source} href={href} onWall />
       </div>
+      <Kante seite="oben" seed="mythos" />
+      <Kante seite="unten" seed="mythos" />
     </section>
     </>
   );

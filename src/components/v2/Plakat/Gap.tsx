@@ -66,7 +66,7 @@ export function Gap() {
         </Poster>
       </Aushang>
       <p className={styles.gapMore}>
-        <Link href="/normal" className={styles.heroMore}>
+        <Link href="/normal" className={styles.inlineLinkDark}>
           was normal ist, steht hier
         </Link>
       </p>

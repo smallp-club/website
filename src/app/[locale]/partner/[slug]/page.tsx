@@ -15,6 +15,7 @@ export default function PartnerStoryPage() {
   return (
     <Page>
       <PageHead
+        place="rahmen"
         eyebrow="partner · story"
         title="hier könnte eine organisation erzählen."
         lead="von ihrer arbeit, in ihren worten. noch hat keine zugesagt, und wir schreiben nichts hin, das nicht stimmt."

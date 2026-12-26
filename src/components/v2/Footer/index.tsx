@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import styles from './Footer.module.css';
+import { Kante } from '../Kante';
 import { PaperSkin } from '../PaperSkin';
 import { Aushang } from '../Papier';
 
@@ -82,6 +83,7 @@ const BAHNEN = [2, 13, 24] as const;
 export function Footer({ memberCount }: FooterProps) {
   return (
     <footer className={styles.footer}>
+      <Kante seite="oben" seed="fuss" />
       <h2 className="sr-only">fußzeile</h2>
 
       <Aushang className={styles.billboard} art="abrollen" dicht shade={0.75}>

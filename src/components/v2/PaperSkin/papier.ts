@@ -37,40 +37,48 @@ const GAIN = [1.03, 1.35, 1, 1.34, 1.52, 1, 1.9, 1, 1.09, 1.57, 1.02, 1.9];
 /** So weit springt der Rand höchstens ein und aus, in Pixeln. Steht auch als `inset` im CSS. */
 const RAND = 3;
 
+const px = (d: number) => `${+d.toFixed(1)}px`;
+
 /**
- * Umriss eines geknitterten Bogens: von Hand geschnitten, also nie ganz gerade. Wo eine
+ * Eine Kante eines geknitterten Bogens: von Hand geschnitten, also nie ganz gerade. Wo eine
  * Falte am Rand ankommt, zieht sie ihn ein Stück ein, erst sanft, dann mit einem Knick.
+ * Liefert Ort und Tiefe je Punkt. `siebtel`: wie viele Bogenbreiten die Kante lang ist.
  */
-function umriss(r: () => number): string {
-  const seite = () => {
-    const phase = r() * 6.28;
-    const takt = 3 + r() * 4;
-    const falten = [1 + Math.floor(r() * 3), 4 + Math.floor(r() * 2)];
-    const punkte: [string, number][] = [];
-    for (let i = 1; i < 7; i++) {
-      const t = ((i + (r() - 0.5) * 0.4) / 7) * 100;
-      const welle = (0.5 + 0.5 * Math.sin((t / 100) * takt + phase)) * RAND * 0.45;
-      if (!falten.includes(i)) {
-        punkte.push([`${t.toFixed(1)}%`, welle]);
-        continue;
-      }
-      // Der Knick läuft in Pixeln aus: Am kleinen Zettel ist er so sanft wie am großen Plakat.
-      const tief = RAND * (0.55 + r() * 0.35);
-      const vor = `min(${Math.round(10 + r() * 14)}px, 4%)`;
-      const nach = `min(${Math.round(18 + r() * 20)}px, 5%)`;
-      punkte.push(
-        [`calc(${t.toFixed(1)}% - ${vor})`, tief * 0.6],
-        [`${t.toFixed(1)}%`, tief],
-        [`calc(${t.toFixed(1)}% + ${nach})`, tief * 0.45],
-      );
+function seite(r: () => number, siebtel = 1): [string, number][] {
+  const phase = r() * 6.28;
+  const takt = (3 + r() * 4) * siebtel;
+  const felder = 7 * siebtel;
+  const falten = Array.from({ length: siebtel }, (_, k) => [
+    7 * k + 1 + Math.floor(r() * 3),
+    7 * k + 4 + Math.floor(r() * 2),
+  ]).flat();
+  const punkte: [string, number][] = [];
+  for (let i = 1; i < felder; i++) {
+    const t = ((i + (r() - 0.5) * 0.4) / felder) * 100;
+    const welle = (0.5 + 0.5 * Math.sin((t / 100) * takt + phase)) * RAND * 0.45;
+    if (!falten.includes(i)) {
+      punkte.push([`${t.toFixed(1)}%`, welle]);
+      continue;
     }
-    return punkte;
-  };
-  const px = (d: number) => `${+d.toFixed(1)}px`;
+    // Der Knick läuft in Pixeln aus: Am kleinen Zettel ist er so sanft wie am großen Plakat.
+    const tief = RAND * (0.55 + r() * 0.35);
+    const vor = `min(${Math.round(10 + r() * 14)}px, ${4 / siebtel}%)`;
+    const nach = `min(${Math.round(18 + r() * 20)}px, ${5 / siebtel}%)`;
+    punkte.push(
+      [`calc(${t.toFixed(1)}% - ${vor})`, tief * 0.6],
+      [`${t.toFixed(1)}%`, tief],
+      [`calc(${t.toFixed(1)}% + ${nach})`, tief * 0.45],
+    );
+  }
+  return punkte;
+}
+
+/** Umriss eines ganzen Bogens. */
+function umriss(r: () => number): string {
   const ende = (d: number) => `calc(100% - ${px(d)})`;
   const ecke = () => px(r() * 1.4);
   const eck = () => ende(r() * 1.4);
-  const [oben, rechts, unten, links] = [seite(), seite(), seite(), seite()];
+  const [oben, rechts, unten, links] = [seite(r), seite(r), seite(r), seite(r)];
   return `polygon(${[
     `${ecke()} ${ecke()}`,
     ...oben.map(([t, d]) => `${t} ${px(d)}`),
@@ -81,6 +89,27 @@ function umriss(r: () => number): string {
     `${ecke()} ${eck()}`,
     ...links.reverse().map(([t, d]) => `${px(d)} ${t}`),
   ].join(',')})`;
+}
+
+/** Der Rand des Papierbogens, auf dem eine ganze Seite gedruckt ist, quer über den Bildschirm.
+ *  Gleiche Knicke wie am Plakat. Gelesen in Kante.module.css. */
+export function randVars(seed: Seed): React.CSSProperties {
+  const r = random(toNumber(seed));
+  const punkte = seite(r, 3);
+  // Von Hand angelegt, also nicht ganz im Lot.
+  const schief = (r() < 0.5 ? -1 : 1) * (2 + r() * 2);
+  return {
+    '--bogenrand': `polygon(${[
+      '0 0',
+      '100% 0',
+      `100% ${px(8 + schief)}`,
+      ...punkte.reverse().map(([t, d], i) => {
+        const lot = schief * (1 - (2 * (i + 1)) / (punkte.length + 1));
+        return `${t} ${px(8 + lot + RAND / 2 - d * 1.2)}`;
+      }),
+      `0 ${px(8 - schief)}`,
+    ].join(',')})`,
+  } as React.CSSProperties;
 }
 
 /** CSS-Variablen für einen Bogen, gelesen in PaperSkin.module.css. */

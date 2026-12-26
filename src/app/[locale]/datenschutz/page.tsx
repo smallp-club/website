@@ -24,7 +24,7 @@ const KAPITEL = [
 export default function DatenschutzPage() {
   return (
     <Page>
-      <PageHead eyebrow="stand: 25. dezember 2026" title="datenschutz" place="rollladen" />
+      <PageHead eyebrow="stand: 26. dezember 2026" title="datenschutz" place="rollladen" />
 
       <Nachschlagen items={KAPITEL}>
         <Chapter id="nicht-tun" title="was wir nicht tun">
@@ -152,7 +152,12 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               Link nie öffnest. Willst du sie dann weghaben, schreib uns.
             </p>
             <p className={styles.providerDetail}>
-              Reagierst du auf einen Bericht, sehen andere Mit-glieder nur, dass jemand reagiert
+              Neue Berichte, Kommentare und Reaktionen nehmen wir gerade nicht an. Wir wollen dich
+              vorher ausdrücklich um Erlaubnis fragen, und diese Frage fehlt hier noch. Eine Reaktion
+              von früher kannst du jederzeit zurücknehmen.
+            </p>
+            <p className={styles.providerDetail}>
+              Hast du auf einen Bericht reagiert, sehen andere Mit-glieder nur, dass jemand reagiert
               hat. Das gilt auch für die Person, die den Bericht geschrieben hat. Unter Kommentaren
               steht dein Clubname.
             </p>
@@ -251,6 +256,11 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
             <p className={styles.providerDetail}>
               Was: verschickt unseren Newsletter, aber nur wenn du beim Mit-Glied-Werden die
               Newsletter-Option ausdrücklich angehakt hast.
+            </p>
+            <p className={styles.providerDetail}>
+              Den Newsletter gibt es ab 16 Jahren. Wer jünger ist, bräuchte dafür die Zustimmung der
+              Eltern (Art. 8 DSGVO). Erfahren wir, dass jemand jünger ist, melden wir die Adresse
+              ab. Lesen darf hier jeder, egal wie alt. Beim Konto fragen wir nicht nach dem Alter.
             </p>
             <p className={styles.providerDetail}>
               Wie lange: bis zu deiner Abmeldung. Abbestellen kannst du im mit-glied-bereich oder

@@ -8,11 +8,7 @@
   /* Wer hierher springt, landet am Plakat und nicht an der leeren Wand darüber. */
   scroll-margin-top: calc(-1 * var(--v2-raum-3));
   color: var(--spc-black);
-  /* Tageslicht von oben links, darunter Putz in echter Größe (1,5 m je Kachel) */
-  background:
-    radial-gradient(70rem 42rem at 8% -6%, rgb(255 252 244 / 0.75), transparent 70%),
-    linear-gradient(115deg, transparent 45%, rgb(38 52 52 / 0.1)),
-    url('/imagery/plakat/putz.webp') 0 0 / 570px 570px #dcded9;
+  background: var(--v2-putz);
 }
 
 /* Kopf der Seite: zieht sich unter die schwebende Leiste */

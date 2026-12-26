@@ -51,8 +51,9 @@
 }
 
 /* ─── Kopf ───────────────────────────────────────────────────────────
-   Drei ruhige Gründe, keine Ziegel. Die Wand gehört den Stellen, an denen
-   wirklich etwas geklebt wird: Startseite, Mythen, Tunnel auf /club. */
+   Jede Seite beginnt an einer echten Wand, nie auf einer glatten Farbfläche: an ihrem Ort
+   (`Place`), sonst auf Putz in der Clubfarbe. Ziegel gehören den Stellen, an denen wirklich etwas
+   geklebt wird: Startseite, Mythen, Tunnel auf /club. */
 
 .head {
   position: relative;
@@ -62,19 +63,27 @@
   overflow: hidden;
 }
 
-/* Titel als Plakat auf ruhiger Fläche */
-.headNight,
-.headDark {
-  background-color: var(--v2-night);
-  background-image: var(--v2-paper-noise-soft);
-  background-size: 240px;
-  background-blend-mode: multiply;
+.headPutz {
+  background: var(--v2-putz-gestrichen);
+  background-blend-mode: soft-light, multiply;
+  color: var(--spc-black);
+}
+
+/* Dieselbe Wand geht in der Liste darunter weiter. Gezählt wird von der Naht aus: Dort beginnt
+   auf beiden Seiten eine Kachel, und dort sitzt die Mitte des Lichts. */
+.headZiegel {
+  --licht: 14rem 100%;
+  --wand-tiefe: 0.5;
   color: var(--v2-on-dark);
 }
 
-/* Nahtlos in den Tunnel auf /club */
-.headDark {
-  background-color: var(--v2-night-wall);
+.headZiegel [data-wand] {
+  background-position: 0 100%;
+}
+
+/* Die Plakate darunter hängen an derselben Wand. Ihren Abstand nach oben bringt die Liste mit. */
+.headZiegel .headInner {
+  padding-bottom: 0.5rem;
 }
 
 /* Kopf an einem Ort (Place). Die Schrift folgt der Helligkeit der Wand. */
@@ -155,9 +164,11 @@
   color: var(--spc-turquoise-deep);
 }
 
-.headNight .eyebrow,
-.headDark .eyebrow {
+.headZiegel .eyebrow {
   color: var(--v2-act);
+  text-shadow:
+    0 0 3px rgb(9 7 7 / 0.9),
+    0 0 10px rgb(9 7 7 / 0.8);
 }
 
 /* Das Titelplakat: gekleistert, dahinter schaut ein älterer Bogen hervor.
@@ -360,6 +371,16 @@
   margin: 0;
 }
 
+.leadZettel {
+  width: fit-content;
+  margin-top: clamp(1.75rem, 3vw, 2.75rem);
+  padding: clamp(1.125rem, 2vw, 1.5rem) clamp(1.25rem, 2.4vw, 1.875rem);
+  rotate: 0.6deg;
+  background-color: var(--v2-poster-old);
+  box-shadow: var(--v2-shadow-glued);
+  --skin-crease: 1;
+}
+
 .headAside {
   min-width: 0;
   max-width: 30rem;
@@ -419,8 +440,12 @@
   padding-top: 0;
 }
 
+/* Hier fehlt ein Bogen, das Papier darüber und darunter wirft an der Kante einen Hauch Schatten. */
 .sunken {
   background-color: var(--v2-paper-sunken);
+  box-shadow:
+    inset 0 7px 7px -7px rgb(10 10 10 / 0.22),
+    inset 0 -3px 4px -4px rgb(10 10 10 / 0.14);
 }
 
 .chapterGrid,

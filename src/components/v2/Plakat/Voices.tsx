@@ -9,7 +9,7 @@ import { PaperSkin } from '../PaperSkin';
 import { Tape } from '../Tape';
 import { Clubname } from '@/components/v2/Clubname';
 import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
-import { MACHER } from '@/content/macher';
+import { MACHER, VOM_CLUB, VOM_CLUB_TEXT } from '@/content/macher';
 
 export type VoiceNote =
   | { kind: 'story'; id: string; body: string; pseudonym: string }
@@ -79,6 +79,7 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
                 <blockquote className={styles.noteHand}>{n.body}</blockquote>
                 <figcaption className={styles.noteName}>
                   <Clubname name={n.pseudonym} />
+                  {VOM_CLUB.includes(n.id) && `, ${VOM_CLUB_TEXT}`}
                 </figcaption>
               </figure>
             ) : !SCHREIBEN_OFFEN ? (

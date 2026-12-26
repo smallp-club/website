@@ -79,7 +79,7 @@ function ZuNotice({ session }: { session: MemberSession }) {
           lead={SCHREIBEN_ZU}
         />
         <Chapter eyebrow="bis dahin">
-          <p>lesen und reagieren kannst du weiter.</p>
+          <p>lesen kannst du weiter.</p>
           <p>
             <Link href="/stimmen" className={pageStyles.link}>
               was andere geschrieben haben

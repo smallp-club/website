@@ -16,6 +16,16 @@ const zusage = () => {
 };
 const nie = () => () => {};
 
+/** Die Wand ist ein CSS-Hintergrund. Darauf warten kann man nur mit demselben Bild als `Image`. */
+function wandfoto(root: Element | null) {
+  const wand = root?.querySelector('[data-wand]');
+  const url = wand && getComputedStyle(wand).backgroundImage.match(/url\("(.+?)"\)/)?.[1];
+  if (!url) return null;
+  const bild = new Image();
+  bild.src = url;
+  return bild;
+}
+
 /** Noch ganz dunkel? Kam das JavaScript zu spät, hat das CSS das Licht schon selbst angemacht. */
 const dunkelNoch = (ebene: Element) => {
   const s = getComputedStyle(ebene);
@@ -49,11 +59,13 @@ export function useLicht(root: RefObject<HTMLElement | null>) {
   hell.current ??= zusage();
   tipp.current ??= zusage();
 
-  /** Schrift und Bilder im Kopf, jedes für sich. Fehlt eins, geht es ohne weiter. */
+  /** Schrift, Wand und Bilder im Kopf, jedes für sich. Fehlt eins, geht es ohne weiter. */
   const teile = () =>
     (bilder.current ??= [
       document.fonts.ready,
-      ...[...(root.current?.querySelectorAll('img') ?? [])].map((b) => b.decode().catch(() => {})),
+      ...[wandfoto(root.current), ...(root.current?.querySelectorAll('img') ?? [])]
+        .filter((b) => b !== null)
+        .map((b) => b.decode().catch(() => {})),
     ]);
 
   useEffect(() => {

@@ -44,7 +44,6 @@ export default async function ClubPage() {
         }}
       />
       <PageHead
-        dark
         eyebrow="club"
         title="ein club ohne maßband."
         lead="small p club ist für alle, die den stillen vergleich satthaben, den männer seit der umkleide mit sich rumtragen. hier musst du nichts beweisen."
