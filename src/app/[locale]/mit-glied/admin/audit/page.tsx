@@ -8,6 +8,7 @@ import type { AdminAuditLogRow } from '@/lib/supabase/types';
 import { EndLink, PageHead, Wide } from '@/components/v2/Page';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
+import { aktionLabel, grundVon, zielLabel } from '../_components/protokoll';
 import ui from '../_components/adminUi.module.css';
 import styles from './audit.module.css';
 
@@ -25,25 +26,6 @@ const DATE_TIME = new Intl.DateTimeFormat('de-DE', {
   minute: '2-digit',
   timeZone: 'Europe/Berlin',
 });
-
-const ACTION_LABEL: Record<string, string> = {
-  approve: 'durchgelassen',
-  reject: 'abgelehnt',
-  ban: 'gesperrt',
-  unban: 'entsperrt',
-  role_change: 'rolle geändert',
-  mfa_enroll: '2fa eingerichtet',
-  mfa_unenroll: '2fa entfernt',
-  mfa_backup_regen: 'backup-codes neu',
-  mfa_verify: '2fa bestätigt',
-};
-
-const TARGET_LABEL: Record<string, string> = {
-  story: 'bericht',
-  user: 'user',
-  blocklist: 'blocklist-eintrag',
-  mfa: '2fa',
-};
 
 interface AuditEntry extends AdminAuditLogRow {
   admin_pseudonym?: string;
@@ -106,10 +88,10 @@ export default async function AdminAuditPage() {
               <li key={entry.id} className={ui.row}>
                 <div className={[ui.rowStatic, styles.entry].join(' ')}>
                   <span className={ui.action} data-action={entry.action}>
-                    {ACTION_LABEL[entry.action] ?? entry.action}
+                    {aktionLabel(entry)}
                   </span>
                   <span className={styles.target}>
-                    {TARGET_LABEL[entry.target_type] ?? entry.target_type}
+                    {zielLabel(entry.target_type)}
                   </span>
                   <span className={styles.who}>
                     <span className={styles.admin}>{entry.admin_pseudonym ?? 'unbekannt'}</span>
@@ -120,6 +102,7 @@ export default async function AdminAuditPage() {
                   <span className={[ui.time, styles.when].join(' ')}>
                     {DATE_TIME.format(new Date(entry.created_at))}
                   </span>
+                  {grundVon(entry) && <p className={styles.grund}>grund: {grundVon(entry)}</p>}
                 </div>
               </li>
             ))}

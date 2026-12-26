@@ -29,16 +29,17 @@ export function LoeschenContent({ pseudonym, exPseudonym, error, action }: Loesc
           <strong>
             <Clubname name={pseudonym} />
           </strong>
-          , deine mail, deine kommentare und reaktionen und alle berichte, die nicht erschienen
-          sind: weg.
+          , deine mail, deine kommentare und reaktionen und alle berichte, die nicht unter
+          „stimmen“ stehen: weg.
         </p>
         <p>
-          was bleibt: deine veröffentlichten berichte. dein name darunter wird zu{' '}
+          was bleibt: deine berichte, die unter „stimmen“ stehen. dein name darunter wird zu{' '}
           <strong>
             <Clubname name={exPseudonym} />
           </strong>
           , der text bleibt, wie er ist. auch deine altersgruppe bleibt dazu gespeichert, falls du
-          sie angegeben hast.
+          sie angegeben hast. haben wir mal was von dir heruntergenommen, bleibt der grund in unserem
+          protokoll.
         </p>
         <p>
           soll ein bericht auch weg? dann schreib uns, bevor du dein konto löschst, von der

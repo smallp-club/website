@@ -10,7 +10,7 @@
  * Typographie statt Card-Container.
  *
  * Reihenfolge:
- *   1. Ankunft — moin + Status-Zeile
+ *   1. Ankunft — moin + Status-Zeile, für Admins der Zettel „zu tun“
  *   2. Karte — freier Hero, kein Card-Wrap
  *   3. Berichte — Blatt mit den Zetteln der anderen, darunter die Liste
  *   4. Lese-Räume — Strip mit Hairlines, kein Card-Grid
@@ -18,6 +18,7 @@
  *   6. Konto — Hairline-Sektion mit Read-only-Daten + Newsletter-Toggle
  */
 
+import { loadAufgaben } from '@/lib/members/aufgaben';
 import { requireMember } from '@/lib/members/auth';
 import { loadEcho } from '@/lib/members/resonance';
 import { loadOwnStories } from '@/lib/members/stories';
@@ -43,7 +44,10 @@ export default async function EingangPage() {
   const session = await requireMember();
   const { user, profile } = session;
   const joinedDate = BERLIN_DATE.format(new Date(profile.created_at));
-  const stories = await loadOwnStories(user.id);
+  const [stories, aufgaben] = await Promise.all([
+    loadOwnStories(user.id),
+    loadAufgaben(session),
+  ]);
   const erschienen = stories?.filter((s) => s.status === 'approved').map((s) => s.id) ?? [];
   const echo = await loadEcho(session, erschienen);
 
@@ -57,6 +61,7 @@ export default async function EingangPage() {
           echo={echo}
           newsletterOptIn={profile.newsletter_opt_in ?? false}
           newsletterAction={toggleNewsletterAction}
+          aufgaben={aufgaben}
         />
       </MemberPage>
     </ShellWrap>

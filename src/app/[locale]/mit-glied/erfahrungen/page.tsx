@@ -11,7 +11,7 @@ import {
   excerpt,
   PROMPT_LABEL,
   PROMPT_OPTIONS,
-  STATUS_LABEL,
+  standLabel,
   STORY_BODY_MAX,
   STORY_BODY_MIN,
 } from './neu/story-types';
@@ -113,7 +113,7 @@ export default async function ErfahrungenListePage() {
                     <span className={styles.ownHead}>
                       <span className={styles.ownPrompt}>{PROMPT_LABEL[s.prompt_key]}</span>
                       <span className={styles.ownStatus} data-status={s.status}>
-                        {STATUS_LABEL[s.status]}
+                        {standLabel(s)}
                       </span>
                     </span>
                     <span className={styles.ownBody}>{excerpt(s.body)}</span>

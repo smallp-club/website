@@ -33,6 +33,25 @@ export async function loadOwnStories(userId: string): Promise<OwnStory[] | null>
   return (data as OwnStory[] | null) ?? [];
 }
 
+/**
+ * Warum ein eigener Bericht nicht mehr zu lesen ist, so wie es bei der Entscheidung stand.
+ * Nimmt den Bericht aus `loadOwnStory` entgegen, damit niemand den Grund zu fremden Texten liest.
+ */
+export async function loadHeruntergenommenGrund(story: OwnStory): Promise<string | null> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const protokoll = createSupabaseServiceClient().from('admin_audit_log') as any;
+  const { data, error } = await protokoll
+    .select('metadata')
+    .eq('target_type', 'story')
+    .eq('target_id', story.id)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (error) console.error('[own-story-grund]', error);
+  const letzter = (data as Array<{ metadata: { schritt?: string; grund?: string } | null }> | null)?.[0];
+  // Fehlt der letzte Eintrag, wäre ein Grund von früher der falsche. Dann lieber keiner.
+  return letzter?.metadata?.schritt === 'herunter' ? (letzter.metadata.grund ?? null) : null;
+}
+
 /** Ein eigener Bericht. `null`, wenn es ihn nicht gibt oder er jemand anderem gehört. */
 export async function loadOwnStory(userId: string, storyId: string): Promise<OwnStory | null> {
   if (!UUID_RE.test(storyId)) return null;

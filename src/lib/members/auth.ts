@@ -74,26 +74,29 @@ export async function requireAdmin(): Promise<MemberSession> {
  *   3. Admin enrollt, aber Session ist nur aal1 → /mit-glied/admin/2fa/challenge
  *   4. Admin + aal2, aber Idle-Cookie fehlt oder abgelaufen → /challenge
  *
+ * `ziel` ist der Admin-Pfad, zu dem es nach dem Code weitergeht. Ohne Angabe die Admin-Übersicht.
+ *
  * Pfade die das Gate selbst sind (setup, challenge) MÜSSEN
  * `requireAdminBasic()` statt dieser Funktion nutzen, sonst Endlos-Loop.
  */
-export async function requireAdminWithMfa(): Promise<MemberSession> {
+export async function requireAdminWithMfa(ziel?: string): Promise<MemberSession> {
   const session = await requireAdmin();
   const supabase = await createSupabaseServerClient();
   const mfa = await getMfaStatus(supabase);
+  const weiter = ziel ? `next=${encodeURIComponent(ziel)}` : '';
 
   if (!mfa.enrolled) {
     redirect('/mit-glied/admin/2fa/setup');
   }
   if (mfa.needsChallenge) {
-    redirect('/mit-glied/admin/2fa/challenge');
+    redirect(`/mit-glied/admin/2fa/challenge?${weiter}`);
   }
 
   // Admin-Cookie (TTL in admin-session.ts). Auch bei aktiver aal2-Session: ohne frisches Cookie
   // (oder abgelaufen) muss neu challenged werden. Doktrin MEMBER_SECURITY.md §7.
   const idleActive = await isAdminAal2Active();
   if (!idleActive) {
-    redirect('/mit-glied/admin/2fa/challenge?idle=1');
+    redirect(`/mit-glied/admin/2fa/challenge?idle=1&${weiter}`);
   }
 
   return session;

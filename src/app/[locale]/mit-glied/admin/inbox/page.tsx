@@ -1,20 +1,25 @@
 /**
  * /mit-glied/admin/inbox — Kuratierungs-Inbox (V2, Plakat-Sprache).
  *
- * FLAG-HIGH zuerst, sonst Datum desc. Klick öffnet `/admin/inbox/[uuid]`.
- * Darüber: wartende Kommentare (vormoderiert), direkt freigeben oder ablehnen.
+ * Oben gemeldete Berichte, dann wartende Kommentare (vormoderiert, direkt entscheiden), dann alle
+ * Berichte, FLAG-HIGH zuerst, sonst Datum desc. Klick öffnet `/admin/inbox/[uuid]`.
  */
 
 import Link from 'next/link';
+import { KRISE, loadErledigt, loadGemeldet } from '@/lib/members/aufgaben';
 import { requireAdminWithMfa } from '@/lib/members/auth';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import type { StoryCommentRow, StoryRow } from '@/lib/supabase/types';
 import { SubmitButton } from '@/components/primitives/SubmitButton';
 import { approveCommentAction, rejectCommentAction } from './actions';
-import { PROMPT_OPTIONS } from '../../erfahrungen/neu/story-types';
+import { excerpt, PROMPT_OPTIONS } from '../../erfahrungen/neu/story-types';
 import { PageHead, Wide } from '@/components/v2/Page';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
+import { adminStand, FEHLER, FREIGEBEN_ZU } from '../_components/protokoll';
+import { Aufklappen } from './[uuid]/Aufklappen';
+import { Gelesen } from './[uuid]/Herunternehmen';
 import ui from '../_components/adminUi.module.css';
 import { Clubname } from '@/components/v2/Clubname';
 
@@ -36,20 +41,19 @@ const DATE_TIME = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin',
 });
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: 'in prüfung',
-  approved: 'veröffentlicht',
-  rejected: 'nicht durch',
-};
-
-export default async function AdminInboxPage() {
-  const session = await requireAdminWithMfa();
+export default async function AdminInboxPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ fehler?: string }>;
+}) {
+  const session = await requireAdminWithMfa('/mit-glied/admin/inbox');
+  const { fehler } = await searchParams;
 
   const service = createSupabaseServiceClient();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const storiesTable = service.from('stories') as any;
   const { data, error } = await storiesTable
-    .select('id, pseudonym, prompt_key, body, status, flags, created_at')
+    .select('id, pseudonym, prompt_key, body, status, flags, created_at, approved_at')
     .order('created_at', { ascending: false })
     .limit(100);
 
@@ -77,11 +81,7 @@ export default async function AdminInboxPage() {
     }
   >;
 
-  const counts = {
-    pending: rows.filter((r) => r.status === 'pending').length,
-    flagHigh: rows.filter((r) => r.flags.some((f) => f.startsWith('flag_high:'))).length,
-    total: rows.length,
-  };
+  const [gemeldet, erledigt] = await Promise.all([loadGemeldet(), loadErledigt()]);
 
   return (
     <ShellWrap session={session} pageLabel="inbox">
@@ -89,20 +89,83 @@ export default async function AdminInboxPage() {
         <PageHead
           eyebrow="inbox"
           title="kuratieren."
-          lead={`${counts.pending} berichte in prüfung, ${pendingComments.length} kommentare warten, ${counts.flagHigh} flag-high. flag-high steht oben, sonst nach datum.`}
+          lead="gemeldetes zuerst, dann kommentare, dann alle berichte."
           size="klein"
-        />
+        >
+          {fehler && FEHLER[fehler] && (
+            <p className={ui.notice} role="alert">
+              {FEHLER[fehler]}
+            </p>
+          )}
+        </PageHead>
+
+        <Wide label="gemeldet">
+          <div id="gemeldet" className={ui.anker}>
+            <h2 className={ui.blockTitle}>gemeldet</h2>
+            {!gemeldet ? (
+              <p className={ui.notice} role="alert">
+                die meldungen laden gerade nicht. schau gleich nochmal rein.
+              </p>
+            ) : gemeldet.length === 0 ? (
+              <p className={ui.empty}>kein bericht ist gemeldet.</p>
+            ) : (
+              <ul className={ui.rows} role="list">
+                {gemeldet.map(({ story, meldungen }) => {
+                  const gruende = meldungen.flatMap((m) => m.reason ?? []);
+                  return (
+                    <li key={story.id} className={ui.row}>
+                      <Link href={`/mit-glied/admin/inbox/${story.id}`} className={ui.rowLink}>
+                        <span className={ui.rowHead}>
+                          <span className={ui.rowTitle}>
+                            <Clubname name={story.pseudonym} />
+                          </span>
+                          <span className={ui.time}>
+                            {DATE_TIME.format(new Date(meldungen.at(-1)!.reported_at))}
+                          </span>
+                        </span>
+                        <span className={ui.rowMeta}>
+                          {meldungen.length === 1 ? 'einmal' : `${meldungen.length}-mal`} gemeldet.
+                          im bericht: „{excerpt(story.body, 80)}“
+                        </span>
+                        <span className={ui.preview}>
+                          {gruende.length === 0
+                            ? 'ohne grund.'
+                            : `grund: „${excerpt(gruende[0]!, 200)}“`}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </Wide>
 
         <Wide label="kommentare">
-          <div>
+          <div id="kommentare" className={ui.anker}>
             <h2 className={ui.blockTitle}>kommentare</h2>
-            {pendingComments.length === 0 ? (
+            {pendingComments.length > 0 && !SCHREIBEN_OFFEN && (
+              <p className={ui.blockLead}>{FREIGEBEN_ZU.kommentare}</p>
+            )}
+            {commentError ? (
+              <p className={ui.notice} role="alert">
+                die kommentare laden gerade nicht. schau gleich nochmal rein.
+              </p>
+            ) : pendingComments.length === 0 ? (
               <p className={ui.empty}>kein kommentar wartet.</p>
             ) : (
               <ul className={ui.rows} role="list">
                 {pendingComments.map((c) => {
                   const hasHigh = c.flags.some((f) => f.startsWith('flag_high:'));
                   const storyBody = c.stories?.body ?? '';
+                  const ablehnen = (
+                    <form action={rejectCommentAction}>
+                      <input type="hidden" name="comment_id" value={c.id} />
+                      <SubmitButton variant="destructive" loadingLabel="einen moment">
+                        nicht durch
+                      </SubmitButton>
+                    </form>
+                  );
                   return (
                     <li key={c.id} className={ui.row} data-flag={hasHigh ? 'high' : undefined}>
                       <div className={ui.rowStatic}>
@@ -133,20 +196,31 @@ export default async function AdminInboxPage() {
                           </span>
                         )}
                         <p className={ui.preview}>{c.body}</p>
+                        {c.flags.includes(KRISE) && erledigt && !erledigt.has(c.id) && (
+                          <Gelesen art="comment" id={c.id} storyId={c.story_id} />
+                        )}
                         <div className={ui.decide}>
+                          {SCHREIBEN_OFFEN && ablehnen}
                           <form action={approveCommentAction}>
                             <input type="hidden" name="comment_id" value={c.id} />
-                            <SubmitButton variant="accent" loadingLabel="einen moment">
+                            <SubmitButton
+                              variant="accent"
+                              loadingLabel="einen moment"
+                              disabled={!SCHREIBEN_OFFEN}
+                            >
                               durchlassen
                             </SubmitButton>
                           </form>
-                          <form action={rejectCommentAction}>
-                            <input type="hidden" name="comment_id" value={c.id} />
-                            <SubmitButton variant="destructive" loadingLabel="einen moment">
-                              nicht durch
-                            </SubmitButton>
-                          </form>
                         </div>
+                        {!SCHREIBEN_OFFEN && (
+                          <Aufklappen titel="nicht durch (endgültig)" inZeile>
+                            <p className={ui.hint}>
+                              lässt sich nicht zurücknehmen. wer den kommentar geschrieben hat,
+                              sieht ihn dann selbst nicht mehr.
+                            </p>
+                            {ablehnen}
+                          </Aufklappen>
+                        )}
                       </div>
                     </li>
                   );
@@ -157,9 +231,13 @@ export default async function AdminInboxPage() {
         </Wide>
 
         <Wide label="berichte">
-          <div>
+          <div id="berichte" className={ui.anker}>
             <h2 className={ui.blockTitle}>berichte</h2>
-            {rows.length === 0 ? (
+            {error ? (
+              <p className={ui.notice} role="alert">
+                die berichte laden gerade nicht. schau gleich nochmal rein.
+              </p>
+            ) : rows.length === 0 ? (
               <p className={ui.empty}>nichts zu tun. noch keine berichte eingereicht.</p>
             ) : (
               <ul className={ui.rows} role="list">
@@ -181,7 +259,7 @@ export default async function AdminInboxPage() {
                             {PROMPT_LABEL[row.prompt_key] ?? row.prompt_key}
                           </span>
                           <span className={ui.status} data-status={row.status}>
-                            {STATUS_LABEL[row.status] ?? row.status}
+                            {adminStand(row)}
                           </span>
                         </span>
                         {row.flags.length > 0 && (

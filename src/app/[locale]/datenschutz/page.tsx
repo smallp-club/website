@@ -177,6 +177,11 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               einen Prüfwert deiner IP-Adresse, nicht die Adresse selbst.
             </p>
             <p className={styles.providerDetail}>
+              Nehmen wir einen erschienenen Bericht oder Kommentar wieder herunter, steht der Grund
+              in unserem Protokoll. Bei einem Bericht siehst du ihn auch selbst. Im Protokoll
+              bleibt er, auch wenn du dein Konto löschst.
+            </p>
+            <p className={styles.providerDetail}>
               Sperren wir ein Konto, löschen wir es. Damit die Sperre hält, bleiben ein Prüfwert der
               Mail-Adresse oder der IP-Adresse und der Grund. In unserem Protokoll steht die
               Kontonummer. Sperren wir wegen eines Berichts, bleiben auch dieser Bericht und der
@@ -386,9 +391,9 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
           </ul>
           <p>
             wir löschen dein konto, deine mail, deine kommentare und reaktionen und alle berichte,
-            die nicht erschienen sind. erschienene berichte bleiben, dein name darunter wird
-            geändert. soll ein bericht auch weg, schreib uns, bevor du dein konto löschst. meldungen
-            zu berichten und sperren bleiben gespeichert. was dabei bleibt, steht oben unter
+            die dann nicht unter „stimmen“ stehen. die anderen bleiben, dein name darunter wird
+            geändert. soll ein bericht auch weg, schreib uns, bevor du dein konto löschst. gespeichert
+            bleiben auch sperren, unser protokoll und meldungen zu berichten, die es noch gibt. was dabei bleibt, steht oben unter
             „datenbank“.
           </p>
 

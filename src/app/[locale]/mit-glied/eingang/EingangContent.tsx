@@ -7,8 +7,10 @@ import type { OwnStory } from '@/lib/members/stories';
 import { Bericht, EchoText, echoSaetze } from '@/components/v2/Bericht';
 import { Einladung } from '@/components/v2/Einladung';
 import { Chapter, PageHead, Wide, pageStyles } from '@/components/v2/Page';
+import type { Aufgabe } from '@/lib/members/aufgaben';
+import { hatZettel, NichtsZuTun, ZuTun } from '../admin/_components/ZuTun';
 import { MitGliedKarte } from '../_components/MitGliedKarte';
-import { excerpt, PROMPT_LABEL, STATUS_LABEL } from '../erfahrungen/neu/story-types';
+import { excerpt, PROMPT_LABEL, standLabel } from '../erfahrungen/neu/story-types';
 import { KontoChapter } from './KontoChapter';
 import styles from './eingang.module.css';
 import { Clubname } from '@/components/v2/Clubname';
@@ -45,6 +47,8 @@ interface EingangContentProps {
   newsletterAction: (formData: FormData) => Promise<void>;
   /** Wie viele über den eigenen Link gekommen sind. Fehlt, solange nicht gezählt wird. */
   angeworben?: number;
+  /** Nur für Admins: was zu tun ist. `null`, wenn die Datenbank gerade nicht antwortet. */
+  aufgaben?: Aufgabe[] | null;
 }
 
 export function EingangContent({
@@ -55,6 +59,7 @@ export function EingangContent({
   newsletterOptIn,
   newsletterAction,
   angeworben,
+  aufgaben,
 }: EingangContentProps) {
   const storyCount = stories?.length ?? 0;
   // Der neueste Bericht mit Echo hängt als Blatt da. Nie der mit den meisten: Das hier ist kein Ranking.
@@ -75,9 +80,17 @@ export function EingangContent({
               : storyCount === 1
                 ? ' ein bericht.'
                 : ` ${storyCount} berichte.`}
+            {aufgaben?.length === 0 && (
+              <>
+                {' '}
+                <NichtsZuTun />
+              </>
+            )}
           </>
         }
-      />
+      >
+        {hatZettel(aufgaben) && <ZuTun aufgaben={aufgaben} />}
+      </PageHead>
 
       {/* 2. KARTE — frei, kein Card-Wrap */}
       <Wide label="deine karte">
@@ -147,7 +160,7 @@ export function EingangContent({
                       <span className={styles.berichtPrompt}>{PROMPT_LABEL[s.prompt_key]}</span>
                       <span className={styles.berichtMeta}>
                         <span className={styles.berichtStatus} data-status={s.status}>
-                          {echo[s.id] ? echoSaetze(echo[s.id]!)[0] : STATUS_LABEL[s.status]}
+                          {echo[s.id] ? echoSaetze(echo[s.id]!)[0] : standLabel(s)}
                         </span>
                         <span className={styles.berichtDate}>
                           {formatBerichtDate(s.created_at)}

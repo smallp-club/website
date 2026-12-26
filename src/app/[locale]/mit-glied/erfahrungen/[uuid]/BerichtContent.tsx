@@ -7,7 +7,8 @@ import type { OwnStory } from '@/lib/members/stories';
 import { Absender, Bericht, EchoText, echoSaetze } from '@/components/v2/Bericht';
 import { Chapter, PageHead, Pair, pageStyles } from '@/components/v2/Page';
 import { StoryResonance } from '../../../stimmen/_components/StoryResonance';
-import { PROMPT_LABEL } from '../neu/story-types';
+import { Mail } from '@/components/v2/Mail';
+import { istHeruntergenommen, PROMPT_LABEL } from '../neu/story-types';
 import styles from '../erfahrungen.module.css';
 import { MACHER } from '@/content/macher';
 
@@ -24,10 +25,19 @@ interface BerichtContentProps {
   /** Kommentare, nur bei erschienenen Berichten. */
   resonance?: Resonance;
   lockedUntil: string | null;
+  /** Warum er nicht mehr zu lesen ist, nur bei heruntergenommenen Berichten. */
+  grund?: string | null;
 }
 
-export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtContentProps) {
+export function BerichtContent({
+  story,
+  echo,
+  resonance,
+  lockedUntil,
+  grund,
+}: BerichtContentProps) {
   const erschienen = story.status === 'approved';
+  const herunter = istHeruntergenommen(story);
   const datum = TAG.format(new Date(story.approved_at ?? story.created_at)).toLowerCase();
   return (
     <>
@@ -40,7 +50,9 @@ export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtC
             ? 'er steht unter stimmen. dort kann ihn jeder lesen, auch ohne konto.'
             : story.status === 'pending'
               ? `er liegt bei ${MACHER} vom club. andere sehen ihn noch nicht.`
-              : `${MACHER} vom club hat ihn nicht freigegeben. andere sehen ihn nicht.`
+              : herunter
+                ? `er stand unter stimmen. ${MACHER} vom club hat ihn heruntergenommen, andere sehen ihn nicht mehr.`
+                : `${MACHER} vom club hat ihn nicht freigegeben. andere sehen ihn nicht.`
         }
       />
 
@@ -56,10 +68,31 @@ export function BerichtContent({ story, echo, resonance, lockedUntil }: BerichtC
         </Chapter>
         <Chapter
           id="echo"
-          title={echo ? echoSaetze(echo)[0] : erschienen ? 'noch klebt nichts dran.' : undefined}
+          title={
+            echo
+              ? echoSaetze(echo)[0]
+              : erschienen
+                ? 'noch klebt nichts dran.'
+                : herunter
+                  ? grund
+                    ? 'warum er nicht mehr da steht.'
+                    : 'frag uns nach dem grund.'
+                  : undefined
+          }
         >
           {echo ? (
             <EchoText echo={echo} />
+          ) : herunter ? (
+            <>
+              {grund && <p>{grund}</p>}
+              <p>
+                siehst du das anders oder willst du was dazu wissen? schreib an{' '}
+                <a href="mailto:hello@smallp.club" className={pageStyles.link}>
+                  <Mail an="hello" />
+                </a>
+                . der bericht bleibt für dich gespeichert.
+              </p>
+            </>
           ) : (
             <p>
               {erschienen

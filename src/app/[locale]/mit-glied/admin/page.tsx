@@ -7,13 +7,17 @@
  */
 
 import Link from 'next/link';
+import { loadAufgaben } from '@/lib/members/aufgaben';
 import { requireAdminWithMfa } from '@/lib/members/auth';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
+import type { AdminAuditLogRow } from '@/lib/supabase/types';
 import { getListStats } from '@/lib/brevo';
 import { PageHead, Wide } from '@/components/v2/Page';
 import { anton } from '@/components/v2/Plakat/fonts';
 import { ShellWrap } from '../_components/MemberShell';
 import { MemberPage } from '../_components/MemberPage';
+import { aktionLabel, zielLabel } from './_components/protokoll';
+import { hatZettel, NichtsZuTun, ZuTun } from './_components/ZuTun';
 import ui from './_components/adminUi.module.css';
 import styles from './admin.module.css';
 
@@ -26,25 +30,10 @@ export const metadata = {
 const TWENTY_FOUR_HOURS_AGO = () =>
   new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-interface AuditRow {
-  id: string;
-  action: string;
-  target_type: string;
-  target_id: string;
-  created_at: string;
-}
-
-const ACTION_LABEL: Record<string, string> = {
-  approve: 'durchgelassen',
-  reject: 'abgelehnt',
-  ban: 'gesperrt',
-  unban: 'entsperrt',
-  role_change: 'rolle geändert',
-  mfa_enroll: '2fa eingerichtet',
-  mfa_unenroll: '2fa entfernt',
-  mfa_backup_regen: 'backup-codes neu',
-  mfa_verify: '2fa bestätigt',
-};
+type AuditRow = Pick<
+  AdminAuditLogRow,
+  'id' | 'action' | 'target_type' | 'metadata' | 'created_at'
+>;
 
 const WORKPLACES = [
   { href: '/mit-glied/admin/inbox', label: 'inbox', body: 'berichte kuratieren, approve oder reject.' },
@@ -67,6 +56,7 @@ export default async function AdminDashboardPage() {
     recentAudit,
     profileOptIns,
     brevoStats,
+    aufgaben,
   ] = await Promise.all([
     countStories(service, { status: 'pending' }),
     countStoriesFlaggedHigh(service),
@@ -77,9 +67,8 @@ export default async function AdminDashboardPage() {
     loadRecentAudit(service, 6),
     countProfileOptIns(service),
     getListStats(),
+    loadAufgaben(session),
   ]);
-
-  const needsAttention = pending > 0 || flagHighPending > 0;
 
   return (
     <ShellWrap session={session} pageLabel="admin">
@@ -87,22 +76,10 @@ export default async function AdminDashboardPage() {
       <PageHead
         eyebrow="admin"
         title="admin."
-        lead="kuratieren, sperren, sichten."
+        lead={aufgaben?.length === 0 ? <NichtsZuTun /> : 'kuratieren, sperren, sichten.'}
         size="klein"
       >
-        {needsAttention ? (
-          <Link href="/mit-glied/admin/inbox" className={ui.attention}>
-            <span className={ui.attentionEyebrow}>was wartet</span>
-            <span className={ui.attentionLine}>
-              {pending === 1 ? 'ein bericht in der inbox.' : `${pending} berichte in der inbox.`}
-            </span>
-            {flagHighPending > 0 && (
-              <span className={ui.attentionFlag}>
-                {flagHighPending} davon mit flag-high. zuerst sichten.
-              </span>
-            )}
-          </Link>
-        ) : undefined}
+        {hatZettel(aufgaben) && <ZuTun aufgaben={aufgaben} />}
       </PageHead>
 
       <div className={anton.variable}>
@@ -175,9 +152,9 @@ export default async function AdminDashboardPage() {
                 <li key={row.id} className={ui.row}>
                   <div className={[ui.rowStatic, styles.recent].join(' ')}>
                     <span className={ui.action} data-action={row.action}>
-                      {ACTION_LABEL[row.action] ?? row.action}
+                      {aktionLabel(row)}
                     </span>
-                    <span className={ui.rowMeta}>{row.target_type}</span>
+                    <span className={ui.rowMeta}>{zielLabel(row.target_type)}</span>
                     <span className={ui.time}>{formatRelativeTime(row.created_at)}</span>
                   </div>
                 </li>
@@ -295,7 +272,7 @@ async function countProfileOptIns(service: any): Promise<number> {
 async function loadRecentAudit(service: any, limit: number): Promise<AuditRow[]> {
   const { data, error } = await service
     .from('admin_audit_log')
-    .select('id, action, target_type, target_id, created_at')
+    .select('id, action, target_type, metadata, created_at')
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error) {

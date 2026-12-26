@@ -8,7 +8,7 @@
  * MEMBER_SECURITY.md §8a (Submit-Confirm-Voice prompt-sensitiv).
  */
 
-import type { PromptKey, AgeRange, StoryStatus } from '@/lib/supabase/types';
+import type { PromptKey, AgeRange, StoryRow, StoryStatus } from '@/lib/supabase/types';
 import { MACHER } from '@/content/macher';
 
 export type StoryFormState =
@@ -35,11 +35,20 @@ export const PROMPT_LABEL = Object.fromEntries(
 ) as Record<PromptKey, string>;
 
 /** So heißt der Stand eines eigenen Berichts, überall gleich. */
-export const STATUS_LABEL: Record<StoryStatus, string> = {
+const STATUS_LABEL: Record<StoryStatus, string> = {
   pending: `liegt bei ${MACHER}`,
   approved: 'erschienen',
   rejected: 'nicht durch',
 };
+
+/** War erschienen und steht nicht mehr auf der Website. Nie Erschienenes hat kein `approved_at`. */
+export function istHeruntergenommen(text: Pick<StoryRow, 'status' | 'approved_at'>): boolean {
+  return text.status === 'rejected' && text.approved_at !== null;
+}
+
+export function standLabel(story: Pick<StoryRow, 'status' | 'approved_at'>): string {
+  return istHeruntergenommen(story) ? 'heruntergenommen' : STATUS_LABEL[story.status];
+}
 
 /** Der Anfang eines Berichts für Listen und kleine Blätter, nie mitten im Wort zu Ende. */
 export function excerpt(body: string, max = 140): string {

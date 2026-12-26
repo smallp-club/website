@@ -46,3 +46,11 @@
   grid-area: when;
   text-align: right;
 }
+
+/* Der Grund steht unter der Zeile, über die volle Breite. */
+.grund {
+  grid-column: 1 / -1;
+  margin: 0;
+  max-width: var(--v2-measure);
+  color: var(--spc-black);
+}

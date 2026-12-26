@@ -9,6 +9,7 @@ import type { StoryRow } from '@/lib/supabase/types';
 import { EndLink, PageHead, Wide } from '@/components/v2/Page';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
+import { adminStand } from '../_components/protokoll';
 import ui from '../_components/adminUi.module.css';
 import styles from './brigading.module.css';
 import { Clubname } from '@/components/v2/Clubname';
@@ -27,12 +28,6 @@ const DATE_TIME = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin',
 });
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: 'in prüfung',
-  approved: 'veröffentlicht',
-  rejected: 'nicht durch',
-};
-
 export default async function AdminBrigadingPage() {
   const session = await requireAdminWithMfa();
   const service = createSupabaseServiceClient();
@@ -40,7 +35,7 @@ export default async function AdminBrigadingPage() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const storiesTable = service.from('stories') as any;
   const { data, error } = await storiesTable
-    .select('id, pseudonym, prompt_key, body, status, flags, created_at')
+    .select('id, pseudonym, prompt_key, body, status, flags, created_at, approved_at')
     .contains('flags', ['flag_high:brigading_wave'])
     .order('created_at', { ascending: false })
     .limit(200);
@@ -92,7 +87,7 @@ export default async function AdminBrigadingPage() {
                           </span>
                           <span className={ui.rowMeta}>
                             <span className={ui.status} data-status={s.status}>
-                              {STATUS_LABEL[s.status] ?? s.status}
+                              {adminStand(s)}
                             </span>
                           </span>
                           <span className={ui.preview}>

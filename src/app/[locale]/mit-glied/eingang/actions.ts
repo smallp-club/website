@@ -64,13 +64,13 @@ export async function deleteAccountAction() {
     .neq('status', 'approved');
 
   // Schritt 2: approved Stories anonymisieren (pseudonym → ex-marker)
+  // Ohne Statusfilter: Wird ein Bericht genau jetzt heruntergenommen, bliebe sonst der alte Name.
   // Der user_id-NULL-Setter passiert automatisch durch FK SET NULL bei
   // Schritt 3 — wir machen ihn hier nicht selbst, damit das Update als
   // einzelne atomare Operation läuft.
   const { error: renameError } = await storiesTable
     .update({ pseudonym: exPseudonym })
-    .eq('user_id', session.user.id)
-    .eq('status', 'approved');
+    .eq('user_id', session.user.id);
 
   // Danach lässt sich ein Bericht keinem Konto mehr zuordnen. Scheitert das
   // Umbenennen, bliebe der alte Name für immer stehen: also vorher abbrechen.

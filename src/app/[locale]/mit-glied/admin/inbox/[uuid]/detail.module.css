@@ -42,9 +42,39 @@
   margin-top: 1.5rem;
 }
 
+/* Abhaken, getrennt von der Entscheidung darüber */
+.gelesen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  max-width: 38rem;
+  margin-block: 1.5rem 0.5rem;
+}
+
+/* Meldungen auf dem Zettel neben dem Text */
+.meldung {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.meldung + .meldung {
+  margin-top: 0.75rem;
+}
+
+.meldungZeit {
+  display: block;
+  font-size: var(--v2-caption);
+}
+
 .banDetails {
   margin-top: 2.5rem;
   border-top: 1.5px solid var(--spc-black);
+}
+
+.banDetails[data-in-zeile] {
+  margin-top: 0;
+  border-top: 0;
 }
 
 .banSummary {
