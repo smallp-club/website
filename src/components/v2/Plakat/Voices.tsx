@@ -86,8 +86,7 @@ export function Voices({ notes }: { notes: ReadonlyArray<VoiceNote> }) {
               <div className={styles.notePrompt}>
                 <span className={styles.notePromptLabel}>hier ist noch platz.</span>
                 <span className={styles.notePromptBlank}>
-                  schreiben geht gerade nicht. wir wollen dich vorher ausdrücklich fragen, ob wir
-                  deinen text zeigen dürfen, und diese frage fehlt noch.
+                  schreiben geht gerade nicht.
                 </span>
               </div>
             ) : (

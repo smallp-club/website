@@ -1,10 +1,10 @@
 import { notFound } from 'next/navigation';
 import { requireMember } from '@/lib/members/auth';
 import { canEngage, engageAllowedAt, loadEcho, loadResonance } from '@/lib/members/resonance';
-import { loadHeruntergenommenGrund, loadOwnStory } from '@/lib/members/stories';
+import { loadGrund, loadOwnStory } from '@/lib/members/stories';
+import { zustimmungAmKonto } from '@/lib/members/zustimmung';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
-import { istHeruntergenommen } from '../neu/story-types';
 import { BerichtContent } from './BerichtContent';
 
 export const metadata = {
@@ -28,7 +28,7 @@ export default async function ErfahrungDetailPage({
     story.status === 'approved'
       ? await Promise.all([loadEcho(session, [story.id]), loadResonance(session, [story.id])])
       : [{}, {}];
-  const grund = istHeruntergenommen(story) ? await loadHeruntergenommenGrund(story) : null;
+  const grund = await loadGrund(story);
 
   return (
     <ShellWrap session={session} pageLabel="bericht">
@@ -39,6 +39,7 @@ export default async function ErfahrungDetailPage({
           grund={grund}
           resonance={resonance[story.id]}
           lockedUntil={canEngage(session) ? null : engageAllowedAt(session).toISOString()}
+          zugestimmt={zustimmungAmKonto(session.user.app_metadata) !== null}
         />
       </MemberPage>
     </ShellWrap>

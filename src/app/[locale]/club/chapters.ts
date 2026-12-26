@@ -1,5 +1,5 @@
 import type { FourPosters } from '@/components/v2/Wall3d/types';
-import { MACHER } from '@/content/macher';
+import { BINDEGLIED, MACHER, STAMMGLIED } from '@/content/macher';
 
 /** Kapitel 01 bis 04 von /club. Sie hängen als Plakate in der Unterführung. */
 export const CHAPTERS: FourPosters = [
@@ -8,7 +8,7 @@ export const CHAPTERS: FourPosters = [
     eyebrow: 'wie es anfing',
     title: 'drei freunde, ein abend.',
     text: [
-      `der mann hinter dem club heißt hier ${MACHER}. an dem abend saß er mit zwei freunden zusammen, und irgendwann ging es um penisse, um die größe und darum, dass nie einer drüber redet.`,
+      `die drei freunde heißen hier ${MACHER}, ${BINDEGLIED} und ${STAMMGLIED}. an dem abend saßen sie zusammen, und irgendwann ging es um penisse, um die größe und darum, dass nie einer drüber redet.`,
       'keiner hatte das vorher laut gesagt. alle drei kannten das gefühl seit der schule: umkleide, schwimmbad, später das erste mal mit jemandem.',
     ],
     tone: 'paper',
@@ -40,10 +40,10 @@ export const CHAPTERS: FourPosters = [
   {
     nr: '04',
     eyebrow: 'wer dahinter steht',
-    title: `${MACHER}. ruhrgebiet. bisher allein.`,
+    title: 'drei glieder. ein club.',
     text: [
-      `${MACHER} ist ein clubname, so einen bekommt hier jeder. dahinter steckt ein designer. er schreibt die texte, baut die seite und liest jeden eingereichten bericht selbst.`,
-      'ein ein-mann-club also, mit offener tür.',
+      `${MACHER} ist designer im ruhrgebiet, schreibt die texte, baut die seite und liest jeden eingereichten bericht selbst. ${BINDEGLIED} und ${STAMMGLIED} helfen mit.`,
+      'das sind clubnamen, so einen bekommt hier jeder. die tür steht offen.',
     ],
     tone: 'paper',
     img: {

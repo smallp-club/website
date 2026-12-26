@@ -161,6 +161,29 @@
   color: var(--v2-note-muted);
 }
 
+.commentGrund {
+  margin: 0.5rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--v2-deep);
+  font-size: var(--v2-small);
+  line-height: 1.5;
+  color: var(--v2-note-ink);
+  overflow-wrap: anywhere;
+}
+
+.commentGrund > span {
+  display: block;
+  color: var(--v2-note-muted);
+}
+
+.commentGrund a,
+.hint a {
+  color: var(--v2-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .commentAuthor {
   font-family: var(--font-display);
   font-weight: 600;
@@ -293,6 +316,88 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ─── Frage vor der ersten Reaktion, Nachfrage beim Löschen ──────── */
+
+.reaction[data-frage] {
+  border-color: var(--v2-deep);
+  box-shadow: inset 0 0 0 1px var(--v2-deep);
+}
+
+.frage {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--v2-body);
+  line-height: 1.3;
+  color: var(--v2-note-ink);
+}
+
+.frage:focus {
+  outline: none;
+}
+
+.note:focus {
+  outline: none;
+}
+
+.knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.leise {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  background: transparent;
+  color: var(--v2-note-ink);
+  border: 1.5px solid currentColor;
+  border-radius: var(--v2-pill);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--v2-small);
+  cursor: pointer;
+}
+
+.nachfrage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.nachfrage > .error {
+  flex-basis: 100%;
+}
+
+.textKnopf {
+  appearance: none;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: var(--font-body);
+  font-size: var(--v2-small);
+  font-weight: 600;
+  color: var(--v2-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.leise:focus-visible,
+.textKnopf:focus-visible {
+  outline: 2px solid var(--v2-deep);
+  outline-offset: 2px;
+}
+
+.leise:disabled,
+.textKnopf:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 @media (prefers-reduced-motion: reduce) {

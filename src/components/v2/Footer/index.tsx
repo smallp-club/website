@@ -21,6 +21,7 @@ const ROOMS = [
 
 const SMALL_PRINT = [
   { href: '/kontakt', label: 'kontakt' },
+  { href: '/hausregeln', label: 'hausregeln' },
   { href: '/impressum', label: 'impressum' },
   { href: '/datenschutz', label: 'datenschutz' },
   { href: '/privacy/anonym-bleiben', label: 'anonym bleiben' },

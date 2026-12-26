@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom';
 import { requestMagicLink } from '@/app/[locale]/mit-glied/actions';
 import { initialAuthFormState, type AuthFormState } from '@/app/[locale]/mit-glied/auth-types';
 import { isValidEmail, normalizeEmail } from '@/lib/email-validation';
+import { Haekchen } from '../Haekchen';
 import { useClubname } from './clubname';
 import styles from './JoinInline.module.css';
 
@@ -222,15 +223,9 @@ export function JoinInline({ turnstileSiteKey, tone = 'light', className }: Join
         </p>
         {club?.name && <input type="hidden" name="clubname" value={club.name} />}
 
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            name="newsletter"
-            className={styles.checkInput}
-            defaultChecked={zuletzt.post}
-          />
-          <span>ich will auch post, wenn es etwas zu sagen gibt, und bin mindestens 16.</span>
-        </label>
+        <Haekchen name="newsletter" defaultChecked={zuletzt.post}>
+          ich will auch post, wenn es etwas zu sagen gibt, und bin mindestens 16.
+        </Haekchen>
 
         <p className={styles.hint}>
           mit-glied wirst du auch ohne häkchen. was mit deiner mail-adresse passiert, steht im{' '}

@@ -36,4 +36,7 @@
   gap: 1.25rem;
   max-width: 30rem;
   margin-top: 1.5rem;
+  /* Die Hinweise unter den Feldern sind hier Pflichtlektüre: voller Kontrast, Luft zwischen den Zeilen. */
+  --text-muted: var(--v2-muted-on-sunken);
+  --leading-snug: 1.45;
 }

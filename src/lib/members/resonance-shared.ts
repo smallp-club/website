@@ -21,6 +21,12 @@ export interface ResonanceComment {
   createdAt: string;
   /** Eigener Kommentar, der noch auf Freigabe wartet (nur der Autor sieht ihn). */
   pending: boolean;
+  /** Vom Mit-glied selbst, also löschbar. */
+  mine: boolean;
+  /** Eigener wartender Kommentar von vor der Zustimmung. So kann er nicht erscheinen. */
+  ohneZustimmung?: boolean;
+  /** Eigener Kommentar, den der Club abgelehnt oder heruntergenommen hat. `grund` fehlt bei alten. */
+  weg?: { herunter: boolean; grund: string | null };
 }
 
 export interface StoryResonance {

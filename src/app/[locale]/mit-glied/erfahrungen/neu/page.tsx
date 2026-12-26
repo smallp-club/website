@@ -59,7 +59,7 @@ export default async function ErfahrungNeuPage({
           eyebrow="neuer bericht"
           size="klein"
           title="dein text. ein satzanfang, der rest bist du."
-          lead={`zwischen 80 und 1500 zeichen. dein clubname steht darunter, das alter ist freiwillig. ${MACHER} vom club liest jeden text. erscheint deiner, kann ihn jeder lesen, und er bleibt stehen, auch wenn du dein konto löschst. soll er weg, schreib uns vorher.`}
+          lead={`zwischen 80 und 1500 zeichen. dein clubname steht darunter, das alter ist freiwillig. ${MACHER} vom club liest jeden text. wenn deiner erscheint, kann ihn jeder lesen. du kannst ihn jederzeit zurückziehen.`}
         />
         <StoryForm pseudonym={profile.pseudonym} initialPrompt={initialPrompt} />
       </MemberPage>

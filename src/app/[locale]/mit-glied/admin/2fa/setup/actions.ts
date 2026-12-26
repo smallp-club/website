@@ -10,6 +10,7 @@ import {
 } from '@/lib/members/mfa';
 import { setAdminAal2Expiry } from '@/lib/members/admin-session';
 import type { TotpSetupFormState } from './setup-types';
+import { fehlerKurz } from '@/lib/fehler';
 
 /**
  * Verifiziert den TOTP-Code beim Setup. Bei Erfolg:
@@ -66,7 +67,7 @@ export async function verifyTotpSetupAction(
     .update({ mfa_enrolled_at: nowIso })
     .eq('user_id', session.user.id);
   if (profileError) {
-    console.error('[2fa-setup] profile update failed', profileError);
+    console.error('[2fa-setup] profile update failed', fehlerKurz(profileError));
     // Trotzdem weitermachen — der Factor IST verified in Supabase Auth.
   }
 
@@ -74,7 +75,7 @@ export async function verifyTotpSetupAction(
   try {
     codes = await generateAndStoreBackupCodes(session.user.id);
   } catch (err) {
-    console.error('[2fa-setup] backup codes failed', err);
+    console.error('[2fa-setup] backup codes failed', fehlerKurz(err));
     return {
       status: 'error',
       message:
@@ -129,7 +130,7 @@ export async function regenerateBackupCodesAction(
   try {
     codes = await generateAndStoreBackupCodes(session.user.id);
   } catch (err) {
-    console.error('[2fa-regen] insert failed', err);
+    console.error('[2fa-regen] insert failed', fehlerKurz(err));
     return {
       status: 'error',
       message: 'codes konnten nicht erzeugt werden. versuch es nochmal.',

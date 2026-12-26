@@ -1,14 +1,16 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { getCurrentMember } from '@/lib/members/auth';
+import { meldeKrise } from '@/lib/members/clubmail';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import { consumeRateLimit } from '@/lib/rate-limit';
-import { moderateStory, hasSuicideFlag } from '@/lib/members/moderation/check';
+import { gestoppt, hasSuicideFlag, moderateStory } from '@/lib/members/moderation/check';
 import { extractShingles } from '@/lib/members/moderation/shingles';
 import { SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
+import { angabenAus, neueZustimmung, pruefeAngaben, vermerk } from '@/lib/members/zustimmung';
 import type { PromptKey, AgeRange } from '@/lib/supabase/types';
-import { MACHER } from '@/content/macher';
 
 const BRIGADING_FLAG = 'flag_high:brigading_wave';
 import {
@@ -18,6 +20,7 @@ import {
   VALID_AGE_RANGES,
   type StoryFormState,
 } from './story-types';
+import { fehlerKurz } from '@/lib/fehler';
 
 /**
  * Erfahrungsbericht einreichen.
@@ -31,6 +34,8 @@ import {
  *  - Auth-Pflicht (getCurrentMember)
  *  - 24h Cooldown nach Account-Erstellung (`first_submission_allowed_at`),
  *    Legacy-Profile mit NULL werden durchgelassen
+ *  - Zustimmung in der aktuellen Fassung und „mindestens 16“, sonst wird nichts gespeichert.
+ *    Fassung und Zeit gehen im selben Insert mit in `flags`
  *  - prompt_key muss aus PROMPT_OPTIONS sein
  *  - body 80–1500 Zeichen
  *  - age_range optional, muss sonst gültig sein
@@ -65,23 +70,17 @@ export async function submitStoryAction(
     }
   }
 
-  // 1b) Rate-Limit pro User (5/24h). Der Cooldown gated nur die erste
-  // Einreichung; ohne dieses Limit könnte ein Account danach unbegrenzt
-  // die Inbox + content_shingles fluten.
-  const submitLimit = await consumeRateLimit('story_submit_per_user', session.user.id);
-  if (!submitLimit.success) {
-    return {
-      status: 'error',
-      message: 'du hast heute genug geschrieben. morgen wieder.',
-    };
-  }
+  // 2) Zustimmung. Fehlt sie, steht das in jeder Antwort mit dabei, damit niemand erst den Text
+  // und dann noch die Kästchen nachbessern muss.
+  const zustimmung = pruefeAngaben('bericht', angabenAus(formData)) ?? undefined;
 
-  // 2) Prompt-Validation
+  // 2b) Prompt-Validation
   const promptRaw = String(formData.get('prompt_key') ?? '');
   if (!VALID_PROMPT_KEYS.has(promptRaw as PromptKey)) {
     return {
       status: 'error',
       message: 'wähl einen der fünf prompts.',
+      zustimmung,
     };
   }
   const promptKey = promptRaw as PromptKey;
@@ -92,12 +91,14 @@ export async function submitStoryAction(
     return {
       status: 'error',
       message: `dein text ist zu kurz. mindestens ${STORY_BODY_MIN} zeichen.`,
+      zustimmung,
     };
   }
   if (body.length > STORY_BODY_MAX) {
     return {
       status: 'error',
       message: `dein text ist zu lang. höchstens ${STORY_BODY_MAX} zeichen.`,
+      zustimmung,
     };
   }
 
@@ -106,20 +107,34 @@ export async function submitStoryAction(
   let ageRange: AgeRange | null = null;
   if (ageRaw && ageRaw !== 'none') {
     if (!VALID_AGE_RANGES.has(ageRaw as AgeRange)) {
-      return { status: 'error', message: 'altersbereich passt nicht.' };
+      return { status: 'error', message: 'altersbereich passt nicht.', zustimmung };
     }
     ageRange = ageRaw as AgeRange;
+  }
+
+  if (zustimmung) return { status: 'error', zustimmung };
+
+  // 4b) Rate-Limit pro User (5/24h). Der Cooldown gated nur die erste
+  // Einreichung; ohne dieses Limit könnte ein Account danach unbegrenzt
+  // die Inbox + content_shingles fluten. Erst hier, damit ein vergessenes
+  // Häkchen keinen der fünf Versuche kostet.
+  const submitLimit = await consumeRateLimit('story_submit_per_user', session.user.id);
+  if (!submitLimit.success) {
+    return {
+      status: 'error',
+      message: 'du hast heute genug geschrieben. morgen wieder.',
+    };
   }
 
   // 5) Drei-Stufen-Moderation
   const moderation = moderateStory(body);
 
   if (moderation.hardReject) {
-    console.warn('[story-submit] hard-reject:', moderation.hardRejectMatch);
+    // Nur dass es einen Treffer gab, nie welchen: Protokolle liegen außerhalb der Datenbank.
+    console.warn('[story-submit] hard-reject');
     return {
       status: 'error',
-      message:
-        `dein bericht ist in unserer automatischen prüfung hängen geblieben. im text steht etwas, das sie nicht durchlässt, zum beispiel eine beleidigung oder drohung. das kann auch ein zitat sein. gespeichert haben wir den text nicht. war das ein irrtum, schick ihn uns an hello@smallp.club. dann liest ${MACHER} ihn selbst.`,
+      message: gestoppt('bericht'),
     };
   }
 
@@ -141,13 +156,14 @@ export async function submitStoryAction(
       body,
       age_range: ageRange,
       status: 'pending',
-      flags: moderation.flags,
+      flags: [...moderation.flags, vermerk(neueZustimmung('bericht'))],
     })
     .select('id')
     .single();
 
   if (error || !inserted) {
-    console.error('[story-submit]', error);
+    // Ohne `details`: Darin kann die ganze Zeile stehen, also auch der Text.
+    console.error('[story-submit]', error?.code, error?.message);
     return { status: 'error', message: 'klappt gerade nicht. probier es später nochmal.' };
   }
 
@@ -172,10 +188,13 @@ export async function submitStoryAction(
   revalidatePath('/mit-glied/erfahrungen');
   revalidatePath('/mit-glied/admin/inbox');
 
+  const krise = hasSuicideFlag(moderation.flags);
+  if (krise) after(() => meldeKrise('bericht'));
+
   return {
     status: 'success',
     promptKey,
-    showSuicideStrip: hasSuicideFlag(moderation.flags),
+    showSuicideStrip: krise,
   };
 }
 
@@ -200,7 +219,7 @@ async function applyBrigadingQuarantine(
       p_shingles: shingles,
     });
     if (rpcError) {
-      console.error('[brigading-rpc]', rpcError);
+      console.error('[brigading-rpc]', fehlerKurz(rpcError));
       return;
     }
     if (!Array.isArray(hits) || hits.length === 0) return;
@@ -215,7 +234,7 @@ async function applyBrigadingQuarantine(
       .select('id, flags')
       .in('id', affectedIds);
     if (fetchError || !Array.isArray(rows)) {
-      console.error('[brigading-fetch]', fetchError);
+      console.error('[brigading-fetch]', fehlerKurz(fetchError));
       return;
     }
 
@@ -244,6 +263,6 @@ async function applyBrigadingQuarantine(
       `[brigading-quarantine] welle erkannt — ${toUpdate.length} stories markiert (shingle-hits: ${hits.length})`,
     );
   } catch (err) {
-    console.error('[brigading-quarantine] unexpected:', err);
+    console.error('[brigading-quarantine] unexpected:', fehlerKurz(err));
   }
 }

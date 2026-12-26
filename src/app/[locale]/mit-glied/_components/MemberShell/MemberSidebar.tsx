@@ -93,11 +93,16 @@ export function MemberSidebar({
         </div>
 
         <footer className={styles.foot}>
-          <form action={logoutAction} className={styles.logoutForm}>
-            <button type="submit" className={styles.signOutBtn}>
-              ausloggen
-            </button>
-          </form>
+          <div className={styles.kontoZeile}>
+            <Link href="/mit-glied/eingang#konto" className={styles.fussLink} onClick={onClose}>
+              konto
+            </Link>
+            <form action={logoutAction} className={styles.logoutForm}>
+              <button type="submit" className={styles.fussLink}>
+                ausloggen
+              </button>
+            </form>
+          </div>
           <nav className={styles.serviceLinks} aria-label="rechtliches">
             <Link href="/impressum" onClick={onClose}>impressum</Link>
             <span aria-hidden="true">·</span>

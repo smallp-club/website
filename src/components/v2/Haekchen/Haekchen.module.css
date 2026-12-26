@@ -1,0 +1,65 @@
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-family: var(--font-body);
+  font-size: var(--v2-small);
+  line-height: 1.5;
+  color: var(--haken-ink, var(--spc-black));
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding-top: 0.25rem;
+}
+
+.input {
+  position: relative;
+  z-index: 4;
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.05rem 0 0;
+  accent-color: var(--haken-fokus, var(--spc-turquoise-deep));
+  cursor: pointer;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--haken-fokus, var(--spc-turquoise-deep));
+  outline-offset: 2px;
+}
+
+.input[aria-invalid='true'] {
+  outline: 2px solid var(--haken-fehler, var(--v2-error));
+  outline-offset: 2px;
+}
+
+.input[aria-invalid='true']:focus-visible {
+  outline-width: 3px;
+}
+
+/* Mit Meldung endet das Feld direkt unter dem Satz, sonst klafft bei einer Zeile eine Lücke.
+   Die Tippfläche bleibt 44 px hoch und reicht dafür über die Meldung. */
+.mitFehler .check {
+  position: relative;
+  min-height: 0;
+}
+
+.mitFehler .check::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2.75rem;
+}
+
+.mitFehler .check a {
+  position: relative;
+  z-index: 1;
+}
+
+/* Unter dem Satz, nicht unter dem Kästchen. */
+.fehler {
+  margin: 0.25rem 0 0.5rem 2rem;
+  font-family: var(--font-body);
+  font-size: var(--v2-small);
+  line-height: 1.5;
+  color: var(--haken-fehler, var(--v2-error));
+}

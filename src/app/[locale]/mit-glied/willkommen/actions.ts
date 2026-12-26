@@ -8,6 +8,7 @@ import { consumeRateLimit } from '@/lib/rate-limit';
 import { isClubnameFree, takeClubname } from '@/lib/members/clubname';
 import { generatePseudonyms, isValidPseudonym } from '@/lib/members/pseudonym';
 import { ROLL_BATCH_SIZE, type PseudonymFormState } from './onboarding-types';
+import { fehlerKurz } from '@/lib/fehler';
 
 /**
  * Würfelt frische Pseudonym-Vorschläge für die UI.
@@ -102,7 +103,7 @@ export async function acceptPseudonymAction(
     if (error.code === '23505') {
       return { status: 'error', message: 'den hat dir gerade jemand weggenommen. würfel nochmal.' };
     }
-    console.error('[pseudonym-accept]', error);
+    console.error('[pseudonym-accept]', fehlerKurz(error));
     return { status: 'error', message: 'klappt gerade nicht. probier es später nochmal.' };
   }
 

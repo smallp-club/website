@@ -9,7 +9,7 @@ import { Chapter, Note, Page, PageHead, Pair, pageStyles } from '@/components/v2
 import { Snapshot } from '@/components/v2/Snapshot';
 import { pageMetadata } from '@/lib/seo';
 import { Mail } from '@/components/v2/Mail';
-import { MACHER } from '@/content/macher';
+import { BINDEGLIED, MACHER, STAMMGLIED } from '@/content/macher';
 
 export const metadata = pageMetadata({
   path: '/partner',
@@ -37,8 +37,9 @@ export default function PartnerPage() {
       <Pair>
         <Chapter title="wer steckt dahinter, und wer zahlt das?">
           <p>
-            den club macht bisher einer allein, ein designer aus dem ruhrgebiet. im club hat jeder
-            einen clubnamen, dieser hier ist {MACHER}. name und anschrift stehen im{' '}
+            drei freunde. die seite hat {MACHER} gebaut, designer aus dem ruhrgebiet. {BINDEGLIED}{' '}
+            und {STAMMGLIED} helfen mit. das sind clubnamen, im club hat jeder einen. wer
+            verantwortlich ist, steht mit name und anschrift im{' '}
             <Link href="/impressum" className={pageStyles.link}>
               impressum
             </Link>

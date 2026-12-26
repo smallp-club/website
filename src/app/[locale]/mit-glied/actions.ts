@@ -19,6 +19,7 @@ import { isValidPseudonym } from '@/lib/members/pseudonym';
 import { LOGIN_PENDING_COOKIE, loginPendingCookieOptions } from '@/lib/members/login-pending';
 import { cookies } from 'next/headers';
 import type { AuthFormState } from './auth-types';
+import { fehlerKurz } from '@/lib/fehler';
 
 /**
  * Pre-Auth-Pipeline für Magic-Link-Send.
@@ -49,7 +50,7 @@ export async function requestMagicLink(
   try {
     return await requestMagicLinkInner(prev, formData);
   } catch (err) {
-    console.error('[magic-link] unhandled:', err);
+    console.error('[magic-link] unhandled:', fehlerKurz(err));
     return { status: 'error', message: 'klappt gerade nicht (fehler x). probier es später nochmal.' };
   }
 }
@@ -108,7 +109,7 @@ async function requestMagicLinkInner(
   if (!isLocalhost) {
     if (ip) {
       const ipResult = await consumeRateLimit('magic_link_per_ip', ip).catch((err) => {
-        console.error('[magic-link] rate-limit backend failed:', err);
+        console.error('[magic-link] rate-limit backend failed:', fehlerKurz(err));
         return null;
       });
       if (!ipResult) {
@@ -125,7 +126,7 @@ async function requestMagicLinkInner(
       return { status: 'error', message: 'klappt gerade nicht (fehler i). probier es später nochmal.' };
     }
     const emailResult = await consumeRateLimit('magic_link_per_email', emailHash).catch((err) => {
-      console.error('[magic-link] rate-limit backend failed:', err);
+      console.error('[magic-link] rate-limit backend failed:', fehlerKurz(err));
       return null;
     });
     if (!emailResult) {
@@ -216,7 +217,7 @@ async function sendMagicLink(
       return { status: 'error', message: 'klappt gerade nicht (fehler s). probier es später nochmal.' };
     }
   } catch (err) {
-    console.error('[magic-link] unexpected throw:', err);
+    console.error('[magic-link] unexpected throw:', fehlerKurz(err));
     return { status: 'error', message: 'klappt gerade nicht (fehler t). probier es später nochmal.' };
   }
   return null;

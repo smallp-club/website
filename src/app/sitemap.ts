@@ -19,6 +19,7 @@ const STATIC_PATHS = [
   '/normal',
   '/unterstuetzen',
   '/kontakt',
+  '/hausregeln',
   '/impressum',
   '/datenschutz',
   '/privacy/anonym-bleiben',

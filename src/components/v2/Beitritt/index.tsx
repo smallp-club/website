@@ -51,8 +51,7 @@ export function Beitritt({ lead, kopf = false, hinweis, drinnen = true }: Beitri
             <JoinInline turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
             <div className={styles.klein}>
               <p>
-                kostenlos. dein konto löschst du jederzeit selbst, nur berichte, die schon
-                erschienen sind, bleiben stehen.
+                kostenlos. dein konto löschst du jederzeit selbst, deine berichte auch.
               </p>
               {drinnen && (
                 <p>

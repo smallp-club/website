@@ -1,8 +1,9 @@
-import { Chapter, Nachschlagen, Note, Page, PageHead } from '@/components/v2/Page';
+import { Chapter, Nachschlagen, Note, Page, PageHead, pageStyles } from '@/components/v2/Page';
 
 import styles from './page.module.css';
 import { pageMetadata } from '@/lib/seo';
 import { Mail } from '@/components/v2/Mail';
+import { MELDUNG_PER_MAIL } from '@/content/macher';
 
 export const metadata = pageMetadata({
   path: '/impressum',
@@ -12,6 +13,7 @@ export const metadata = pageMetadata({
 
 const KAPITEL = [
   { id: 'inhalte', label: 'inhalte und links' },
+  { id: 'meldungen', label: 'meldungen' },
   { id: 'urheberrecht', label: 'urheberrecht' },
   { id: 'anbieter', label: 'anbieter und anschrift' },
 ];
@@ -33,6 +35,30 @@ export default function ImpressumPage() {
             Für unsere eigenen Texte sind wir verantwortlich. Berichte und Kommentare schreiben
             Mit-glieder. Hältst du einen Text oder einen Link für rechtswidrig, schreib uns:{' '}
             <Mail an="hello" />.
+          </p>
+        </Chapter>
+
+        <Chapter id="meldungen" title="meldungen">
+          <p>
+            Zentrale Kontaktstelle für Behörden und für alle, die den Club nutzen (Art. 11 und 12
+            der Verordnung (EU) 2022/2065): <Mail an="hello" />, auf Deutsch oder Englisch.
+          </p>
+          <p>
+            Hältst du einen Bericht oder Kommentar für rechtswidrig, melde ihn direkt darunter oder
+            per Mail. Schreib uns den Clubnamen, das Datum und warum.
+          </p>
+          {MELDUNG_PER_MAIL && (
+            <p>
+              Willst du eine Antwort, melde ihn per Mail. Dann bestätigen wir den Eingang und sagen dir,
+              was wir entschieden haben und was du dagegen tun kannst.
+            </p>
+          )}
+          <p>
+            Was hier nicht erscheint und wie du einer Entscheidung widersprichst, steht in den{' '}
+            <a href="/hausregeln" className={pageStyles.link}>
+              Hausregeln
+            </a>
+            .
           </p>
         </Chapter>
 
@@ -61,7 +87,7 @@ Deutschland`}
             <br />
             Kethe Theermann, Anschrift wie oben
           </p>
-          <Note>stand: 25. dezember 2026</Note>
+          <Note>stand: 26. dezember 2026</Note>
         </Chapter>
       </Nachschlagen>
     </Page>

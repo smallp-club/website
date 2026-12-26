@@ -29,7 +29,7 @@ export const metadata = pageMetadata({
 });
 
 interface MitGliedPageProps {
-  searchParams: Promise<{ deleted?: string; error?: string }>;
+  searchParams: Promise<{ deleted?: string; berichte?: string; error?: string }>;
 }
 
 const ERROR_VOICE: Record<string, { heading: string; body: ReactNode }> = {
@@ -56,7 +56,7 @@ const ERROR_VOICE: Record<string, { heading: string; body: ReactNode }> = {
 };
 
 export default async function MitGliedPage({ searchParams }: MitGliedPageProps) {
-  const { deleted, error } = await searchParams;
+  const { deleted, berichte, error } = await searchParams;
   const errorVoice = error ? ERROR_VOICE[error] : undefined;
 
   // Eingeloggte User landen direkt im Mitgliederbereich. Ausnahmen: nach
@@ -75,7 +75,10 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
       ? {
           eyebrow: 'gelöscht',
           heading: 'dein konto ist weg.',
-          body: 'deine mail auch. berichte, die schon erschienen sind, stehen ohne dich weiter da. wenn du wiederkommst, fängst du neu an.',
+          body:
+            berichte === 'bleiben'
+              ? 'deine mail auch. deine erschienenen berichte stehen unter geändertem namen weiter da. wenn du wiederkommst, fängst du neu an.'
+              : 'deine mail und deine berichte auch. wenn du wiederkommst, fängst du neu an.',
         }
       : errorVoice
         ? { eyebrow: undefined, ...errorVoice }
@@ -115,11 +118,11 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
             SCHREIBEN_OFFEN
               ? {
                   lead: 'deine eigenen berichte.',
-                  text: `ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. wer den club macht, clubname ${MACHER}, liest den text. erst dann erscheint er unter stimmen, mit deinem clubnamen. nicht jeder kommt durch. kennt ein anderes mit-glied, was du beschreibst, kann es einen zettel an deinen bericht kleben.`,
+                  text: `ab dem zweiten tag kannst du aufschreiben, was du erlebt hast. ${MACHER} vom club liest den text. erst dann erscheint er unter stimmen, mit deinem clubnamen. nicht jeder kommt durch. kennt ein anderes mit-glied, was du beschreibst, kann es einen zettel an deinen bericht kleben.`,
                 }
               : {
                   lead: 'die stimmen.',
-                  text: 'bisher ein bericht, vom club selbst geschrieben. schreiben, kommentieren und reagieren geht gerade nicht. wir wollen dich vorher ausdrücklich fragen, ob wir das speichern und zeigen dürfen, und diese frage fehlt hier noch.',
+                  text: 'bisher ein bericht, vom club selbst geschrieben. schreiben, kommentieren und reagieren geht gerade nicht.',
                 },
             {
               lead: 'die mit-glied-karte.',
@@ -142,7 +145,7 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
             items={[
               {
                 lead: 'was wir speichern:',
-                text: 'deine mail, deinen clubnamen, den tag deines beitritts, ob du post von uns willst, und was du schreibst: berichte, kommentare, reaktionen. dazu deine altersgruppe, wenn du sie bei einem bericht angibst.',
+                text: 'deine mail, deinen clubnamen, den tag deines beitritts, ob du post von uns willst, und was du schreibst: berichte, kommentare, reaktionen. dazu, wann du dem zugestimmt hast, und deine altersgruppe, wenn du sie bei einem bericht angibst.',
               },
               {
                 lead: 'was wir nicht speichern:',
@@ -158,13 +161,7 @@ export default async function MitGliedPage({ searchParams }: MitGliedPageProps) 
               },
               {
                 lead: 'was bleibt:',
-                text: (
-                  <>
-                    berichte, die schon erschienen sind, bleiben stehen. vor deinem namen steht dann
-                    „alter-“, „alte-“ oder „altes-“. sollen sie auch weg, schreib uns, bevor du dein
-                    konto löschst: <Mail an="hello" />.
-                  </>
-                ),
+                text: 'ist ein bericht von dir erschienen, fragen wir beim löschen, ob er mitgeht oder unter geändertem namen stehen bleibt. haben wir mal was von dir nicht freigegeben oder heruntergenommen, bleibt der grund in unserem protokoll. einzelne berichte ziehst du jederzeit zurück.',
               },
             ]}
           />

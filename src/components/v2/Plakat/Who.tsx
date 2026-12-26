@@ -3,7 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { PaperSkin } from '../PaperSkin';
 import { Tape } from '../Tape';
 import styles from './Plakat.module.css';
-import { MACHER } from '@/content/macher';
+import { BINDEGLIED, MACHER, STAMMGLIED } from '@/content/macher';
 
 /** Was der Club macht. Jeder Zettel ist als Ganzes der Link. */
 const DOES = [
@@ -31,7 +31,7 @@ const DOES = [
  * Section 2 — wer wir sind, was wir machen.
  *
  * Die Geschichte kommt, bevor die Seite irgendetwas behauptet. Fakten dazu
- * stehen auf /club (drei freunde, ein abend, bisher allein, sticker).
+ * stehen auf /club (drei freunde, ein abend, wer was macht, sticker).
  * Keine Bewegung: hier soll gelesen werden.
  */
 export function Who() {
@@ -62,9 +62,9 @@ export function Who() {
           gab es sticker, dann diesen club.
         </p>
         <p className={styles.whoBody}>
-          den mache ich, bisher allein. hier heiße ich {MACHER}, denn einen clubnamen bekommt jeder.
-          ich schreibe die texte, baue die seite und lese selbst, was ihr mir schickt. die tür steht
-          offen.
+          einen clubnamen bekommt hier jeder. ich bin {MACHER}, die anderen beiden heißen {BINDEGLIED}{' '}
+          und {STAMMGLIED}. ich habe die seite gebaut und lese selbst, was ihr uns schickt. die
+          beiden helfen mit. die tür steht offen.
         </p>
       </div>
 

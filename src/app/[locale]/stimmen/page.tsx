@@ -25,6 +25,7 @@ import { getCurrentMember } from '@/lib/members/auth';
 import { canEngage, engageAllowedAt, loadResonance } from '@/lib/members/resonance';
 import type { StoryResonance as StoryResonanceData } from '@/lib/members/resonance-shared';
 import { StoryResonance } from './_components/StoryResonance';
+import { zustimmungAmKonto } from '@/lib/members/zustimmung';
 import type { StoryRow } from '@/lib/supabase/types';
 import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import { PROMPT_LABEL, PROMPT_OPTIONS } from '../mit-glied/erfahrungen/neu/story-types';
@@ -32,6 +33,7 @@ import { ReportForm } from './_components/ReportForm';
 import styles from './stimmen.module.css';
 import { pageMetadata } from '@/lib/seo';
 import { MACHER, VOM_CLUB, VOM_CLUB_TEXT } from '@/content/macher';
+import { fehlerKurz } from '@/lib/fehler';
 
 export const metadata = pageMetadata({
   path: '/stimmen',
@@ -75,11 +77,11 @@ export default async function StimmenPage() {
       .limit(100);
 
     if (error) {
-      console.error('[stimmen-list]', error);
+      console.error('[stimmen-list]', fehlerKurz(error));
     }
     rows = (data as StoryRow[]) ?? [];
   } catch (err) {
-    console.error('[stimmen-list] supabase unavailable:', err);
+    console.error('[stimmen-list] supabase unavailable:', fehlerKurz(err));
   }
 
   // Resonanz nur für eingeloggte Mitglieder laden. Ohne Session verlassen
@@ -94,7 +96,7 @@ export default async function StimmenPage() {
         rows.map((r) => r.id),
       );
     } catch (err) {
-      console.error('[stimmen-resonance]', err);
+      console.error('[stimmen-resonance]', fehlerKurz(err));
     }
     lockedUntil = canEngage(member) ? null : engageAllowedAt(member).toISOString();
   }
@@ -113,7 +115,7 @@ export default async function StimmenPage() {
       </ul>
       <Note>
         {SCHREIBEN_OFFEN
-          ? `kein feed, kein ranking. mit-glieder können reagieren und kommentieren, ${MACHER} vom club liest jeden kommentar vorher.`
+          ? `kein feed, kein ranking. mit-glieder können reagieren und kommentieren, ${MACHER} liest jeden kommentar vorher.`
           : 'kein feed, kein ranking. reagieren und kommentieren geht gerade nicht.'}
       </Note>
     </div>
@@ -140,7 +142,8 @@ export default async function StimmenPage() {
                     zusatz={VOM_CLUB.includes(row.id) ? VOM_CLUB_TEXT : undefined}
                   />
                   <ReportForm
-                    storyId={row.id}
+                    was="bericht"
+                    id={row.id}
                     turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
                   />
                 </>
@@ -151,6 +154,7 @@ export default async function StimmenPage() {
                   storyId={row.id}
                   initial={resonance[row.id]!}
                   lockedUntil={lockedUntil}
+                  zugestimmt={zustimmungAmKonto(member.user.app_metadata) !== null}
                 />
               )}
             </Bericht>
@@ -160,7 +164,7 @@ export default async function StimmenPage() {
       {rows.some((r) => /^alte[rs]?-/.test(r.pseudonym ?? '')) && (
         <Note>
           berichte mit „alter-“, „alte-“ oder „altes-“ vor dem namen stammen von mit-gliedern, die
-          ihr konto gelöscht haben. ihr bericht bleibt.
+          ihr konto gelöscht haben. ihr bericht ist stehen geblieben.
         </Note>
       )}
     </>
@@ -172,7 +176,7 @@ export default async function StimmenPage() {
         place="kacheln"
         eyebrow="stimmen"
         title={kopfTitel(rows.length)}
-        lead={`mit-glieder schreiben über penisse, den vergleich und was das mit ihnen macht. wer den club macht, heißt hier ${MACHER} und liest jeden bericht, bevor er erscheint.`}
+        lead={`mit-glieder schreiben über penisse, den vergleich und was das mit ihnen macht. ${MACHER} vom club liest jeden bericht, bevor er erscheint.`}
         aside={
           <div>
             <Snapshot
@@ -189,7 +193,7 @@ export default async function StimmenPage() {
       {rows.length === 0 ? (
         <Chapter title="hier steht noch kein bericht." aside={satzanfaenge}>
           <p>der club ist jung, und hier erscheint nur, was jemand selbst aufgeschrieben hat.</p>
-          {SCHREIBEN_OFFEN && <p>die ersten texte schreibt {MACHER} vom club.</p>}
+          {SCHREIBEN_OFFEN && <p>die ersten texte schreibt {MACHER}.</p>}
         </Chapter>
       ) : rows.length < 3 ? (
         <Chapter
@@ -205,15 +209,27 @@ export default async function StimmenPage() {
         </>
       )}
 
-      <EndLink
-        line={
-          SCHREIBEN_OFFEN
-            ? 'selbst was aufschreiben? das geht als mit-glied, ab dem zweiten tag. du brauchst nur eine mail.'
-            : 'selbst was aufschreiben geht gerade nicht. dabei sein schon, du brauchst nur eine mail.'
-        }
-        href="/mit-glied"
-        label="mit-glied werden"
-      />
+      {member ? (
+        <EndLink
+          line={
+            SCHREIBEN_OFFEN
+              ? 'selbst was aufschreiben? such dir einen satzanfang aus, der rest bist du.'
+              : 'selbst was aufschreiben geht gerade nicht.'
+          }
+          href={SCHREIBEN_OFFEN ? '/mit-glied/erfahrungen/neu' : '/mit-glied/eingang'}
+          label={SCHREIBEN_OFFEN ? 'bericht schreiben' : 'zur übersicht'}
+        />
+      ) : (
+        <EndLink
+          line={
+            SCHREIBEN_OFFEN
+              ? 'selbst was aufschreiben? das geht als mit-glied, ab dem zweiten tag. du brauchst nur eine mail.'
+              : 'selbst was aufschreiben geht gerade nicht. dabei sein schon, du brauchst nur eine mail.'
+          }
+          href="/mit-glied"
+          label="mit-glied werden"
+        />
+      )}
     </Page>
   );
 }

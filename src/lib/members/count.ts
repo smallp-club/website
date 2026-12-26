@@ -15,6 +15,7 @@
 
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import { MACHER } from '@/content/macher';
+import { fehlerKurz } from '@/lib/fehler';
 
 export async function getMemberCount(): Promise<number> {
   try {
@@ -24,12 +25,12 @@ export async function getMemberCount(): Promise<number> {
       .select('*', { count: 'exact', head: true });
 
     if (error) {
-      console.error('[getMemberCount]', error);
+      console.error('[getMemberCount]', fehlerKurz(error));
       return 0;
     }
     return count ?? 0;
   } catch (err) {
-    console.error('[getMemberCount] unexpected:', err);
+    console.error('[getMemberCount] unexpected:', fehlerKurz(err));
     return 0;
   }
 }
@@ -40,7 +41,7 @@ export async function getMemberCount(): Promise<number> {
  * nicht Conversion-Kennzahl. Voice wechselt mit Größe:
  *
  *   ≤ 0      → null (Caption versteckt)
- *   = 1      → „1 mit-glied. zipfel. der rest kommt." (Bootstrap-Tag)
+ *   = 1      → „1 mit-glied. gründungsglied. der rest kommt." (Bootstrap-Tag)
  *   < 100    → „der club ist klein. das ist okay."
  *   < 1000   → „wir reden noch leise."
  *   ≥ 1000   → „das ist eine bewegung."

@@ -28,7 +28,7 @@ interface Card {
 const CARDS: ReadonlyArray<Card> = [
   {
     ask: 'wer steckt dahinter?',
-    answer: `ein designer, bisher allein, clubname ${MACHER}. keine praxis, keine therapie, keine pille.`,
+    answer: `drei freunde. die seite hat ${MACHER} gebaut, von beruf designer. keine praxis, keine therapie, keine pille.`,
     link: { href: '/club', label: 'mehr über den club' },
     tilt: -0.7,
   },

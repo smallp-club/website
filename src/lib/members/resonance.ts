@@ -14,6 +14,9 @@ import type { MemberSession } from '@/lib/members/auth';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import type { ReactionKind } from '@/lib/supabase/types';
 import { REACTION_KINDS, type Echo, type StoryResonance } from './resonance-shared';
+import { ladeGruende } from './gruende';
+import { zustimmungAn } from './zustimmung';
+import { fehlerKurz } from '@/lib/fehler';
 
 const ENGAGE_DELAY_MS = 24 * 60 * 60 * 1000;
 
@@ -35,7 +38,7 @@ function emptyResonance(): StoryResonance {
 
 /**
  * Lädt Reaktionen und sichtbare Kommentare für eine Liste von Berichten.
- * Sichtbar = freigegeben, plus eigene, noch wartende Kommentare.
+ * Sichtbar = freigegeben, plus eigene, die noch warten oder nicht durch sind.
  * Gibt nie user_ids anderer Mitglieder heraus.
  */
 export async function loadResonance(
@@ -59,14 +62,14 @@ export async function loadResonance(
   const [reactionsRes, commentsRes] = await Promise.all([
     reactionsTable.select('story_id, user_id, kind').in('story_id', storyIds),
     commentsTable
-      .select('id, story_id, user_id, pseudonym, body, status, created_at')
+      .select('id, story_id, user_id, pseudonym, body, status, flags, created_at, approved_at')
       .in('story_id', storyIds)
-      .or(`status.eq.approved,and(status.eq.pending,user_id.eq.${userId})`)
+      .or(`status.eq.approved,user_id.eq.${userId}`)
       .order('created_at', { ascending: true }),
   ]);
 
-  if (reactionsRes.error) console.error('[resonance-reactions]', reactionsRes.error);
-  if (commentsRes.error) console.error('[resonance-comments]', commentsRes.error);
+  if (reactionsRes.error) console.error('[resonance-reactions]', fehlerKurz(reactionsRes.error));
+  if (commentsRes.error) console.error('[resonance-comments]', fehlerKurz(commentsRes.error));
 
   for (const r of (reactionsRes.data ?? []) as Array<{
     story_id: string;
@@ -80,23 +83,35 @@ export async function loadResonance(
     if (r.user_id === userId) entry.mine = r.kind;
   }
 
-  for (const c of (commentsRes.data ?? []) as Array<{
+  const zeilen = (commentsRes.data ?? []) as Array<{
     id: string;
     story_id: string;
     user_id: string;
     pseudonym: string;
     body: string;
     status: string;
+    flags: string[] | null;
     created_at: string;
-  }>) {
+    approved_at: string | null;
+  }>;
+  const weg = zeilen.filter((c) => c.status === 'rejected' && c.user_id === userId);
+  const gruende = await ladeGruende('comment', weg.map((c) => c.id));
+
+  for (const c of zeilen) {
     const entry = result[c.story_id];
     if (!entry) continue;
+    const pending = c.status === 'pending';
     entry.comments.push({
       id: c.id,
       pseudonym: c.pseudonym,
       body: c.body,
       createdAt: c.created_at,
-      pending: c.status === 'pending',
+      pending,
+      mine: c.user_id === userId,
+      ...(pending && !zustimmungAn('resonanz', c.flags) && { ohneZustimmung: true }),
+      ...(c.status === 'rejected' && {
+        weg: { herunter: c.approved_at !== null, grund: gruende.get(c.id) ?? null },
+      }),
     });
   }
 
@@ -132,8 +147,8 @@ export async function loadEcho(
       .neq('user_id', userId),
   ]);
 
-  if (reactionsRes.error) console.error('[echo-reactions]', reactionsRes.error);
-  if (commentsRes.error) console.error('[echo-comments]', commentsRes.error);
+  if (reactionsRes.error) console.error('[echo-reactions]', fehlerKurz(reactionsRes.error));
+  if (commentsRes.error) console.error('[echo-comments]', fehlerKurz(commentsRes.error));
 
   const zaehle = (storyId: string, was: keyof Echo) => {
     const echo = (result[storyId] ??= { kenn_ich: 0, danke: 0, regt_an: 0, comments: 0 });

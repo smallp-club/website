@@ -414,7 +414,7 @@ function sorten(druckSchrift: string, hand: string): Zettel[] {
         });
         linie(g, 10, y0 + 72, w - 10, y0 + 72, 'rgba(0,0,0,.45)');
         for (const x of [10, 36, w - 10]) linie(g, x, y0, x, y0 + 72, 'rgba(0,0,0,.45)');
-        ['zipfel', 'zipfel', 'auch zipfel'].forEach((z, i) =>
+        ['bindeglied', 'stammglied', 'mal sehen'].forEach((z, i) =>
           schreib(g, [z], 42, y0 + 17 + i * 24, 18, TINTE, 1, -0.03, 14),
         );
       },

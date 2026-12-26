@@ -5,7 +5,7 @@ import ui from './adminUi.module.css';
 
 const SATZ: Record<Aufgabe['art'], [einer: string, viele: string]> = {
   krise: ['ein text mit krisenwort', 'texte mit krisenwort'],
-  gemeldet: ['ein bericht ist gemeldet', 'berichte sind gemeldet'],
+  gemeldet: ['ein text ist gemeldet', 'texte sind gemeldet'],
   berichte: ['ein bericht wartet', 'berichte warten'],
   kommentare: ['ein kommentar wartet', 'kommentare warten'],
 };

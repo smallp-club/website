@@ -21,7 +21,7 @@ export const PLACES = {
   klingel: { ink: 'dark', hint: 'klingel mal.', ding: true },
   /** Impressum. Stecknadeln. */
   kork: { ink: 'dark', hint: 'pinn was dazu.' },
-  /** AGB. Klemmleiste. */
+  /** Hausregeln. Klemmleiste. Kommen die AGB, brauchen sie einen eigenen Ort. */
   tafel: { ink: 'light', hint: 'mal was hin. wird gewischt.' },
   /** Anonym bleiben. Saugnäpfe. */
   riffelglas: { ink: 'dark', hint: 'da ist wer. mehr sieht keiner.', ding: true },

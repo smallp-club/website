@@ -506,7 +506,7 @@ export function Massband() {
         </div>
 
         <div className={styles.say}>
-          <h1 className={styles.title}>diese seite gibt&apos;s nicht.</h1>
+          <h1 className={styles.title}>diese seite gibt’s nicht.</h1>
           <p className={styles.voice} aria-live="polite">
             {voice}
           </p>

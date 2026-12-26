@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { Chapter } from '@/components/v2/Page';
 import styles from './eingang.module.css';
 import { Clubname } from '@/components/v2/Clubname';
+import { ZustimmungZeile, type ZustimmungZeileProps } from './ZustimmungZeile';
 
 interface KontoChapterProps {
   pseudonym: string;
   joinedDate: string;
   newsletterOptIn: boolean;
   newsletterAction: (formData: FormData) => Promise<void>;
+  zustimmung: ZustimmungZeileProps;
 }
 
 export function KontoChapter({
@@ -17,9 +19,10 @@ export function KontoChapter({
   joinedDate,
   newsletterOptIn,
   newsletterAction,
+  zustimmung,
 }: KontoChapterProps) {
   return (
-    <Chapter eyebrow="konto">
+    <Chapter id="konto" eyebrow="konto">
       <dl className={styles.kontoList}>
         <div className={styles.kontoRow}>
           <dt>clubname</dt>
@@ -43,6 +46,7 @@ export function KontoChapter({
             </form>
           </dd>
         </div>
+        <ZustimmungZeile {...zustimmung} />
         <div className={styles.kontoRow}>
           <dt>austritt</dt>
           <dd>

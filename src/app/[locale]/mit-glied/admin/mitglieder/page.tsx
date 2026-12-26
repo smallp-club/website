@@ -15,6 +15,7 @@ import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
 import ui from '../_components/adminUi.module.css';
 import { Clubname } from '@/components/v2/Clubname';
+import { fehlerKurz } from '@/lib/fehler';
 
 export const metadata = {
   title: 'admin · mit-glieder.',
@@ -48,8 +49,8 @@ export default async function AdminMembersPage() {
       service.from('stories').select('user_id, status').not('user_id', 'is', null),
     ]);
 
-  if (profileError) console.error('[admin-mitglieder] profiles', profileError);
-  if (storyError) console.error('[admin-mitglieder] stories', storyError);
+  if (profileError) console.error('[admin-mitglieder] profiles', fehlerKurz(profileError));
+  if (storyError) console.error('[admin-mitglieder] stories', fehlerKurz(storyError));
 
   const profiles = (profileData as Profile[] | null) ?? [];
   const stories = (storyData as Array<{ user_id: string; status: StoryStatus }> | null) ?? [];

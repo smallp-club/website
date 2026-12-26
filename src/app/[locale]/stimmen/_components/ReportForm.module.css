@@ -71,17 +71,23 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
   cursor: pointer;
-  min-height: 36px;
+  min-height: 44px;
 }
 
 .submit {
-  background-color: var(--text-strong);
-  color: var(--text-on-inverse);
+  background-color: var(--v2-act);
+  color: var(--v2-on-act);
   border: none;
 }
 
-.submit:hover {
-  background-color: var(--spc-ink, #000);
+.submit:hover:not(:disabled) {
+  background-color: var(--v2-act-hover);
+}
+
+.submit:disabled,
+.cancel:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .cancel {
@@ -106,6 +112,10 @@
   font-size: var(--text-caption);
   color: var(--text-muted);
   font-style: italic;
+}
+
+.confirm:focus {
+  outline: none;
 }
 
 .error {

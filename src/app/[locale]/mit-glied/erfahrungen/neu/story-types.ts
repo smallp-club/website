@@ -9,12 +9,15 @@
  */
 
 import type { PromptKey, AgeRange, StoryRow, StoryStatus } from '@/lib/supabase/types';
+import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
+import type { ZustimmungsFehler } from '@/lib/members/zustimmung';
 import { MACHER } from '@/content/macher';
 
 export type StoryFormState =
   | { status: 'idle' }
   | { status: 'success'; promptKey: PromptKey; showSuicideStrip: boolean }
-  | { status: 'error'; message: string };
+  /** `message` steht am Text, `zustimmung` an den Kästchen. Mindestens eins davon ist da. */
+  | { status: 'error'; message?: string; zustimmung?: ZustimmungsFehler };
 
 export const initialStoryFormState: StoryFormState = { status: 'idle' };
 
@@ -38,7 +41,7 @@ export const PROMPT_LABEL = Object.fromEntries(
 const STATUS_LABEL: Record<StoryStatus, string> = {
   pending: `liegt bei ${MACHER}`,
   approved: 'erschienen',
-  rejected: 'nicht durch',
+  rejected: 'nicht freigegeben',
 };
 
 /** War erschienen und steht nicht mehr auf der Website. Nie Erschienenes hat kein `approved_at`. */
@@ -46,7 +49,17 @@ export function istHeruntergenommen(text: Pick<StoryRow, 'status' | 'approved_at
   return text.status === 'rejected' && text.approved_at !== null;
 }
 
-export function standLabel(story: Pick<StoryRow, 'status' | 'approved_at'>): string {
+/** Wartet, aber ohne Zustimmung: Vor dem Freigeben muss erst die Person selbst ja sagen. */
+export function brauchtZustimmung(
+  story: Pick<StoryRow, 'status'> & { zugestimmtAm: string | null },
+): boolean {
+  return SCHREIBEN_OFFEN && story.status === 'pending' && !story.zugestimmtAm;
+}
+
+export function standLabel(
+  story: Pick<StoryRow, 'status' | 'approved_at'> & { zugestimmtAm: string | null },
+): string {
+  if (brauchtZustimmung(story)) return 'wartet auf dein ja';
   return istHeruntergenommen(story) ? 'heruntergenommen' : STATUS_LABEL[story.status];
 }
 

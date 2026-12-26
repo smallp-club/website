@@ -21,6 +21,7 @@ import { getUpstashCredentials } from '@/lib/rate-limit';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
 import { isValidPseudonym } from './pseudonym';
 import { ADJECTIVES, getGender, SYNONYM_WORDS } from './pseudonym-pool';
+import { fehlerKurz } from '@/lib/fehler';
 
 /** `frei`: liegt jetzt bereit. `weg`: hat schon jemand. `offen`: lässt sich gerade nicht sagen. */
 export type Wish = 'frei' | 'weg' | 'offen';
@@ -88,7 +89,7 @@ export async function takeClubname(name: string, userId: string): Promise<boolea
     const redis = store();
     return !redis || (await hold(redis, name, `u:${userId}`, TAKE_SECONDS));
   } catch (err) {
-    console.error('[clubname] take failed:', err);
+    console.error('[clubname] take failed:', fehlerKurz(err));
     return true;
   }
 }
@@ -103,7 +104,7 @@ export async function isClubnameFree(name: string): Promise<boolean> {
     store()?.get<string>(nameKey(name)),
   ]);
   for (const r of [taken, holder])
-    if (r.status === 'rejected') console.error('[clubname] lookup failed:', r.reason);
+    if (r.status === 'rejected') console.error('[clubname] lookup failed:', fehlerKurz(r.reason));
   return !(
     (taken.status === 'fulfilled' && taken.value) ||
     (holder.status === 'fulfilled' && holder.value)
@@ -118,7 +119,7 @@ export async function wishClubname(name: string, owner: string): Promise<Wish> {
     const before = await redis.get<string>(wishKey(owner));
     if (!(await hold(redis, name, owner, HOLD_SECONDS))) return 'weg';
     const taken = await isTaken(name).catch((err) => {
-      console.error('[clubname] lookup failed:', err);
+      console.error('[clubname] lookup failed:', fehlerKurz(err));
       return null;
     });
     if (taken !== false) {
@@ -129,7 +130,7 @@ export async function wishClubname(name: string, owner: string): Promise<Wish> {
     if (before && before !== name) await letGo(redis, before, owner);
     return 'frei';
   } catch (err) {
-    console.error('[clubname] wish failed:', err);
+    console.error('[clubname] wish failed:', fehlerKurz(err));
     return 'offen';
   }
 }
@@ -142,7 +143,7 @@ export async function wishedClubname(owner: string): Promise<string | null> {
     if (!redis || !name || !isValidPseudonym(name)) return null;
     return (await redis.get<string>(nameKey(name))) === owner ? name : null;
   } catch (err) {
-    console.error('[clubname] wish lookup failed:', err);
+    console.error('[clubname] wish lookup failed:', fehlerKurz(err));
     return null;
   }
 }
@@ -156,7 +157,7 @@ export async function forgetWish(owner: string): Promise<void> {
     await letGo(redis, name, owner);
     await redis.del(wishKey(owner));
   } catch (err) {
-    console.error('[clubname] forget failed:', err);
+    console.error('[clubname] forget failed:', fehlerKurz(err));
   }
 }
 

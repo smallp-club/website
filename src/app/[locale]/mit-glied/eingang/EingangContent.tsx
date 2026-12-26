@@ -12,6 +12,7 @@ import { hatZettel, NichtsZuTun, ZuTun } from '../admin/_components/ZuTun';
 import { MitGliedKarte } from '../_components/MitGliedKarte';
 import { excerpt, PROMPT_LABEL, standLabel } from '../erfahrungen/neu/story-types';
 import { KontoChapter } from './KontoChapter';
+import type { ZustimmungZeileProps } from './ZustimmungZeile';
 import styles from './eingang.module.css';
 import { Clubname } from '@/components/v2/Clubname';
 
@@ -45,6 +46,8 @@ interface EingangContentProps {
   echo: Record<string, Echo>;
   newsletterOptIn: boolean;
   newsletterAction: (formData: FormData) => Promise<void>;
+  /** Zustimmung zu Kommentaren und Reaktionen, für das Kapitel „konto“. */
+  zustimmung: ZustimmungZeileProps;
   /** Wie viele über den eigenen Link gekommen sind. Fehlt, solange nicht gezählt wird. */
   angeworben?: number;
   /** Nur für Admins: was zu tun ist. `null`, wenn die Datenbank gerade nicht antwortet. */
@@ -58,6 +61,7 @@ export function EingangContent({
   echo,
   newsletterOptIn,
   newsletterAction,
+  zustimmung,
   angeworben,
   aufgaben,
 }: EingangContentProps) {
@@ -213,6 +217,7 @@ export function EingangContent({
         joinedDate={joinedDate}
         newsletterOptIn={newsletterOptIn}
         newsletterAction={newsletterAction}
+        zustimmung={zustimmung}
       />
     </>
   );

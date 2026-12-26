@@ -16,6 +16,7 @@
 
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
+import { fehlerKurz } from '@/lib/fehler';
 
 /**
  * Liest die Upstash-Zugangsdaten. Beim Einfügen ins Vercel-Dashboard landen
@@ -34,7 +35,7 @@ export function getUpstashCredentials(): { url: string; token: string } | null {
 }
 
 let cachedRedis: Redis | null = null;
-function getRedis(): Redis | null {
+export function getRedis(): Redis | null {
   if (cachedRedis) return cachedRedis;
   const creds = getUpstashCredentials();
   if (!creds) return null;
@@ -51,6 +52,8 @@ export type RateLimitName =
   | 'story_submit_per_user'
   | 'reaction_per_user'
   | 'comment_per_user'
+  | 'comment_report_per_user'
+  | 'krise_mail'
   | 'pseudonym_roll_per_user'
   | 'mfa_verify_per_user';
 
@@ -58,6 +61,8 @@ interface LimitConfig {
   prefix: string;
   limit: number;
   window: `${number} ${'s' | 'm' | 'h' | 'd'}`;
+  /** Fehlt Upstash, zählt die Instanz selbst, statt zu sperren. */
+  nieSperren?: true;
 }
 
 const LIMITS: Record<RateLimitName, LimitConfig> = {
@@ -82,6 +87,10 @@ const LIMITS: Record<RateLimitName, LimitConfig> = {
   reaction_per_user: { prefix: 'spc:re:u', limit: 60, window: '1 h' },
   // Kommentare landen in Kethes Inbox, Limit gegen Inbox-Flooding.
   comment_per_user: { prefix: 'spc:co:u', limit: 10, window: '24 h' },
+  // Kommentare meldet man mit Login, also zählt das Konto statt der IP.
+  comment_report_per_user: { prefix: 'spc:cr:u', limit: 10, window: '24 h' },
+  // Mail an den Club bei einem Krisenwort. Die erste muss immer durch.
+  krise_mail: { prefix: 'spc:km', limit: 3, window: '1 h', nieSperren: true },
   // Pseudonym-Würfeln gegen DB-Query-Flood auf profiles (Service-Role).
   pseudonym_roll_per_user: { prefix: 'spc:ps:u', limit: 40, window: '1 h' },
   // MFA-Verify (TOTP + Backup-Code) gegen Brute-Force des zweiten Faktors.
@@ -124,6 +133,7 @@ export async function consumeRateLimit(
   identifier: string
 ): Promise<RateLimitResult> {
   const limiter = getLimiter(name);
+  if (!limiter && LIMITS[name].nieSperren) return consumeMemoryLimit(name, identifier);
   if (!limiter) {
     // Kein Upstash konfiguriert.
     // Production: fail-closed. Ein fehlendes Limit-Backend darf nicht dazu
@@ -154,7 +164,7 @@ export async function consumeRateLimit(
     // blockieren, zählt die Instanz selbst mit. Schwächer als Redis (pro
     // Instanz, nicht global), aber Turnstile und das Supabase-Mail-Limit
     // greifen zusätzlich.
-    console.error('[rate-limit] upstash fehler, nutze speicher-limit für', name, err);
+    console.error('[rate-limit] upstash fehler, nutze speicher-limit für', name, fehlerKurz(err));
     return consumeMemoryLimit(name, identifier);
   }
 }

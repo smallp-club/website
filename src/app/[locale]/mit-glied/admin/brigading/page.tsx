@@ -13,6 +13,7 @@ import { adminStand } from '../_components/protokoll';
 import ui from '../_components/adminUi.module.css';
 import styles from './brigading.module.css';
 import { Clubname } from '@/components/v2/Clubname';
+import { fehlerKurz } from '@/lib/fehler';
 
 export const metadata = {
   title: 'admin · brigading.',
@@ -40,7 +41,7 @@ export default async function AdminBrigadingPage() {
     .order('created_at', { ascending: false })
     .limit(200);
 
-  if (error) console.error('[admin-brigading]', error);
+  if (error) console.error('[admin-brigading]', fehlerKurz(error));
 
   const rows: StoryRow[] = (data as StoryRow[] | null) ?? [];
   const buckets = bucketByHour(rows);

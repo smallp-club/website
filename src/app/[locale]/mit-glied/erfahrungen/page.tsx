@@ -4,7 +4,7 @@ import { loadEcho } from '@/lib/members/resonance';
 import { SCHREIBEN_OFFEN, SCHREIBEN_ZU } from '@/lib/members/schreiben';
 import { loadOwnStories } from '@/lib/members/stories';
 import { echoSaetze } from '@/components/v2/Bericht';
-import { Chapter, PageHead, pageStyles } from '@/components/v2/Page';
+import { Chapter, Notice, PageHead, pageStyles } from '@/components/v2/Page';
 import { ShellWrap } from '../_components/MemberShell';
 import { MemberPage } from '../_components/MemberPage';
 import {
@@ -34,7 +34,12 @@ const DATE_FORMAT = new Intl.DateTimeFormat('de-DE', {
   timeZone: 'Europe/Berlin',
 });
 
-export default async function ErfahrungenListePage() {
+export default async function ErfahrungenListePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ zurueckgezogen?: string }>;
+}) {
+  const { zurueckgezogen } = await searchParams;
   const session = await requireMember();
   const { user, profile } = session;
   const stories = await loadOwnStories(user.id);
@@ -47,13 +52,19 @@ export default async function ErfahrungenListePage() {
         <PageHead
           eyebrow="berichte"
           size="klein"
-          title={SCHREIBEN_OFFEN ? "schreib's auf. einer liest mit." : 'deine berichte.'}
+          title={SCHREIBEN_OFFEN ? 'schreib’s auf. einer liest mit.' : 'deine berichte.'}
           lead={
             SCHREIBEN_OFFEN
-              ? `ein satzanfang, dein text, dein clubname. ${MACHER} vom club liest jeden bericht, bevor er auf /stimmen erscheint. deine mail-adresse steht nirgends.`
+              ? `ein satzanfang, dein text, dein clubname. ${MACHER} vom club liest jeden bericht, bevor er unter „stimmen“ erscheint. deine mail-adresse steht nirgends.`
               : SCHREIBEN_ZU
           }
-        />
+        >
+          {zurueckgezogen === '1' && (
+            <Notice eyebrow="zurückgezogen" title="dein bericht ist weg.">
+              wir haben ihn gelöscht. stand er unter stimmen, ist er auch da weg.
+            </Notice>
+          )}
+        </PageHead>
 
         {SCHREIBEN_OFFEN && (
           <Chapter eyebrow="fang hier an" title="such dir einen satzanfang aus.">
@@ -127,6 +138,13 @@ export default async function ErfahrungenListePage() {
                 </li>
               ))}
             </ul>
+          )}
+          {!!stories?.length && (
+            <p>
+              <Link href="/stimmen" className={pageStyles.link}>
+                lesen, was andere geschrieben haben
+              </Link>
+            </p>
           )}
         </Chapter>
       </MemberPage>

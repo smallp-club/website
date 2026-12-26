@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { fehlerKurz } from '@/lib/fehler';
 
 /**
  * Löscht Cookies, Speicher und Cache dieser Seite im Browser
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest) {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.signOut({ scope: 'local' });
   } catch (err) {
-    console.error('[clear-site-data] signOut failed:', err);
+    console.error('[clear-site-data] signOut failed:', fehlerKurz(err));
   }
 
   const response = new NextResponse(null, { status: 204 });

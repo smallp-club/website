@@ -28,9 +28,10 @@ import {
 } from '@/lib/members/clubname';
 import { generatePseudonym } from '@/lib/members/pseudonym';
 import { deleteContact, requestNewsletterDoubleOptIn } from '@/lib/brevo';
-import { isBanned } from '@/lib/members/blocklist';
+import { stehtAufSperrliste } from '@/lib/members/blocklist';
 import { hashEmail } from '@/lib/hash';
 import { LOGIN_PENDING_COOKIE } from '@/lib/members/login-pending';
+import { fehlerKurz } from '@/lib/fehler';
 
 const MAX_PSEUDONYM_RETRIES = 8;
 
@@ -191,7 +192,17 @@ export async function POST(request: NextRequest) {
 
 async function completeLogin(origin: string, status: 302 | 303, user: LoggedIn) {
   // Gebannte Adresse? Account sofort wieder entfernen, Session beenden.
-  if (user.email && (await isBanned(hashEmail(user.email), null))) {
+  let gesperrt: boolean;
+  try {
+    gesperrt = !!user.email && (await stehtAufSperrliste(hashEmail(user.email), null));
+  } catch (err) {
+    // Nicht nachsehbar: niemanden reinlassen, aber auch kein Konto löschen.
+    console.error('[auth/verify] blocklist lookup failed:', fehlerKurz(err));
+    const supabase = await createSupabaseServerClient();
+    await supabase.auth.signOut({ scope: 'local' });
+    return go(origin, '/mit-glied?error=profile_create', status);
+  }
+  if (user.email && gesperrt) {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.signOut({ scope: 'global' });
     const service = createSupabaseServiceClient();
@@ -213,7 +224,7 @@ async function completeLogin(origin: string, status: 302 | 303, user: LoggedIn) 
       jar.delete({ name: CLUBNAME_COOKIE, path: '/' });
     }
   } catch (err) {
-    console.error('[auth/verify] ensureProfile failed:', err);
+    console.error('[auth/verify] ensureProfile failed:', fehlerKurz(err));
     return go(origin, '/mit-glied?error=profile_create', status);
   }
 

@@ -1,6 +1,8 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { after, NextResponse, type NextRequest } from 'next/server';
 import { Redis } from '@upstash/redis';
+import { tagesmail } from '@/lib/members/clubmail';
 import { getUpstashCredentials } from '@/lib/rate-limit';
+import { fehlerKurz } from '@/lib/fehler';
 
 /**
  * Täglicher Ping an Upstash (Vercel Cron, siehe vercel.json).
@@ -9,14 +11,19 @@ import { getUpstashCredentials } from '@/lib/rate-limit';
  * Datenbank lehnt das Rate-Limit in Production jeden Login ab (fail-closed),
  * das ist am 2026-11-05 passiert. Ein PING pro Tag hält sie aktiv.
  *
+ * Danach geht die Tagesmail an den Club raus, falls es etwas zu sagen gibt. Wer die Adresse von
+ * außen aufruft, kann höchstens die eine Mail des Tages früher auslösen.
+ *
  * Ist CRON_SECRET gesetzt, schickt Vercel es als Bearer-Token mit und nur
- * dann wird gepingt.
+ * dann passiert etwas.
  */
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (secret && request.headers.get('authorization') !== `Bearer ${secret}`) {
     return new NextResponse(null, { status: 401 });
   }
+
+  after(() => tagesmail(Boolean(secret)));
 
   const creds = getUpstashCredentials();
   if (!creds) {
@@ -28,7 +35,7 @@ export async function GET(request: NextRequest) {
     await new Redis(creds).ping();
     return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
-    console.error('[keepalive] upstash ping failed:', err);
+    console.error('[keepalive] upstash ping failed:', fehlerKurz(err));
     // Vorübergehende Diagnose ohne Secrets: welche DB, welche Fehlerart.
     const msg = String(err instanceof Error ? `${err.message} ${String(err.cause ?? '')}` : err);
     const reason = /unauthor|wrongpass|401/i.test(msg) ? 'auth' : /enotfound|getaddrinfo|fetch failed/i.test(msg) ? 'network' : 'other';

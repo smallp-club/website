@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
 import { SubmitButton } from '@/components/primitives/SubmitButton';
 import { pageStyles } from '@/components/v2/Page';
+import { OHNE_ZUSTIMMUNG } from '../../_components/protokoll';
 import ui from '../../_components/adminUi.module.css';
 import styles from './detail.module.css';
-import { keepAction, readAction, restoreAction, takeDownAction } from '../actions';
+import { keepAction, readAction, rejectAction, restoreAction, takeDownAction } from '../actions';
 
 export interface Ziel {
   art: 'story' | 'comment';
@@ -20,22 +22,35 @@ function Kennung({ art, id, storyId }: Ziel) {
   );
 }
 
-/** Grund und Knopf. Mit `meldungen` dazu die zweite Antwort: „stehen lassen“. */
-export function Herunternehmen({ meldungen = [], ...ziel }: Ziel & { meldungen?: string[] }) {
+/** Grund und Knopf, für Berichte und Kommentare gleich. `children` ist die zweite Antwort. */
+function MitGrund({
+  ziel,
+  action,
+  knopf,
+  meldungen = [],
+  children,
+}: {
+  ziel: Ziel;
+  action: (formData: FormData) => Promise<void>;
+  knopf: 'herunternehmen' | 'nicht durch';
+  meldungen?: string[];
+  children?: ReactNode;
+}) {
   const feld = `grund-${ziel.id}`;
   return (
-    <form action={takeDownAction} className={styles.banForm}>
+    <form action={action} className={styles.banForm}>
       <Kennung {...ziel} />
       {meldungen.map((id) => (
         <input key={id} type="hidden" name="meldung" value={id} />
       ))}
       <label className={ui.label} htmlFor={feld}>
-        grund. ohne ihn geht herunternehmen nicht.
+        grund. ohne ihn geht „{knopf}“ nicht.
       </label>
       <p id={`${feld}-hinweis`} className={ui.hint}>
-        {ziel.art === 'story'
-          ? 'wer den bericht geschrieben hat, liest das genau so. sag, was im text das problem ist, zum beispiel: „im text steht ein name.“ schreib nichts rein, was verrät, wer gemeldet hat. der grund steht auch im protokoll.'
-          : 'steht nur im protokoll.'}
+        wer den {ziel.art === 'story' ? 'bericht' : 'kommentar'} geschrieben hat, liest das genau
+        so. sag, was im text das problem ist, zum beispiel: „im text steht ein name.“
+        {knopf === 'herunternehmen' && ' schreib nichts rein, was verrät, wer gemeldet hat.'} der
+        grund steht auch im protokoll.
       </p>
       <textarea
         id={feld}
@@ -47,14 +62,32 @@ export function Herunternehmen({ meldungen = [], ...ziel }: Ziel & { meldungen?:
         aria-describedby={`${feld}-hinweis`}
       />
       <div className={ui.decide}>
-        <SubmitButton variant="destructive">herunternehmen</SubmitButton>
-        {meldungen.length > 0 && (
-          <SubmitButton variant="accent" formAction={keepAction} formNoValidate>
-            stehen lassen
-          </SubmitButton>
-        )}
+        <SubmitButton variant="destructive">{knopf}</SubmitButton>
+        {children}
       </div>
     </form>
+  );
+}
+
+/** Mit `meldungen` dazu die zweite Antwort: „stehen lassen“. */
+export function Herunternehmen({ meldungen, ...ziel }: Ziel & { meldungen?: string[] }) {
+  return (
+    <MitGrund ziel={ziel} action={takeDownAction} knopf="herunternehmen" meldungen={meldungen}>
+      {meldungen && (
+        <SubmitButton variant="accent" formAction={keepAction} formNoValidate>
+          stehen lassen
+        </SubmitButton>
+      )}
+    </MitGrund>
+  );
+}
+
+/** Ein wartender Text kommt nicht durch. `children`: „durchlassen“, solange das geht. */
+export function Ablehnen({ children, ...ziel }: Ziel & { children?: ReactNode }) {
+  return (
+    <MitGrund ziel={ziel} action={rejectAction} knopf="nicht durch">
+      {children}
+    </MitGrund>
   );
 }
 
@@ -85,7 +118,9 @@ export function Gelesen(ziel: Ziel) {
   );
 }
 
-export function WiederZeigen(ziel: Ziel) {
+/** Geht nur mit Zustimmung am Text, wie „durchlassen“. Der Server prüft es noch einmal. */
+export function WiederZeigen({ zugestimmt, ...ziel }: Ziel & { zugestimmt: boolean }) {
+  if (!zugestimmt) return <p className={ui.hint}>{OHNE_ZUSTIMMUNG.wieder}</p>;
   return (
     <form action={restoreAction}>
       <Kennung {...ziel} />

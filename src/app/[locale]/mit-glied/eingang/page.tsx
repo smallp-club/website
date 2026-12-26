@@ -24,7 +24,9 @@ import { loadEcho } from '@/lib/members/resonance';
 import { loadOwnStories } from '@/lib/members/stories';
 import { ShellWrap } from '../_components/MemberShell';
 import { MemberPage } from '../_components/MemberPage';
-import { toggleNewsletterAction } from './actions';
+import { zustimmungAmKonto } from '@/lib/members/zustimmung';
+import { zaehleResonanz } from '@/lib/members/zustimmung-konto';
+import { toggleNewsletterAction, zustimmungZuruecknehmenAction } from './actions';
 import { EingangContent } from './EingangContent';
 
 export const metadata = {
@@ -44,9 +46,11 @@ export default async function EingangPage() {
   const session = await requireMember();
   const { user, profile } = session;
   const joinedDate = BERLIN_DATE.format(new Date(profile.created_at));
-  const [stories, aufgaben] = await Promise.all([
+  const zustimmung = zustimmungAmKonto(user.app_metadata);
+  const [stories, aufgaben, resonanz] = await Promise.all([
     loadOwnStories(user.id),
     loadAufgaben(session),
+    zaehleResonanz(user.id),
   ]);
   const erschienen = stories?.filter((s) => s.status === 'approved').map((s) => s.id) ?? [];
   const echo = await loadEcho(session, erschienen);
@@ -61,6 +65,11 @@ export default async function EingangPage() {
           echo={echo}
           newsletterOptIn={profile.newsletter_opt_in ?? false}
           newsletterAction={toggleNewsletterAction}
+          zustimmung={{
+            seit: zustimmung && BERLIN_DATE.format(new Date(zustimmung.am)).toLowerCase(),
+            anzahl: resonanz,
+            action: zustimmungZuruecknehmenAction,
+          }}
           aufgaben={aufgaben}
         />
       </MemberPage>

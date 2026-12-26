@@ -169,6 +169,40 @@
   gap: 0.75rem 1.5rem;
 }
 
+/* Tippfläche auf dem Handy, der Strich unter dem Wort bleibt, wo er ist. */
+@media (max-width: 767px) {
+  .wege a {
+    position: relative;
+  }
+
+  .wege a::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem 0;
+  }
+}
+
+.formular {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.fehler {
+  margin: 0;
+  color: var(--v2-error);
+}
+
+.danke {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.danke:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .prompt,
   .prompts > li:nth-child(even) .prompt,

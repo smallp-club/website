@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { freeClubnames } from '@/lib/members/clubname';
+import { fehlerKurz } from '@/lib/fehler';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,7 +16,7 @@ export async function GET() {
       { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=30' } },
     );
   } catch (err) {
-    console.error('[clubnamen] lookup failed:', err);
+    console.error('[clubnamen] lookup failed:', fehlerKurz(err));
     return NextResponse.json(
       { names: [] },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },

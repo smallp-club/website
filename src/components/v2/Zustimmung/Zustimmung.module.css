@@ -1,0 +1,30 @@
+.kasten {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 38rem;
+}
+
+.zeile {
+  display: block;
+}
+
+.zeile + .zeile {
+  margin-top: 0.45em;
+}
+
+.zeile:first-child {
+  font-weight: 600;
+}
+
+.kasten a {
+  color: var(--haken-fokus, var(--spc-turquoise-deep));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.kasten a:focus-visible {
+  outline: 2px solid var(--haken-fokus, var(--spc-turquoise-deep));
+  outline-offset: 2px;
+}

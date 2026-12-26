@@ -18,7 +18,9 @@ in `.env.local`, Sensitive-Keys liegen zusätzlich in Proton Pass.
 | `TURNSTILE_SECRET_KEY` | **ja** | Proton Pass | Cloudflare Dashboard → Turnstile |
 | `UPSTASH_REDIS_REST_URL` | nein | `.env.local` | |
 | `UPSTASH_REDIS_REST_TOKEN` | **ja** | Proton Pass / `.env.local` | |
-| `BREVO_API_KEY` | **ja** | Proton Pass | laut Roadmap schon eingetragen — verifizieren |
+| `BREVO_API_KEY` | **ja** | Proton Pass | laut Roadmap schon eingetragen — verifizieren. Verschickt auch die Mails an den Club, der Absender `hello@smallp.club` muss bei Brevo freigeschaltet sein |
+| `CLUB_MAIL_AN` | nein | — | Empfänger der Mails an den Club, ohne Wert `hello@smallp.club` |
+| `CRON_SECRET` | nein, empfohlen | selbst erzeugen | Dann nimmt `/api/keepalive` nur noch den Vercel-Cron an |
 | `BREVO_LIST_ID` | nein | `5` | |
 | `BREVO_SENDER_EMAIL` | nein | `mit-glied@smallp.club` | |
 | `BREVO_SENDER_NAME` | nein | `mit-glied` | |

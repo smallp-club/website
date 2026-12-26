@@ -10,6 +10,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { Database } from './types';
 import { supabaseCookieOptions } from './cookie-options';
+import { fehlerKurz } from '@/lib/fehler';
 
 export async function refreshSupabaseSession(
   request: NextRequest,
@@ -45,7 +46,7 @@ export async function refreshSupabaseSession(
   } catch (err) {
     // Defensive: Supabase-Outage darf das Middleware nicht crashen, sonst 500
     // für jede Page. Auth-Cookies bleiben dann unverändert, das ist OK.
-    console.error('[supabase-middleware] refresh failed:', err);
+    console.error('[supabase-middleware] refresh failed:', fehlerKurz(err));
   }
 
   return response;

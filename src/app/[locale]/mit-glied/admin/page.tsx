@@ -20,6 +20,7 @@ import { aktionLabel, zielLabel } from './_components/protokoll';
 import { hatZettel, NichtsZuTun, ZuTun } from './_components/ZuTun';
 import ui from './_components/adminUi.module.css';
 import styles from './admin.module.css';
+import { fehlerKurz } from '@/lib/fehler';
 
 export const metadata = {
   title: 'admin.',
@@ -209,7 +210,7 @@ async function countStories(service: any, where: { status?: string }): Promise<n
   let q = service.from('stories').select('id', { count: 'exact', head: true });
   if (where.status) q = q.eq('status', where.status);
   const { count, error } = await q;
-  if (error) console.error('[admin-count]', error);
+  if (error) console.error('[admin-count]', fehlerKurz(error));
   return count ?? 0;
 }
 
@@ -221,7 +222,7 @@ async function countStoriesFlaggedHigh(service: any): Promise<number> {
     .eq('status', 'pending')
     .limit(500);
   if (error) {
-    console.error('[admin-count-flag-high]', error);
+    console.error('[admin-count-flag-high]', fehlerKurz(error));
     return 0;
   }
   return (data as Array<{ flags: string[] }>).filter((r) =>
@@ -235,7 +236,7 @@ async function countStoriesSince(service: any, isoTs: string): Promise<number> {
     .from('stories')
     .select('id', { count: 'exact', head: true })
     .gte('created_at', isoTs);
-  if (error) console.error('[admin-count-since]', error);
+  if (error) console.error('[admin-count-since]', fehlerKurz(error));
   return count ?? 0;
 }
 
@@ -244,7 +245,7 @@ async function countTable(service: any, table: string): Promise<number> {
   const { count, error } = await service
     .from(table)
     .select('*', { count: 'exact', head: true });
-  if (error) console.error('[admin-count-table]', error);
+  if (error) console.error('[admin-count-table]', fehlerKurz(error));
   return count ?? 0;
 }
 
@@ -254,7 +255,7 @@ async function countAuditLogSince(service: any, isoTs: string): Promise<number> 
     .from('admin_audit_log')
     .select('id', { count: 'exact', head: true })
     .gte('created_at', isoTs);
-  if (error) console.error('[admin-count-audit]', error);
+  if (error) console.error('[admin-count-audit]', fehlerKurz(error));
   return count ?? 0;
 }
 
@@ -264,7 +265,7 @@ async function countProfileOptIns(service: any): Promise<number> {
     .from('profiles')
     .select('user_id', { count: 'exact', head: true })
     .eq('newsletter_opt_in', true);
-  if (error) console.error('[admin-count-optin]', error);
+  if (error) console.error('[admin-count-optin]', fehlerKurz(error));
   return count ?? 0;
 }
 
@@ -276,7 +277,7 @@ async function loadRecentAudit(service: any, limit: number): Promise<AuditRow[]>
     .order('created_at', { ascending: false })
     .limit(limit);
   if (error) {
-    console.error('[admin-recent-audit]', error);
+    console.error('[admin-recent-audit]', fehlerKurz(error));
     return [];
   }
   return (data as AuditRow[] | null) ?? [];

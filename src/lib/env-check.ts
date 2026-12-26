@@ -25,6 +25,7 @@ const REQUIRED_IN_PRODUCTION: RequiredVar[] = [
   { name: 'SUPABASE_SERVICE_ROLE_KEY', purpose: 'Server-Actions (RLS-Bypass)' },
   { name: 'UPSTASH_REDIS_REST_URL', purpose: 'Rate-Limit (sonst fail-closed)' },
   { name: 'UPSTASH_REDIS_REST_TOKEN', purpose: 'Rate-Limit (sonst fail-closed)' },
+  { name: 'BREVO_API_KEY', purpose: 'Mail an den Club bei einem Krisenwort und an die Person nach einer Sperre' },
   { name: 'TURNSTILE_SECRET_KEY', purpose: 'Bot-Schutz (sonst fail-closed)' },
   { name: 'NEXT_PUBLIC_TURNSTILE_SITE_KEY', purpose: 'Bot-Schutz Widget' },
   { name: 'HASH_PEPPER', purpose: 'Blocklist-/Backup-Hash-Pepper, Admin-Cookie' },

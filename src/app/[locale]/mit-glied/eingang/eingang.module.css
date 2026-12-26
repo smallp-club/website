@@ -254,6 +254,33 @@
   border-radius: 3px;
 }
 
+/* Zustimmung: der Rückweg klappt in der Zeile auf. */
+.kontoRow[data-oben] {
+  align-items: start;
+}
+
+.ruecknahme {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 34rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+
+.ruecknahmeFertig,
+.ruecknahmeFehler {
+  margin: 0;
+}
+
+.ruecknahmeFertig:focus {
+  outline: none;
+}
+
+.ruecknahmeFehler {
+  margin-bottom: 1rem;
+  color: var(--v2-error);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .blatt,
   .blatt:hover,

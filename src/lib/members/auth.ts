@@ -14,6 +14,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getMfaStatus } from '@/lib/members/mfa';
 import { isAdminAal2Active } from '@/lib/members/admin-session';
 import type { ProfileRow } from '@/lib/supabase/types';
+import { fehlerKurz } from '@/lib/fehler';
 
 export interface MemberSession {
   user: User;
@@ -46,7 +47,7 @@ export async function getCurrentMember(): Promise<MemberSession | null> {
 
     return { user, profile: profile as ProfileRow };
   } catch (err) {
-    console.error('[getCurrentMember] auth lookup failed:', err);
+    console.error('[getCurrentMember] auth lookup failed:', fehlerKurz(err));
     return null;
   }
 }

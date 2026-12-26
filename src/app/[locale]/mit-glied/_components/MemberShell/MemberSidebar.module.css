@@ -250,11 +250,17 @@
   gap: var(--space-2);
 }
 
+.kontoZeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
 .logoutForm {
   margin: 0;
 }
 
-.signOutBtn {
+.fussLink {
   appearance: none;
   background: transparent;
   border: none;
@@ -274,11 +280,11 @@
   transition: text-decoration-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.signOutBtn:hover {
+.fussLink:hover {
   text-decoration-color: var(--v2-on-dark);
 }
 
-.signOutBtn:focus-visible {
+.fussLink:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 2px var(--v2-night-wall),

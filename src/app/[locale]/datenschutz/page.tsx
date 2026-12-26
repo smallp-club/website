@@ -152,9 +152,10 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
               Link nie öffnest. Willst du sie dann weghaben, schreib uns.
             </p>
             <p className={styles.providerDetail}>
-              Neue Berichte, Kommentare und Reaktionen nehmen wir gerade nicht an. Wir wollen dich
-              vorher ausdrücklich um Erlaubnis fragen, und diese Frage fehlt hier noch. Eine Reaktion
-              von früher kannst du jederzeit zurücknehmen.
+              Berichte, Kommentare und Reaktionen können etwas über deine Gesundheit oder dein
+              Sexualleben verraten. Deshalb fragen wir dich vorher ausdrücklich und speichern, wann du
+              welchem Text zugestimmt hast. Bei Berichten fragen wir jedes Mal, bei Kommentaren und
+              Reaktionen einmal vor dem ersten. Mitmachen kannst du damit ab 16.
             </p>
             <p className={styles.providerDetail}>
               Hast du auf einen Bericht reagiert, sehen andere Mit-glieder nur, dass jemand reagiert
@@ -174,25 +175,34 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
             </p>
             <p className={styles.providerDetail}>
               Meldest du einen Bericht, speichern wir deine Begründung, falls du eine schreibst, und
-              einen Prüfwert deiner IP-Adresse, nicht die Adresse selbst.
+              einen Prüfwert deiner IP-Adresse, nicht die Adresse selbst. Meldest du einen
+              Kommentar, speichern wir die Begründung und den Zeitpunkt, aber nicht, dass die
+              Meldung von dir kommt. Damit niemand massenhaft meldet, zählen wir bis zu rund 48
+              Stunden, wie oft dein Konto Kommentare gemeldet hat, nicht welche.
             </p>
             <p className={styles.providerDetail}>
-              Nehmen wir einen erschienenen Bericht oder Kommentar wieder herunter, steht der Grund
-              in unserem Protokoll. Bei einem Bericht siehst du ihn auch selbst. Im Protokoll
-              bleibt er, auch wenn du dein Konto löschst.
+              Lehnen wir einen Bericht oder Kommentar ab oder nehmen ihn wieder herunter, steht der
+              Grund in unserem Protokoll. Du siehst ihn auch selbst, an deinem Text. Im Protokoll
+              bleibt er, auch wenn du den Text oder dein Konto löschst.
             </p>
             <p className={styles.providerDetail}>
-              Sperren wir ein Konto, löschen wir es. Damit die Sperre hält, bleiben ein Prüfwert der
+              Sperren wir ein Konto, löschen wir es. Den Grund schicken wir dir per Mail. Damit die Sperre hält, bleiben ein Prüfwert der
               Mail-Adresse oder der IP-Adresse und der Grund. In unserem Protokoll steht die
               Kontonummer. Sperren wir wegen eines Berichts, bleiben auch dieser Bericht und der
-              Clubname. Schon erschienene Berichte bleiben mit dem Clubnamen stehen.
+              Clubname. Alle anderen Berichte löschen wir mit.
             </p>
             <p className={styles.providerDetail}>
-              Wie lange: bis du dein Konto löschst. Was danach bleibt, steht unter „löschung“.
+              Wie lange: bis du es löschst oder zurückziehst, sonst bis du dein Konto löschst. Was
+              danach bleiben kann, steht unter „löschung“.
             </p>
             <p className={styles.providerDetail}>
-              Rechtsgrundlage für dein Konto, deine Berichte, Kommentare und Reaktionen: Art. 6 Abs.
-              1 lit. b DSGVO.
+              Vor Änderungen an der Datenbank ziehen wir eine verschlüsselte Sicherungskopie. Sie
+              liegt nur bei uns. Hast du etwas gelöscht, kann es darin noch bis zu 60 Tage stehen,
+              dann löschen wir die Kopie.
+            </p>
+            <p className={styles.providerDetail}>
+              Rechtsgrundlage: Für dein Konto Art. 6 Abs. 1 lit. b DSGVO. Für Berichte, Kommentare und
+              Reaktionen deine Einwilligung, Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO.
             </p>
             <p className={styles.providerDetail}>
               Rechtsgrundlage für Meldungen, Sperren und Protokoll: Art. 6 Abs. 1 lit. f DSGVO.
@@ -259,20 +269,34 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
           <div className={styles.provider}>
             <p className={styles.providerName}>Sendinblue SAS / Brevo (Paris, Frankreich)</p>
             <p className={styles.providerDetail}>
-              Was: verschickt unseren Newsletter, aber nur wenn du beim Mit-Glied-Werden die
-              Newsletter-Option ausdrücklich angehakt hast.
+              Was: verschickt unseren Newsletter, aber nur, wenn du ihn beim Mit-Glied-Werden
+              oder später im Konto bestellst.
+            </p>
+            <p className={styles.providerDetail}>
+              Über Brevo bekommen wir auch selbst eine Mail, wenn es etwas zu lesen oder zu prüfen
+              gibt. Darin steht nur, wie viele Berichte, Kommentare oder Meldungen es sind, nie was
+              darin steht und nie von wem. Nur wenn das Programm einen Hinweis auf Suizid findet,
+              kommt die Mail sofort, höchstens drei in der Stunde, und am Betreff sehen wir, dass es
+              eilt. Auch dann liest nicht immer gleich jemand mit.
+            </p>
+            <p className={styles.providerDetail}>
+              Sperren wir dein Konto, bekommst du über Brevo eine Mail mit dem Grund.
             </p>
             <p className={styles.providerDetail}>
               Den Newsletter gibt es ab 16 Jahren. Wer jünger ist, bräuchte dafür die Zustimmung der
               Eltern (Art. 8 DSGVO). Erfahren wir, dass jemand jünger ist, melden wir die Adresse
-              ab. Lesen darf hier jeder, egal wie alt. Beim Konto fragen wir nicht nach dem Alter.
+              ab. Lesen darf hier jeder, egal wie alt. Beim Konto fragen wir nicht nach dem Alter, erst
+              vor einem Bericht, Kommentar oder einer Reaktion.
             </p>
             <p className={styles.providerDetail}>
-              Wie lange: bis zu deiner Abmeldung. Abbestellen kannst du im mit-glied-bereich oder
+              Wie lange: beim Newsletter bis zu deiner Abmeldung. Abbestellen kannst du im mit-glied-bereich oder
               per Mail an uns.
             </p>
             <p className={styles.providerDetail}>
-              Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung).
+              Rechtsgrundlage: Für den Newsletter Art. 6 Abs. 1 lit. a DSGVO (Einwilligung). Für die
+              Mails an uns Art. 6 Abs. 1 lit. f DSGVO. Unser Interesse: nichts Dringendes übersehen.
+              Für die Mail nach einer Sperre auch lit. f. Unser Interesse: Du sollst den Grund kennen
+              und widersprechen können.
             </p>
             <p className={styles.providerDetail}>
               <a href="https://brevo.com/legal/privacypolicy/" className={pageStyles.link}>
@@ -390,9 +414,10 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
             </li>
           </ul>
           <p>
-            wir löschen dein konto, deine mail, deine kommentare und reaktionen und alle berichte,
-            die dann nicht unter „stimmen“ stehen. die anderen bleiben, dein name darunter wird
-            geändert. soll ein bericht auch weg, schreib uns, bevor du dein konto löschst. gespeichert
+            wir löschen dein konto, deine mail, deine kommentare und reaktionen und deine berichte.
+            stehen welche unter „stimmen“, fragen wir dich vorher, ob sie mitgelöscht werden oder
+            unter geändertem namen stehen bleiben. bleiben sie, bleiben auch die altersgruppe, falls du
+            sie angegeben hast, und der zeitpunkt deiner zustimmung dazu gespeichert. gespeichert
             bleiben auch sperren, unser protokoll und meldungen zu berichten, die es noch gibt. was dabei bleibt, steht oben unter
             „datenbank“.
           </p>
@@ -417,9 +442,15 @@ keine cookies für werbung oder statistik. welche es gibt, steht unten.`}
           <ul className={styles.list}>
             <li>newsletter: bestell ihn im mit-glied-bereich ab oder schreib uns.</li>
             <li>
-              bericht: schreib uns von der mail-adresse deines kontos, welcher weg soll. dann
-              löschen wir ihn. mach das, bevor du dein konto löschst. danach können wir nicht mehr
-              sehen, welcher bericht von dir war.
+              bericht: öffne ihn im mit-glied-bereich unter „berichte“ und drück auf „bericht
+              zurückziehen“. dann ist er sofort gelöscht. mach das, bevor du dein konto löschst, oder
+              lass ihn dabei mitlöschen. danach können wir nicht mehr sehen, welcher bericht von dir
+              war.
+            </li>
+            <li>
+              kommentare und reaktionen: drück im mit-glied-bereich in der übersicht unter „konto“ auf
+              „alle löschen, zustimmung zurücknehmen“. einen einzelnen kommentar löschst du direkt unter dem bericht, eine reaktion tippst du
+              nochmal an. steht der bericht nicht mehr da, schreib uns.
             </li>
           </ul>
         </Chapter>

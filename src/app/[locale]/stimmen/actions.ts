@@ -3,11 +3,36 @@
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
+import { getCurrentMember } from '@/lib/members/auth';
+import { alsListe, mitMeldung } from '@/lib/members/kommentar-meldung';
 import { hashIp } from '@/lib/hash';
 import { getClientIp } from '@/lib/client-ip';
 import { consumeRateLimit } from '@/lib/rate-limit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import type { ReportFormState } from './report-types';
+import { fehlerKurz } from '@/lib/fehler';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const VERSUCHE = 3;
+
+const NICHT_ANGEKOMMEN: ReportFormState = {
+  status: 'error',
+  message: 'das kam nicht an. lad die seite neu und versuch’s nochmal.',
+};
+const KLAPPT_NICHT: ReportFormState = {
+  status: 'error',
+  message: 'klappt gerade nicht. probier es später nochmal.',
+};
+const ZU_VIELE: ReportFormState = {
+  status: 'error',
+  message: 'zu viele meldungen von dir. morgen wieder.',
+};
+
+/** Freiwillig, höchstens 500 Zeichen. Alles, was kein Text ist, zählt als leer. */
+function grundAus(formData: FormData): string {
+  const grund = formData.get('reason');
+  return typeof grund === 'string' ? grund.trim().slice(0, 500) : '';
+}
 
 /**
  * Bericht melden — anonym, ohne Auth-Pflicht.
@@ -25,20 +50,12 @@ export async function reportStoryAction(
   formData: FormData,
 ): Promise<ReportFormState> {
   const storyId = String(formData.get('story_id') ?? '');
-  const reason = String(formData.get('reason') ?? '')
-    .trim()
-    .slice(0, 500);
+  const reason = grundAus(formData);
   const turnstileToken = String(formData.get('cf-turnstile-response') ?? '');
 
   // UUID-Format validieren, bevor irgendetwas passiert — verhindert
   // Fehler-basierte Existenz-Orakel auf beliebige Eingaben.
-  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (!UUID_RE.test(storyId)) {
-    return {
-      status: 'error',
-      message: 'das kam nicht an. lad die seite neu und versuch’s nochmal.',
-    };
-  }
+  if (!UUID_RE.test(storyId)) return NICHT_ANGEKOMMEN;
 
   // 1) Turnstile gegen Bots (Security H4)
   const ip = await getClientIp();
@@ -47,7 +64,7 @@ export async function reportStoryAction(
     ip: ip ?? undefined,
   });
   if (!turnstileOk) {
-    return { status: 'error', message: 'bot-check fehlgeschlagen. lad die seite neu.' };
+    return { status: 'error', message: 'der bot-check klemmt, deine meldung ist noch nicht bei uns. lad die seite neu und probier es nochmal. klappt es nicht, schreib an hello@smallp.club.' };
   }
 
   // 2) Rate-Limit pro IP (Security H4): 10 Reports/Tag — verhindert
@@ -57,16 +74,11 @@ export async function reportStoryAction(
   if (!ipHash) {
     if (process.env.NODE_ENV === 'production') {
       console.error('[report] no client ip in prod — abort');
-      return { status: 'error', message: 'klappt gerade nicht. probier es später nochmal.' };
+      return KLAPPT_NICHT;
     }
   } else {
     const limit = await consumeRateLimit('report_per_ip', ipHash);
-    if (!limit.success) {
-      return {
-        status: 'error',
-        message: 'zu viele meldungen von dir. morgen wieder.',
-      };
-    }
+    if (!limit.success) return ZU_VIELE;
   }
 
   const service = createSupabaseServiceClient();
@@ -82,8 +94,8 @@ export async function reportStoryAction(
     .eq('status', 'approved')
     .maybeSingle();
   if (storyError) {
-    console.error('[report-story]', storyError);
-    return { status: 'error', message: 'klappt gerade nicht. probier es später nochmal.' };
+    console.error('[report-story]', fehlerKurz(storyError));
+    return KLAPPT_NICHT;
   }
   if (!story) {
     return { status: 'success' };
@@ -105,8 +117,8 @@ export async function reportStoryAction(
       // Doppel-Report: kein Inkrement, aber ein neuer Grund darf nicht verloren gehen.
       if (await nachtragen(reportsTable, storyId, ipHash!, reason)) return { status: 'success' };
     }
-    console.error('[report-insert]', insertError);
-    return { status: 'error', message: 'klappt gerade nicht. probier es später nochmal.' };
+    console.error('[report-insert]', fehlerKurz(insertError));
+    return KLAPPT_NICHT;
   }
 
   // 5) reports_count atomar hochzählen (RPC, Migration 0008) — kein Lost-Update
@@ -116,7 +128,7 @@ export async function reportStoryAction(
     p_story_id: storyId,
   });
   if (rpcError) {
-    console.error('[report-increment]', rpcError);
+    console.error('[report-increment]', fehlerKurz(rpcError));
   }
 
   revalidatePath('/mit-glied/admin/inbox');
@@ -152,6 +164,69 @@ async function nachtragen(
       reason: alt.reason ? `${reason} (davor: ${alt.reason})`.slice(0, 500) : reason,
     })
     .eq('id', alt.id);
-  if (updateError) console.error('[report-nachtrag]', updateError);
+  if (updateError) console.error('[report-nachtrag]', fehlerKurz(updateError));
   return !updateError;
+}
+
+/**
+ * Einen Kommentar melden. Kommentare sehen nur Mit-glieder, also braucht es den Login, und die
+ * Bremse zählt je Konto. Wer gemeldet hat, wird nicht gespeichert.
+ */
+export async function reportCommentAction(
+  _prev: ReportFormState,
+  formData: FormData,
+): Promise<ReportFormState> {
+  const id = String(formData.get('comment_id') ?? '');
+  if (!UUID_RE.test(id)) return NICHT_ANGEKOMMEN;
+
+  const session = await getCurrentMember();
+  if (!session) {
+    return {
+      status: 'error',
+      message: 'du bist nicht mehr eingeloggt. hol dir unter mit-glied einen neuen link.',
+    };
+  }
+  const limit = await consumeRateLimit('comment_report_per_user', session.user.id);
+  if (!limit.success) return ZU_VIELE;
+
+  const grund = grundAus(formData);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const kommentare = () => createSupabaseServiceClient().from('story_comments') as any;
+  for (let i = 0; i < VERSUCHE; i++) {
+    const { data, error } = await kommentare()
+      .select('user_id, flags')
+      .eq('id', id)
+      .eq('status', 'approved')
+      .maybeSingle();
+    if (error) {
+      console.error('[report-comment]', error.code, error.message);
+      return KLAPPT_NICHT;
+    }
+    // Wie bei Berichten: Ob es ihn nicht gibt oder ob er noch wartet, verrät die Antwort nicht.
+    if (!data) return { status: 'success' };
+    if (data.user_id === session.user.id) {
+      return {
+        status: 'error',
+        message: 'der kommentar ist von dir. den kannst du einfach löschen.',
+      };
+    }
+
+    // Nur schreiben, wenn nichts dazukam. Sonst ginge eine Meldung verloren, die gerade eingeht.
+    const flags: string[] = data.flags ?? [];
+    const { data: geschrieben, error: schreibFehler } = await kommentare()
+      .update({ flags: mitMeldung(flags, grund) })
+      .eq('id', id)
+      .eq('status', 'approved')
+      .containedBy('flags', alsListe(flags))
+      .select('id');
+    if (schreibFehler) {
+      console.error('[report-comment]', schreibFehler.code);
+      return KLAPPT_NICHT;
+    }
+    if (geschrieben?.length) {
+      revalidatePath('/mit-glied/admin/inbox', 'layout');
+      return { status: 'success' };
+    }
+  }
+  return KLAPPT_NICHT;
 }

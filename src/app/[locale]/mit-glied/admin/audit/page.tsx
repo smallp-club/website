@@ -8,9 +8,10 @@ import type { AdminAuditLogRow } from '@/lib/supabase/types';
 import { EndLink, PageHead, Wide } from '@/components/v2/Page';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
-import { aktionLabel, grundVon, zielLabel } from '../_components/protokoll';
+import { aktionLabel, grundVon, werVon, zielLabel } from '../_components/protokoll';
 import ui from '../_components/adminUi.module.css';
 import styles from './audit.module.css';
+import { fehlerKurz } from '@/lib/fehler';
 
 export const metadata = {
   title: 'admin · audit-log.',
@@ -42,7 +43,7 @@ export default async function AdminAuditPage() {
     .order('created_at', { ascending: false })
     .limit(200);
 
-  if (logsErr) console.error('[admin-audit]', logsErr);
+  if (logsErr) console.error('[admin-audit]', fehlerKurz(logsErr));
 
   const rows = (logs as AdminAuditLogRow[] | null) ?? [];
 
@@ -91,7 +92,7 @@ export default async function AdminAuditPage() {
                     {aktionLabel(entry)}
                   </span>
                   <span className={styles.target}>
-                    {zielLabel(entry.target_type)}
+                    {werVon(entry) ?? zielLabel(entry.target_type)}
                   </span>
                   <span className={styles.who}>
                     <span className={styles.admin}>{entry.admin_pseudonym ?? 'unbekannt'}</span>

@@ -14,8 +14,10 @@ import { banAction, unbanAction } from './actions';
 import { ShellWrap } from '../../_components/MemberShell';
 import { MemberPage } from '../../_components/MemberPage';
 import { Chapter, EndLink, PageHead, Wide } from '@/components/v2/Page';
+import { FEHLER, GESPERRT_STAND, SPERRGRUND_HINWEIS } from '../_components/protokoll';
 import ui from '../_components/adminUi.module.css';
 import styles from './blocklist.module.css';
+import { fehlerKurz } from '@/lib/fehler';
 
 export const metadata = {
   title: 'admin · blocklist.',
@@ -38,12 +40,12 @@ function shortHash(h: string | null): string {
 }
 
 interface PageProps {
-  searchParams: Promise<{ reauth?: string }>;
+  searchParams: Promise<{ reauth?: string; fehler?: string; gesperrt?: string }>;
 }
 
 export default async function AdminBlocklistPage({ searchParams }: PageProps) {
   const session = await requireAdminWithMfa();
-  const { reauth } = await searchParams;
+  const { reauth, fehler, gesperrt } = await searchParams;
   const reauthFailed = reauth === 'failed';
   const service = createSupabaseServiceClient();
 
@@ -54,7 +56,7 @@ export default async function AdminBlocklistPage({ searchParams }: PageProps) {
     .order('banned_at', { ascending: false })
     .limit(200);
 
-  if (error) console.error('[admin-blocklist]', error);
+  if (error) console.error('[admin-blocklist]', fehlerKurz(error));
 
   const rows: BlocklistRow[] = (data as BlocklistRow[] | null) ?? [];
 
@@ -66,7 +68,24 @@ export default async function AdminBlocklistPage({ searchParams }: PageProps) {
           title="gesperrte mails und ips."
           lead={`${rows.length} eintr${rows.length === 1 ? 'ag' : 'äge'} aktiv. hash-prefix sichtbar, volltext nicht. jede aktion verlangt einen frischen 2fa-code.`}
           size="klein"
-        />
+        >
+          {reauthFailed && (
+            <p className={ui.notice} role="alert">
+              der 2fa-code war nicht aktuell. die aktion wurde nicht ausgeführt.
+              nimm den code, der gerade in deiner app steht, und probier nochmal.
+            </p>
+          )}
+          {gesperrt && GESPERRT_STAND[gesperrt] && (
+            <p className={ui.notice} role="status">
+              {GESPERRT_STAND[gesperrt]}
+            </p>
+          )}
+          {fehler && FEHLER[fehler] && (
+            <p className={ui.notice} role="alert">
+              {FEHLER[fehler]}
+            </p>
+          )}
+        </PageHead>
 
         <Wide label="liste">
           <h2 className={ui.blockTitle}>liste</h2>
@@ -120,12 +139,10 @@ export default async function AdminBlocklistPage({ searchParams }: PageProps) {
             email-adresse pflicht, ip optional. hashes werden serverseitig
             gebildet, klartext landet niemals in der db.
           </p>
-          {reauthFailed && (
-            <p className={ui.notice} role="alert">
-              der 2fa-code war nicht aktuell. die aktion wurde nicht ausgeführt.
-              nimm den code, der gerade in deiner app steht, und probier nochmal.
-            </p>
-          )}
+          <p>
+            hat die adresse ein konto, löschst du es damit, mit allen berichten, auch denen unter
+            stimmen, und allen kommentaren. zurückholen lässt sich nichts.
+          </p>
           <form action={banAction} className={styles.banForm}>
             <FormField label="email-adresse" helperText="wird sofort sha-256 gehasht.">
               <Input type="email" name="email" required placeholder="user@beispiel.de" />
@@ -133,8 +150,8 @@ export default async function AdminBlocklistPage({ searchParams }: PageProps) {
             <FormField label="ip-adresse (optional)" helperText="ipv4 oder ipv6, wird ebenfalls gehasht.">
               <Input type="text" name="ip" placeholder="z.b. 203.0.113.1" />
             </FormField>
-            <FormField label="grund (optional)" helperText="interner vermerk, nur für admin sichtbar.">
-              <Textarea name="reason" rows={3} maxLength={500} />
+            <FormField label="grund. ohne ihn geht sperren nicht." helperText={SPERRGRUND_HINWEIS}>
+              <Textarea name="grund" required rows={3} maxLength={500} />
             </FormField>
             <FormField
               label="bestätigung mit 2fa-code"

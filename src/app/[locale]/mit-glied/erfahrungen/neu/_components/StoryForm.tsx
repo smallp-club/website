@@ -2,7 +2,8 @@
 
 import { useActionState, useId, useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { Chapter, Note } from '@/components/v2/Page';
+import Link from 'next/link';
+import { Chapter, Note, pageStyles } from '@/components/v2/Page';
 import { submitStoryAction } from '../actions';
 import {
   initialStoryFormState,
@@ -17,6 +18,8 @@ import { SuicideHelpStrip } from '@/app/[locale]/_components/SuicideHelpStrip';
 import { HilfeBeimSchreiben } from '@/components/v2/Hilfe';
 import { PaperSkin } from '@/components/v2/PaperSkin';
 import { Tape } from '@/components/v2/Tape';
+import { Zustimmung } from '@/components/v2/Zustimmung';
+import { angabenAus, type Angaben, type ZustimmungsFehler } from '@/lib/members/zustimmung';
 import styles from './StoryForm.module.css';
 import { Clubname } from '@/components/v2/Clubname';
 import { MACHER } from '@/content/macher';
@@ -46,18 +49,23 @@ export function StoryForm({ pseudonym, initialPrompt }: StoryFormProps) {
       <Chapter id="eingereicht" eyebrow="eingereicht" title={voice.heading}>
         <p>{voice.body}</p>
         <Note>
-          {MACHER} schaut das an. kann ein paar tage dauern. kommt es durch, taucht es auf{' '}
-          <strong>/stimmen</strong> auf, mit deinem clubnamen darunter.
+          {MACHER} vom club liest ihn, das kann ein paar tage dauern. kommt er durch, steht er unter
+          „stimmen“, mit deinem clubnamen darunter. zurückziehen kannst du deinen
+          bericht jederzeit unter{' '}
+          <Link href="/mit-glied/erfahrungen" className={pageStyles.link}>
+            deine berichte
+          </Link>
+          .
         </Note>
 
         {state.showSuicideStrip && <SuicideHelpStrip />}
 
         <div className={styles.actions}>
-          <a href="/mit-glied/eingang" className={styles.primary}>
-            zur übersicht
-          </a>
           <a href="/mit-glied/erfahrungen/neu" className={styles.ghost}>
             noch einen schreiben
+          </a>
+          <a href="/mit-glied/eingang" className={styles.submit}>
+            zur übersicht
           </a>
         </div>
       </Chapter>
@@ -71,6 +79,7 @@ export function StoryForm({ pseudonym, initialPrompt }: StoryFormProps) {
       initialPrompt={initialPrompt}
       formAction={formAction}
       errorMessage={errorMessage}
+      zustimmungFehler={state.status === 'error' ? state.zustimmung : undefined}
     />
   );
 }
@@ -80,6 +89,7 @@ interface StoryFormBodyProps {
   initialPrompt?: string;
   formAction: (formData: FormData) => void;
   errorMessage?: string;
+  zustimmungFehler?: ZustimmungsFehler;
 }
 
 /** Absenden mit ruhigem Label-Wechsel während des Sendens, kein Spinner. */
@@ -97,10 +107,21 @@ function SubmitPill() {
   );
 }
 
-function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: StoryFormBodyProps) {
+function StoryFormBody({
+  pseudonym,
+  initialPrompt,
+  formAction,
+  errorMessage,
+  zustimmungFehler,
+}: StoryFormBodyProps) {
   const [bodyLength, setBodyLength] = useState(0);
   /** Was zuletzt abging. React leert das Formular danach, bei einem Fehler soll es noch dastehen. */
-  const [zuletzt, setZuletzt] = useState({ body: '', prompt: initialPrompt, alter: 'none' });
+  const [zuletzt, setZuletzt] = useState<{
+    body: string;
+    prompt?: string;
+    alter: string;
+    angaben?: Angaben;
+  }>({ body: '', prompt: initialPrompt, alter: 'none' });
   const promptGroupId = useId();
   const ageGroupId = useId();
   const bodyId = useId();
@@ -128,6 +149,12 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
         </strong>{' '}
         steht unter dem bericht. deine mail-adresse sieht kein anderes mit-glied und kein besucher.
         bei uns hängt der bericht an deinem konto. mehr im <a href="/datenschutz">datenschutz</a>.
+        was hier nicht erscheint, steht in den{' '}
+        {/* Eigener Tab, sonst ist weg, was gerade im Formular steht. */}
+        <a href="/hausregeln" target="_blank" rel="noopener">
+          hausregeln
+        </a>
+        .
       </p>
 
       <form
@@ -140,6 +167,7 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
             body: String(daten.get('body') ?? ''),
             prompt: daten.get('prompt_key')?.toString(),
             alter: String(daten.get('age_range') ?? 'none'),
+            angaben: angabenAus(daten),
           });
         }}
       >
@@ -238,11 +266,19 @@ function StoryFormBody({ pseudonym, initialPrompt, formAction, errorMessage }: S
 
         <HilfeBeimSchreiben />
 
+        <fieldset className={styles.fieldset} aria-labelledby={`${promptGroupId}-okay`}>
+          <legend id={`${promptGroupId}-okay`} className={styles.legend}>
+            <span className={styles.legendEyebrow}>dein ja</span>
+            <span className={styles.legendHeading}>zwei häkchen, dann kannst du ihn abschicken.</span>
+          </legend>
+          <Zustimmung art="bericht" fehler={zustimmungFehler} zuletzt={zuletzt.angaben} />
+        </fieldset>
+
         <div className={styles.actions}>
-          <SubmitPill />
           <a href="/mit-glied/eingang" className={styles.ghost}>
             abbrechen
           </a>
+          <SubmitPill />
         </div>
       </form>
     </Chapter>

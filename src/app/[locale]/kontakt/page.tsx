@@ -51,9 +51,9 @@ export default function KontaktPage() {
       <Pair>
         <Chapter title="wie schnell wir antworten">
           <p>
-            wir lesen jede mail. den club macht einer allein, deshalb können wir dir keine feste
-            zeit nennen. geht es um datenschutz oder sicherheit, schreib das in den betreff, dann
-            fällt es auf.
+            jede mail liest {MACHER} selbst. das kann dauern, eine feste zeit können wir dir nicht
+            nennen. geht es um datenschutz oder sicherheit, schreib das in den betreff, dann fällt es
+            auf.
           </p>
           <HilfeBeimSchreiben id="hilfe" />
         </Chapter>

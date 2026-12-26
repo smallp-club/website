@@ -8,7 +8,9 @@ import { Absender, Bericht, EchoText, echoSaetze } from '@/components/v2/Bericht
 import { Chapter, PageHead, Pair, pageStyles } from '@/components/v2/Page';
 import { StoryResonance } from '../../../stimmen/_components/StoryResonance';
 import { Mail } from '@/components/v2/Mail';
-import { istHeruntergenommen, PROMPT_LABEL } from '../neu/story-types';
+import { brauchtZustimmung, istHeruntergenommen, PROMPT_LABEL } from '../neu/story-types';
+import { Nachfrage } from './Nachfrage';
+import { Zurueckziehen } from './Zurueckziehen';
 import styles from '../erfahrungen.module.css';
 import { MACHER } from '@/content/macher';
 
@@ -25,7 +27,9 @@ interface BerichtContentProps {
   /** Kommentare, nur bei erschienenen Berichten. */
   resonance?: Resonance;
   lockedUntil: string | null;
-  /** Warum er nicht mehr zu lesen ist, nur bei heruntergenommenen Berichten. */
+  /** Darf der Club schon Kommentare und Reaktionen dieses Mit-glieds speichern? */
+  zugestimmt: boolean;
+  /** Warum er abgelehnt oder heruntergenommen ist. Fehlt bei alten. */
   grund?: string | null;
 }
 
@@ -34,10 +38,13 @@ export function BerichtContent({
   echo,
   resonance,
   lockedUntil,
+  zugestimmt,
   grund,
 }: BerichtContentProps) {
   const erschienen = story.status === 'approved';
+  const abgelehnt = story.status === 'rejected';
   const herunter = istHeruntergenommen(story);
+  const fragen = brauchtZustimmung(story);
   const datum = TAG.format(new Date(story.approved_at ?? story.created_at)).toLowerCase();
   return (
     <>
@@ -73,16 +80,20 @@ export function BerichtContent({
               ? echoSaetze(echo)[0]
               : erschienen
                 ? 'noch klebt nichts dran.'
-                : herunter
-                  ? grund
-                    ? 'warum er nicht mehr da steht.'
-                    : 'frag uns nach dem grund.'
-                  : undefined
+                : abgelehnt
+                  ? !grund
+                    ? 'frag uns nach dem grund.'
+                    : herunter
+                      ? 'warum er nicht mehr da steht.'
+                      : 'warum er nicht erscheint.'
+                  : fragen
+                    ? 'darf er erscheinen?'
+                    : undefined
           }
         >
           {echo ? (
             <EchoText echo={echo} />
-          ) : herunter ? (
+          ) : abgelehnt ? (
             <>
               {grund && <p>{grund}</p>}
               <p>
@@ -90,27 +101,36 @@ export function BerichtContent({
                 <a href="mailto:hello@smallp.club" className={pageStyles.link}>
                   <Mail an="hello" />
                 </a>
-                . der bericht bleibt für dich gespeichert.
+                . was du noch tun kannst, steht in den{' '}
+                <Link href="/hausregeln#widerspruch" className={pageStyles.link}>
+                  hausregeln
+                </Link>
+                . der bericht bleibt für dich gespeichert, bis du ihn zurückziehst.
               </p>
             </>
+          ) : fragen ? (
+            <p>
+              als du ihn geschrieben hast, haben wir dich nicht gefragt, ob wir ihn zeigen dürfen. das
+              holen wir jetzt nach. bisher sehen andere ihn nicht. sagst du ja, liest {MACHER} ihn und entscheidet. ohne dein ja
+              erscheint er nicht. willst du ihn nicht mehr, zieh ihn unten zurück.
+            </p>
           ) : (
             <p>
               {erschienen
                 ? SCHREIBEN_OFFEN
                   ? 'reagiert ein mit-glied auf deinen bericht, klebt hier ein zettel. wer nur liest, hinterlässt nichts.'
                   : 'reagieren geht gerade nicht. sobald es wieder geht und jemand reagiert, klebt hier ein zettel.'
-                : story.status === 'pending'
-                  ? `${MACHER} liest jeden bericht vorab. nicht jeder erscheint.`
-                  : `${SCHREIBEN_OFFEN ? 'du kannst einen neuen schreiben. ' : ''}der hier bleibt für dich gespeichert.`}
+                : `${MACHER} liest jeden bericht vorab. nicht jeder erscheint.`}
             </p>
           )}
+          {story.status === 'pending' && <Nachfrage storyId={story.id} offen={fragen} />}
           <p className={styles.wege}>
             {erschienen && (
               <Link href="/stimmen" className={pageStyles.link}>
                 unter stimmen ansehen
               </Link>
             )}
-            {story.status === 'rejected' && SCHREIBEN_OFFEN && (
+            {abgelehnt && SCHREIBEN_OFFEN && (
               <Link href="/mit-glied/erfahrungen/neu" className={pageStyles.link}>
                 neuen bericht schreiben
               </Link>
@@ -119,6 +139,21 @@ export function BerichtContent({
               alle deine berichte
             </Link>
           </p>
+          <Zurueckziehen storyId={story.id}>
+            <p>
+              {erschienen
+                ? 'dann löschen wir ihn sofort, mit allen reaktionen und kommentaren darunter. zurückholen können wir ihn nicht. was andere kopiert haben oder eine suchmaschine noch gespeichert hat, können wir nicht löschen.'
+                : 'dann löschen wir ihn sofort. zurückholen können wir ihn nicht.'}
+              {(herunter || grund) &&
+                ` der grund, warum ${herunter ? 'er heruntergenommen ist' : 'wir ihn nicht freigegeben haben'}, bleibt in unserem protokoll.`}
+            </p>
+            {story.zugestimmtAm && (
+              <p className={pageStyles.fine}>
+                zugestimmt hast du am {TAG.format(new Date(story.zugestimmtAm)).toLowerCase()}. ziehst du ihn
+                zurück, gilt das nicht mehr.
+              </p>
+            )}
+          </Zurueckziehen>
         </Chapter>
       </Pair>
 
@@ -128,6 +163,7 @@ export function BerichtContent({
             storyId={story.id}
             initial={resonance}
             lockedUntil={lockedUntil}
+            zugestimmt={zugestimmt}
             eigener
           />
         </Chapter>

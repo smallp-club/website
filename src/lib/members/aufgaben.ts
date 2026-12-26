@@ -1,6 +1,6 @@
 /**
- * Was im Admin zu tun ist: Texte mit Krisenwort, gemeldete Berichte und, sobald Schreiben offen
- * ist, alles, was auf eine Entscheidung wartet.
+ * Was im Admin zu tun ist: Texte mit Krisenwort, gemeldete Berichte und Kommentare und, sobald
+ * Schreiben offen ist, alles, was auf eine Entscheidung wartet und erscheinen darf.
  *
  * Erledigt ist, was im Protokoll steht: Meldungen über ihre Kennung in
  * `admin_audit_log.metadata.meldungen`, Texte mit Krisenwort über den Schritt „gelesen“. So zählt
@@ -17,7 +17,10 @@ import 'server-only';
 import type { MemberSession } from '@/lib/members/auth';
 import { SCHREIBEN_OFFEN } from '@/lib/members/schreiben';
 import { createSupabaseServiceClient } from '@/lib/supabase/service';
-import type { StoryReportRow, StoryRow } from '@/lib/supabase/types';
+import type { StoryCommentRow, StoryReportRow, StoryRow } from '@/lib/supabase/types';
+import { MARKE, meldungenAn } from './kommentar-meldung';
+import { zustimmungAn } from './zustimmung';
+import { fehlerKurz } from '@/lib/fehler';
 
 const INBOX = '/mit-glied/admin/inbox';
 /** Flag aus der Vorprüfung, siehe `moderation/check.ts`. */
@@ -35,17 +38,23 @@ export interface Aufgabe {
 export type Meldung = Pick<StoryReportRow, 'id' | 'reason' | 'reported_at'>;
 
 export interface Gemeldet {
-  story: Pick<StoryRow, 'id' | 'pseudonym' | 'body' | 'status'>;
+  art: 'story' | 'comment';
+  id: string;
+  /** Bei einem Bericht dieselbe Kennung, bei einem Kommentar der Bericht darüber. */
+  storyId: string;
+  pseudonym: string;
+  body: string;
   /** Offene Meldungen, älteste zuerst. */
   meldungen: Meldung[];
 }
 
-interface Zeile {
-  seit: string;
+export interface Offen {
+  /** Wann der Text einging, bei gemeldeten jede offene Meldung. Älteste zuerst. */
+  zeiten: string[];
   /** Abschnitt in der Inbox, in dem der Text steht. */
   abschnitt: 'gemeldet' | 'kommentare' | 'berichte';
-  /** Eigene Seite des Berichts. Wartende Kommentare haben keine. */
-  storyId?: string;
+  /** Wo sich genau dieser Text entscheiden lässt. Wartende Kommentare stehen nur in der Inbox. */
+  ziel?: string;
 }
 
 function tabelle(name: 'stories' | 'story_comments' | 'story_reports' | 'admin_audit_log') {
@@ -60,7 +69,7 @@ async function alle<T>(was: string, anfrage: () => any): Promise<T[] | null> {
   for (let ab = 0; ; ab += SEITE) {
     const { data, error } = await anfrage().range(ab, ab + SEITE - 1);
     if (error) {
-      console.error(`[aufgaben-${was}]`, error);
+      console.error(`[aufgaben-${was}]`, fehlerKurz(error));
       return null;
     }
     zeilen.push(...(data as T[]));
@@ -90,31 +99,63 @@ export async function loadErledigt(): Promise<Set<string> | null> {
   );
 }
 
-/** Offene Meldungen zu erschienenen Berichten. `null` heißt: Die Datenbank antwortet nicht. */
+/**
+ * Offene Meldungen zu allem, was gerade zu lesen ist. Mit `storyId` nur zu diesem Bericht und den
+ * Kommentaren darunter. `null` heißt: Die Datenbank antwortet nicht.
+ */
 export async function loadGemeldet(storyId?: string): Promise<Gemeldet[] | null> {
-  const [zeilen, erledigt] = await Promise.all([
-    alle<Meldung & { story_id: string; stories: Gemeldet['story'] | null }>('meldungen', () => {
+  type Bericht = Pick<StoryRow, 'id' | 'pseudonym' | 'body' | 'status'>;
+  type Kommentar = Pick<StoryCommentRow, 'id' | 'story_id' | 'pseudonym' | 'body' | 'flags'>;
+  const [zeilen, kommentare, erledigt] = await Promise.all([
+    alle<Meldung & { story_id: string; stories: Bericht | null }>('meldungen', () => {
       const anfrage = tabelle('story_reports').select(
         'id, story_id, reason, reported_at, stories(id, pseudonym, body, status)',
       );
       return (storyId ? anfrage.eq('story_id', storyId) : anfrage).order('reported_at').order('id');
     }),
+    alle<Kommentar & { stories: Pick<StoryRow, 'status'> | null }>('kommentar-meldungen', () => {
+      const anfrage = tabelle('story_comments')
+        .select('id, story_id, pseudonym, body, flags, stories(status)')
+        .eq('status', 'approved')
+        .contains('flags', [MARKE]);
+      return (storyId ? anfrage.eq('story_id', storyId) : anfrage).order('created_at').order('id');
+    }),
     loadErledigt(),
   ]);
-  if (!zeilen || !erledigt) return null;
+  if (!zeilen || !kommentare || !erledigt) return null;
 
   const jeBericht = new Map<string, Gemeldet>();
   for (const { story_id, stories, id, reason, reported_at } of zeilen) {
     if (stories?.status !== 'approved' || erledigt.has(id)) continue;
-    const eintrag = jeBericht.get(story_id) ?? { story: stories, meldungen: [] };
+    const { pseudonym, body } = stories;
+    const eintrag = jeBericht.get(story_id) ?? {
+      art: 'story',
+      id: story_id,
+      storyId: story_id,
+      pseudonym,
+      body,
+      meldungen: [],
+    };
     eintrag.meldungen.push({ id, reason, reported_at });
     jeBericht.set(story_id, eintrag);
   }
-  return [...jeBericht.values()];
+  const gemeldeteKommentare = kommentare.flatMap((k): Gemeldet[] => {
+    const meldungen = meldungenAn(k.flags).filter((m) => !erledigt.has(m.id));
+    if (k.stories?.status !== 'approved' || meldungen.length === 0) return [];
+    const { id, story_id, pseudonym, body } = k;
+    return [{ art: 'comment', id, storyId: story_id, pseudonym, body, meldungen }];
+  });
+  const wann = (g: Gemeldet) => Date.parse(g.meldungen[0]!.reported_at);
+  return [...jeBericht.values(), ...gemeldeteKommentare].sort((a, b) => wann(a) - wann(b));
+}
+
+/** Seite des Berichts, bei einem Kommentar gleich an die Stelle, an der er steht. */
+export function gemeldetZiel({ art, id, storyId }: Pick<Gemeldet, 'art' | 'id' | 'storyId'>): string {
+  return `${INBOX}/${storyId}${art === 'comment' ? `#kommentar-${id}` : ''}`;
 }
 
 /** Alles Offene, Dringendes zuerst. `null`: Die Datenbank antwortet nicht. */
-async function sammle(): Promise<Array<[Aufgabe['art'], Zeile[]]> | null> {
+export async function loadOffen(): Promise<Array<[Aufgabe['art'], Offen[]]> | null> {
   type Wartend = { id: string; flags: string[] | null; created_at: string };
   const wartende = (name: 'stories' | 'story_comments') =>
     alle<Wartend>(name, () =>
@@ -133,30 +174,36 @@ async function sammle(): Promise<Array<[Aufgabe['art'], Zeile[]]> | null> {
   if (!berichte || !kommentare || !gemeldet || !erledigt) return null;
 
   const krise = (t: Wartend) => !!t.flags?.includes(KRISE) && !erledigt.has(t.id);
-  const bericht = (t: Wartend): Zeile => ({
-    seit: t.created_at,
+  const bericht = (t: Wartend): Offen => ({
+    zeiten: [t.created_at],
     abschnitt: 'berichte',
-    storyId: t.id,
+    ziel: `${INBOX}/${t.id}`,
   });
-  const kommentar = (t: Wartend): Zeile => ({ seit: t.created_at, abschnitt: 'kommentare' });
+  const kommentar = (t: Wartend): Offen => ({ zeiten: [t.created_at], abschnitt: 'kommentare' });
 
-  const liste: Array<[Aufgabe['art'], Zeile[]]> = [
+  const liste: Array<[Aufgabe['art'], Offen[]]> = [
     ['krise', [...berichte.filter(krise).map(bericht), ...kommentare.filter(krise).map(kommentar)]],
     [
       'gemeldet',
-      gemeldet.map(({ story, meldungen }) => ({
-        seit: meldungen[0]!.reported_at,
+      gemeldet.map((g) => ({
+        zeiten: g.meldungen.map((m) => m.reported_at),
         abschnitt: 'gemeldet',
-        storyId: story.id,
+        ziel: gemeldetZiel(g),
       })),
     ],
   ];
-  // Solange niemand nach der Zustimmung gefragt wird, darf nichts erscheinen. Dann ist hier auch
-  // nichts zu entscheiden.
+  // Ohne Zustimmung am Text ist nichts zu entscheiden, er lässt sich nicht durchlassen. Dann ist
+  // erst die Person dran, die ihn geschrieben hat.
   if (SCHREIBEN_OFFEN) {
     liste.push(
-      ['berichte', berichte.filter((t) => !krise(t)).map(bericht)],
-      ['kommentare', kommentare.filter((t) => !krise(t)).map(kommentar)],
+      [
+        'berichte',
+        berichte.filter((t) => !krise(t) && zustimmungAn('bericht', t.flags)).map(bericht),
+      ],
+      [
+        'kommentare',
+        kommentare.filter((t) => !krise(t) && zustimmungAn('resonanz', t.flags)).map(kommentar),
+      ],
     );
   }
   return liste.filter(([, zeilen]) => zeilen.length > 0);
@@ -168,21 +215,21 @@ async function sammle(): Promise<Array<[Aufgabe['art'], Zeile[]]> | null> {
  */
 export async function loadAufgaben(session: MemberSession): Promise<Aufgabe[] | null | undefined> {
   if (session.profile.role !== 'admin') return undefined;
-  const liste = await sammle();
+  const liste = await loadOffen();
   return (
     liste &&
     liste.map(([art, zeilen]) => ({
       art,
       anzahl: zeilen.length,
-      seit: zeilen.map((z) => z.seit).sort()[0]!,
+      seit: zeilen.map((z) => z.zeiten[0]!).sort()[0]!,
     }))
   );
 }
 
-/** Wohin ein Tipp auf den Zettel führt: zum einzelnen Bericht, sonst zum Abschnitt in der Inbox. */
+/** Wohin ein Tipp auf den Zettel führt: zum einzelnen Text, sonst zum Abschnitt in der Inbox. */
 export async function loadZiel(art: string): Promise<string> {
-  const zeilen = (await sammle())?.find(([a]) => a === art)?.[1] ?? [];
-  if (zeilen.length === 1 && zeilen[0]!.storyId) return `${INBOX}/${zeilen[0]!.storyId}`;
+  const zeilen = (await loadOffen())?.find(([a]) => a === art)?.[1] ?? [];
+  if (zeilen.length === 1 && zeilen[0]!.ziel) return zeilen[0]!.ziel;
   const abschnitte = new Set(zeilen.map((z) => z.abschnitt));
   return abschnitte.size === 1 ? `${INBOX}#${[...abschnitte][0]}` : INBOX;
 }

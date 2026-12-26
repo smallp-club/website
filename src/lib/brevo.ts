@@ -1,5 +1,8 @@
 const BREVO_API_BASE = 'https://api.brevo.com/v3';
 
+/** Absender, und ohne `an` auch Empfänger. `CLUB_MAIL_AN` schickt Mails an den Club woanders hin. */
+const CLUB = 'hello@smallp.club';
+
 export type BrevoResult =
   | { ok: true; alreadyExists: boolean }
   | { ok: false; reason: 'invalid_email' | 'rate_limit' | 'config_missing' | 'api_error' };
@@ -56,6 +59,49 @@ export async function requestNewsletterDoubleOptIn(email: string): Promise<Brevo
     return { ok: false, reason: 'api_error' };
   } catch {
     return { ok: false, reason: 'api_error' };
+  }
+}
+
+/**
+ * Eine Mail an den Club oder, mit `an`, an eine einzelne Person. Das gibt es bisher nur nach einer
+ * Sperre. Braucht nur den Schlüssel, keine Liste. Der Absender muss bei Brevo freigeschaltet sein.
+ * Ins Protokoll kommt nur, dass es nicht geklappt hat.
+ */
+export async function sendeMail({
+  an,
+  betreff,
+  text,
+}: {
+  an?: string;
+  betreff: string;
+  text: string;
+}): Promise<boolean> {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) {
+    console.error('[brevo-mail] BREVO_API_KEY fehlt');
+    return false;
+  }
+  try {
+    const response = await fetch(`${BREVO_API_BASE}/smtp/email`, {
+      method: 'POST',
+      headers: {
+        'api-key': apiKey,
+        'Content-Type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'small p club', email: CLUB },
+        to: [{ email: an ?? (process.env.CLUB_MAIL_AN || CLUB) }],
+        subject: betreff,
+        textContent: text,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) console.error('[brevo-mail] status', response.status);
+    return response.ok;
+  } catch (err) {
+    console.error('[brevo-mail]', err instanceof Error ? err.name : 'fehler');
+    return false;
   }
 }
 

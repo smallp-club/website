@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { LinkButton } from '@/components/primitives/LinkButton';
 import styles from './Page.module.css';
 import { Kante } from '../Kante';
@@ -204,7 +204,8 @@ export function PageHead({
               <p className={styles.lead}>{lead}</p>
             ))}
           {action && <div className={styles.headAction}>{action}</div>}
-          {children && (
+          {/* `toArray` lässt leere Bedingungen weg. Sonst hinge ohne Meldung ein leerer Bogen da. */}
+          {Children.toArray(children).length > 0 && (
             <div className={styles.headSheet}>
               {children}
               <PaperSkin seed={`${eyebrow} bogen`} sheen={false} />

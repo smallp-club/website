@@ -30,8 +30,6 @@ import { checkDoxxing } from './patterns';
 
 export interface ModerationResult {
   hardReject: boolean;
-  /** Token, der den Hard-Reject triggerte (für Server-Log). */
-  hardRejectMatch?: string;
   /**
    * Flag-Tags im Format `<level>:<category>`. Beispiele:
    *   flag_high:suizid · flag_high:manosphere · flag_high:self_report
@@ -57,13 +55,13 @@ export function moderateStory(body: string): ModerationResult {
   // Single-Word Keywords
   for (const token of tokenSet) {
     if (HARD_REJECT_SET.has(token)) {
-      return { hardReject: true, hardRejectMatch: token, flags: [] };
+      return { hardReject: true, flags: [] };
     }
   }
   // Multi-Word Phrasen
   for (const phrase of HARD_REJECT_PHRASE_LIST) {
     if (normalized.includes(phrase)) {
-      return { hardReject: true, hardRejectMatch: phrase, flags: [] };
+      return { hardReject: true, flags: [] };
     }
   }
 
@@ -103,4 +101,9 @@ export function moderateStory(body: string): ModerationResult {
 /** Helper: gibt es einen Suizid-Flag im Result? Für Telefonseelsorge-Strip. */
 export function hasSuicideFlag(flags: ReadonlyArray<string>): boolean {
   return flags.includes('flag_high:suizid');
+}
+
+/** Was jemand liest, dessen Text die automatische Prüfung sofort gestoppt hat. */
+export function gestoppt(was: 'bericht' | 'kommentar'): string {
+  return `in deinem ${was} steht etwas, das unsere automatische prüfung stoppt, zum beispiel ein schimpfwort oder eine drohung. das gilt auch für zitate. umschreib es und schick ihn nochmal ab. den text haben wir nicht gespeichert. klappt es trotzdem nicht, schreib an hello@smallp.club.`;
 }

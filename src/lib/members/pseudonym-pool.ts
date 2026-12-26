@@ -399,6 +399,8 @@ export const ADJECTIVE_FORMS: ReadonlySet<string> = new Set(
  * und von acceptPseudonymAction zur Adjektiv-Deklinations-Prüfung.
  */
 export function getGender(word: string): Gender | null {
+  // Die Namen vom Club (gründungsglied, bindeglied, stammglied) stehen mit Absicht nicht im Pool.
+  if (word.endsWith('glied')) return 'n';
   const syn = SYNONYMS.find((s) => s.word === word);
   return syn?.gender ?? null;
 }

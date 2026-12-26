@@ -15,6 +15,7 @@ export default function PreviewLoeschen() {
     <LoeschenContent
       pseudonym="schiefer-schwengel"
       exPseudonym="alter-schwengel"
+      erschienene={['In der Umkleide hab ich mich jahrelang weggedreht. Heute nicht mehr.']}
       action={ohneWirkung}
     />
   );
