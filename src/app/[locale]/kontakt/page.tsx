@@ -1,4 +1,4 @@
-import { Chapter, Page, PageHead, Pair, Points, pageStyles } from '@/components/v2/Page';
+import { Chapter, EndLink, Page, PageHead, Pair, Points, pageStyles } from '@/components/v2/Page';
 
 import styles from './page.module.css';
 import { ORG_ID, jsonLd, webPageNode, pageMetadata } from '@/lib/seo';
@@ -87,6 +87,13 @@ export default function KontaktPage() {
           </Chapter>
         </div>
       </Pair>
+
+      <EndLink
+        line="du arbeitest in einer schule, praxis oder beratung?"
+        href="/partner"
+        label="für organisationen"
+        oder={{ text: 'oder brauchst du gerade selbst jemanden?', href: '/hilfe', label: 'zur hilfe' }}
+      />
     </Page>
   );
 }

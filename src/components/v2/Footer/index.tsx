@@ -14,17 +14,18 @@ const ROOMS = [
   { href: '/club', label: 'club' },
   { href: '/mythen', label: 'mythen' },
   { href: '/normal', label: 'bin ich normal?' },
-  { href: '/magazin', label: 'magazin' },
   { href: '/stimmen', label: 'stimmen' },
   { href: '/partner', label: 'für organisationen' },
 ] as const;
 
+/** Was hilft, steht vorn, das Rechtliche hinten. */
 const SMALL_PRINT = [
+  { href: '/hilfe', label: 'hilfe' },
   { href: '/kontakt', label: 'kontakt' },
-  { href: '/hausregeln', label: 'hausregeln' },
-  { href: '/impressum', label: 'impressum' },
-  { href: '/datenschutz', label: 'datenschutz' },
   { href: '/privacy/anonym-bleiben', label: 'anonym bleiben' },
+  { href: '/hausregeln', label: 'hausregeln' },
+  { href: '/datenschutz', label: 'datenschutz' },
+  { href: '/impressum', label: 'impressum' },
 ] as const;
 
 function memberLine(count: number): string {

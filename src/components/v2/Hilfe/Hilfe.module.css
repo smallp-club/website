@@ -29,3 +29,99 @@ p.hilfe a[href]:focus-visible {
   outline-offset: 2px;
   border-radius: 3px;
 }
+
+.nummern {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-body);
+  font-size: var(--v2-body);
+  line-height: 1.45;
+}
+
+.nummern li + li {
+  padding-top: 0.625rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.wer,
+.wann {
+  margin: 0;
+  font: inherit;
+}
+
+.wer {
+  font-weight: 600;
+}
+
+.zahl {
+  display: inline-block;
+  padding-block: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--v2-titel-3) * 1.15);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-underline-offset: 0.2em;
+}
+
+.zahl,
+.wann a {
+  color: var(--spc-turquoise-deep);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--spc-turquoise-deep) 45%, transparent);
+  transition: text-decoration-color var(--v2-dur-fast) var(--v2-ease);
+}
+
+.wann a {
+  padding-block: 0.3rem;
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+:is(.zahl, .wann a):hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+:is(.zahl, .wann a):focus-visible {
+  outline: 2px solid var(--spc-turquoise-deep);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* Am Handy steht die 112 neben ihrem Text, so passen alle drei über die Leiste unten. */
+@media (max-width: 59.99rem) {
+  .nummern li:last-child {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  .nummern li:last-child .zahl {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
+@media (min-width: 60rem) {
+  .nummern {
+    grid-template-columns: 1.15fr 1.2fr 0.9fr;
+    gap: 0;
+  }
+
+  .nummern li {
+    padding-right: 1.5rem;
+  }
+
+  .nummern li + li {
+    padding-top: 0;
+    padding-left: 1.5rem;
+    border-top: 0;
+    border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  }
+}

@@ -1,4 +1,4 @@
-import { Chapter, Page, PageHead, Pair, Points, pageStyles } from '@/components/v2/Page';
+import { Chapter, EndLink, Page, PageHead, Pair, Points, pageStyles } from '@/components/v2/Page';
 
 import { ClearSiteDataButton } from './ClearSiteDataButton';
 import styles from './page.module.css';
@@ -138,6 +138,13 @@ export default function AnonymBleibenPage() {
           </p>
         </Chapter>
       </Pair>
+
+      <EndLink
+        line="alles eingestellt? dann lies in ruhe weiter."
+        href="/normal"
+        label="bin ich normal?"
+        oder={{ text: 'oder schau dir an,', href: '/mythen', label: 'welche mythen nicht stimmen' }}
+      />
     </Page>
   );
 }

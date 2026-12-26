@@ -1,5 +1,6 @@
 import { Children, type ReactNode } from 'react';
 import { LinkButton } from '@/components/primitives/LinkButton';
+import { Link } from '@/i18n/navigation';
 import styles from './Page.module.css';
 import { Kante } from '../Kante';
 import { Aushang, Wand } from '../Papier';
@@ -373,14 +374,32 @@ export function Margin({ label, children }: { label: string; children: ReactNode
   );
 }
 
-/** Seitenende ohne Formular: ein Satz, ein Knopf. */
-export function EndLink({ line, href, label }: { line: string; href: string; label: string }) {
+/** Seitenende ohne Formular: ein Satz, ein Knopf. `oder`: ein zweiter Weg, leise darunter. */
+export function EndLink({
+  line,
+  href,
+  label,
+  oder,
+}: {
+  line: string;
+  href: string;
+  label: string;
+  oder?: { text: string; href: string; label: string };
+}) {
   return (
     <div className={styles.endLink}>
       <p className={styles.endLine}>{line}</p>
       <LinkButton href={href} variant="accent">
         {label}
       </LinkButton>
+      {oder && (
+        <p className={styles.endOder}>
+          {oder.text}{' '}
+          <Link href={oder.href} className={styles.link}>
+            {oder.label}
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

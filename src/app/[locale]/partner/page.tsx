@@ -77,7 +77,11 @@ export default function PartnerPage() {
           <p>
             wir sind keine beratung und keine praxis, und bei uns ist nicht immer jemand da. deshalb
             steht bei „bin ich normal?“, bei den mythen und bei kontakt die telefonseelsorge, für
-            jüngere auch die nummer gegen kummer.
+            jüngere auch die nummer gegen kummer. alle nummern auf einen blick gibt es unter{' '}
+            <Link href="/hilfe" className={pageStyles.link}>
+              hilfe
+            </Link>
+            .
           </p>
         </Chapter>
       </Pair>

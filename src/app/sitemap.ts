@@ -17,6 +17,7 @@ const STATIC_PATHS = [
   '/club',
   '/mythen',
   '/normal',
+  '/hilfe',
   '/unterstuetzen',
   '/kontakt',
   '/hausregeln',

@@ -284,13 +284,17 @@ export default function NormalPage() {
           </p>
           <p>
             du musst ihm nichts ausreden. magst du ihn so, wie er ist, sag ihm genau das. will er
-            nicht reden, lass es für heute gut sein.
+            nicht reden, dräng ihn nicht.
+          </p>
+          <p>
+            sagt er, dass er nicht mehr leben will, warte nicht ab. wen du sofort anrufen kannst,
+            steht unter <Link href="/hilfe">hilfe</Link>. dort kannst du auch anrufen, wenn es dir
+            selbst zu viel wird.
           </p>
           <p>
             zieht er sich zurück oder denkt er ständig daran, kann eine psychotherapeutische praxis
             helfen. ist dein kind noch keine 18, lies auch den{' '}
-            <a href="#unter-18">abschnitt für unter 18</a>. und wird es dir selbst zu viel, ist die
-            telefonseelsorge auch für dich da. die nummer steht weiter unten.
+            <a href="#unter-18">abschnitt für unter 18</a>.
           </p>
         </Chapter>
         <Chapter

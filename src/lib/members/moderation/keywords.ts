@@ -117,17 +117,31 @@ export const FLAG_HIGH_MANOSPHERE: ReadonlyArray<string> = [
  * NICHT prompt-getriggert. Verhindert „Crisis-LARP" via Prompt-Wahl.
  */
 export const FLAG_HIGH_SUICIDE: ReadonlyArray<string> = [
-  'umbringen', 'toten', 'toeten',
-  'suizid', 'selbstmord',
+  'umbringen', 'umzubringen', 'toten', 'toeten',
 ];
 
+/**
+ * Teilstrings, kein Wortvergleich: „suizid“ trifft so auch „suizidgedanken“.
+ * Lieber einmal zu oft als einmal zu wenig. Ein Treffer hält nichts auf, er zeigt nur
+ * den Hilfe-Hinweis und schickt Kethe sofort eine Mail.
+ */
 export const FLAG_HIGH_SUICIDE_PHRASES: ReadonlyArray<string> = [
-  'kill myself',
+  'suizid', 'selbstmord', 'suicid', 'abschiedsbrief',
   'ich wollte mich',
-  'will nicht mehr leben',
+  'will sterben', 'wollte sterben', 'mochte sterben', 'moechte sterben',
+  'sterben will', 'sterben wollte', 'sterben mochte', 'sterben moechte',
+  'bringe mich um', 'bring mich um', 'mich umbring',
+  'mir das leben', 'mein leben beenden', 'meinem leben ein ende', 'das leben nehmen',
+  'nicht mehr leben', 'nicht weiterleben', 'nicht weiter leben', 'mehr weiterleben', 'mehr weiter leben', 'mehr zu leben',
+  'nicht mehr aufwach', 'nicht mehr da sein', 'nicht mehr hier sein',
+  'lieber tot', 'besser tot', 'tot sein', 'tot ware', 'tot waere', 'ware ich tot', 'waere ich tot',
+  'ohne mich besser', 'alle besser dran', 'mit allem schluss', 'schluss mit allem', 'allem ein ende',
+  'heute nacht ist schluss', 'ist heute schluss', 'heute schluss mach', 'mach heute schluss', 'mache heute schluss', 'mache ich schluss', 'mach ich schluss',
+  'ritze mich', 'mich ritze', 'geritzt', 'mich selbst verletz',
+  'kill myself', 'want to die', 'end my life',
 ];
 
-/** Sexuelle Gewalt im Self-Report. Behutsame Priorisierung. */
+/** Sexuelle Gewalt im Self-Report, als Wortanfang: „vergewaltig“ trifft auch „vergewaltigt“. */
 export const FLAG_HIGH_VIOLENCE: ReadonlyArray<string> = [
   'vergewaltig',
   'missbraucht',

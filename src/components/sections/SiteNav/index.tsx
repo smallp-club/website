@@ -58,10 +58,12 @@ const NAV_ITEMS = [
 ] as const satisfies ReadonlyArray<{ href: string; label: string }>;
 
 /**
- * Steht im Menü am Handy klein darunter. Unterstützen bleibt im Fuß
- * (FUNDING_CONCEPT §4), das Magazin auch, bis der erste Text fertig ist.
+ * Steht im Menü am Handy klein darunter, „hilfe“ zuerst. Unterstützen bleibt im Fuß
+ * (FUNDING_CONCEPT §4). Das Magazin fehlt überall, bis der erste Text fertig ist.
  */
 const NEBENAN = [
+  { href: '/hilfe', label: 'hilfe' },
+  { href: '/privacy/anonym-bleiben', label: 'anonym bleiben' },
   { href: '/partner', label: 'für organisationen' },
   { href: '/shop', label: 'shop' },
   { href: '/kontakt', label: 'kontakt' },

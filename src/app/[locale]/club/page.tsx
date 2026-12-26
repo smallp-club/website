@@ -11,6 +11,7 @@ import { Beitritt } from '@/components/v2/Beitritt';
 import { Hilfe } from '@/components/v2/Hilfe';
 import {
   Chapter,
+  EndLink,
   Margin,
   Note,
   Page,
@@ -101,6 +102,13 @@ export default async function ClubPage() {
           </p>
         </Chapter>
       </Pair>
+
+      <EndLink
+        line="dabei sein kostet nichts. du brauchst nur eine mail."
+        href="/mit-glied"
+        label="mit-glied werden"
+        oder={{ text: 'oder lies erst mal,', href: '/stimmen', label: 'was andere erzählen' }}
+      />
     </Page>
   );
 }

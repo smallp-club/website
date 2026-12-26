@@ -28,6 +28,8 @@ import {
 } from './keywords';
 import { checkDoxxing } from './patterns';
 
+const VIOLENCE_STEMS = Array.from(FLAG_HIGH_VIOLENCE_SET);
+
 export interface ModerationResult {
   hardReject: boolean;
   /**
@@ -70,7 +72,7 @@ export function moderateStory(body: string): ModerationResult {
     if (FLAG_HIGH_SELF_REPORT_SET.has(token)) flags.add('flag_high:self_report');
     if (FLAG_HIGH_MANOSPHERE_SET.has(token)) flags.add('flag_high:manosphere');
     if (FLAG_HIGH_SUICIDE_SET.has(token)) flags.add('flag_high:suizid');
-    if (FLAG_HIGH_VIOLENCE_SET.has(token)) flags.add('flag_high:gewalt');
+    if (VIOLENCE_STEMS.some((stem) => token.startsWith(stem))) flags.add('flag_high:gewalt');
   }
   for (const phrase of FLAG_HIGH_SUICIDE_PHRASE_LIST) {
     if (normalized.includes(phrase)) flags.add('flag_high:suizid');

@@ -62,9 +62,48 @@ export function HilfeBeimSchreiben({ id }: { id?: string }) {
       <Hilfe jung />
       <p className={styles.hilfe}>
         lieber schreiben? die telefonseelsorge hat auch mail und chat:{' '}
-        <a href="https://online.telefonseelsorge.de">online.telefonseelsorge.de</a>. du bleibst
-        anonym, eine antwort kann etwas dauern.
+        <a href="https://online.telefonseelsorge.de">online.telefonseelsorge.de</a>. nach deinem
+        namen fragt dort niemand, eine antwort kann ein paar tage dauern.
       </p>
     </div>
+  );
+}
+
+const NUMMERN: ReadonlyArray<{ wer: string; nummer: string; wann: ReactNode }> = [
+  {
+    wer: 'telefonseelsorge',
+    nummer: '0800 111 0 111',
+    wann: (
+      <>
+        für jedes alter, anonym, rund um die uhr. besetzt? dann{' '}
+        <a href="tel:08001110222">0800 111 0 222</a>.
+      </>
+    ),
+  },
+  {
+    wer: 'nummer gegen kummer',
+    nummer: '116 111',
+    wann: 'für kinder und jugendliche, montags bis samstags 14 bis 20 uhr. sonst nimm die telefonseelsorge.',
+  },
+  { wer: 'notruf', nummer: '112', wann: 'bist du oder jemand anders in gefahr?' },
+];
+
+/**
+ * Die Nummern groß und einzeln, für den Zettel im Kopf der Seite „hilfe“. Am Rechner stehen
+ * sie nebeneinander, damit auch dort alle drei ohne Scrollen zu sehen sind.
+ */
+export function Nummern() {
+  return (
+    <ul className={styles.nummern} role="list" data-breit="">
+      {NUMMERN.map(({ wer, nummer, wann }) => (
+        <li key={nummer}>
+          <h2 className={styles.wer}>{wer}</h2>
+          <a href={`tel:${nummer.replaceAll(' ', '')}`} className={styles.zahl}>
+            {nummer}
+          </a>
+          <p className={styles.wann}>{wann}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

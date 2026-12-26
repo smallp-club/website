@@ -7,7 +7,7 @@
  */
 
 import { LinkButton } from '@/components/primitives/LinkButton';
-import { Chapter, Note, Page, PageHead, Pair, Wide, pageStyles } from '@/components/v2/Page';
+import { Chapter, EndLink, Note, Page, PageHead, Pair, Wide, pageStyles } from '@/components/v2/Page';
 import { PaperSkin } from '@/components/v2/PaperSkin';
 import styles from './unterstuetzen.module.css';
 import { pageMetadata } from '@/lib/seo';
@@ -89,6 +89,12 @@ export default function UnterstuetzenPage() {
           <p>du willst regelmäßig spenden oder brauchst eine quittung? frag direkt dort nach.</p>
         </Chapter>
       </Pair>
+
+      <EndLink
+        line="dabei sein kostet nichts. du brauchst nur eine mail."
+        href="/mit-glied"
+        label="mit-glied werden"
+      />
     </Page>
   );
 }
